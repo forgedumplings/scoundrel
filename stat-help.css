@@ -1,0 +1,42 @@
+#scoundrel-card-table [data-help-key] {
+  cursor: help;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+#scoundrel-card-table [data-help-key] .stat-name,
+#scoundrel-card-table .room-number[data-help-key],
+#scoundrel-card-table .deck-read[data-help-key] strong {
+  text-decoration: underline dotted #baa089;
+  text-underline-offset: 3px;
+}
+
+#scoundrel-card-table [data-help-key]:focus-visible,
+#scoundrel-card-table .showing-stat-help {
+  outline: 2px solid #edce90;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+#scoundrel-card-table .stat-help-tip {
+  position: absolute;
+  z-index: 30;
+  width: min(290px, calc(100% - 14px));
+  padding: 12px 15px;
+  border: 1px solid #a78555;
+  border-radius: 7px;
+  background: #fff2d9;
+  color: #39232a;
+  box-shadow: 0 6px 18px #10090dcc;
+  font: 400 14px/1.42 "Segoe UI", Arial, sans-serif;
+  pointer-events: none;
+}
+
+#scoundrel-card-table .stat-help-tip strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #623846;
+  font: 600 17px/1.2 Georgia, serif;
+}

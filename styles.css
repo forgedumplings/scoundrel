@@ -324,3 +324,55 @@ body > #scoundrel-card-table {
   #scoundrel-card-table .room-cards { grid-area: cards; }
   #scoundrel-card-table .table-foot { grid-area: footer; }
 }
+
+#scoundrel-card-table .room-meta { margin-inline-end: auto; }
+#scoundrel-card-table .room-sim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #c6a07a99;
+  border-radius: 99px;
+  background: #321c28;
+  color: #f4e2c6;
+  font-size: 13px;
+}
+#scoundrel-card-table .room-sim::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+#scoundrel-card-table .room-sim[aria-pressed="true"] { color: #241622; background: #e9cd98; border-color: #ffdfa6; }
+#scoundrel-card-table .room-sim[aria-pressed="true"]::before { background: currentColor; }
+#scoundrel-card-table .room-sim:disabled { opacity: .52; }
+#scoundrel-card-table .simulation-status {
+  grid-area: simstatus;
+  margin: 0 0 9px;
+  padding: 7px 12px;
+  border-inline-start: 3px solid #e1c280;
+  color: #ffedcb;
+  background: #361f2bee;
+  font-size: 14px;
+}
+#scoundrel-card-table[data-simulating] .stat-rail { outline: 1px dashed #c6a573; outline-offset: -2px; }
+#scoundrel-card-table [data-motion-option]:empty { display: none; }
+@media (pointer:coarse) { #scoundrel-card-table .room-sim { min-height: 44px; } }
+@media (min-width: 600px) and (max-height: 460px) {
+  #scoundrel-card-table .table-content { grid-template-columns: minmax(145px,.58fr) minmax(0,1.42fr); grid-template-areas: "mast room" "simstatus simstatus" "stats stats" "cards cards" "footer footer"; }
+}
+@container cardtable (max-width: 560px) {
+  #scoundrel-card-table .table-content { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "mast skip" "meta simulate" "simstatus simstatus" "stats stats" "cards cards" "footer footer"; }
+  #scoundrel-card-table .mast { grid-area: mast; padding-block: 0; }
+  #scoundrel-card-table .room-tools { display: contents; }
+  #scoundrel-card-table .room-meta { grid-area: meta; padding: 5px 0 8px; }
+  #scoundrel-card-table .room-sim { grid-area: simulate; justify-self: end; margin: 3px 0 6px; }
+  #scoundrel-card-table .skip-room { grid-area: skip; justify-self: end; }
+  #scoundrel-card-table .stat-rail { grid-area: stats; }
+  #scoundrel-card-table .room-cards { grid-area: cards; }
+  #scoundrel-card-table .table-foot { grid-area: footer; }
+}

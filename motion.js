@@ -1,9 +1,16 @@
 const TableMotion = (() => {
   const active = new WeakMap();
-  const dealing = new WeakMap();
+  const deals = new WeakMap();
   const symbols = {club:'♣',spade:'♠',diamond:'♦',heart:'♥',joker:'★'};
   const ease = 'cubic-bezier(.22,.63,.3,1)';
-  const compactMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pace = 1.35;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const highContrast = window.matchMedia('(forced-colors: active)');
+  const motionKey = 'scoundrel-web.full-motion.v1';
+  const systemLimitsMotion = () => reduced.matches || highContrast.matches;
+  let fullMotionOptIn = false;
+  try { fullMotionOptIn = localStorage.getItem(motionKey) === 'on'; } catch { /* Storage is optional. */ }
+  const compactMotion = () => systemLimitsMotion() && !fullMotionOptIn;
   const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
   const at = (p,dx=0,dy=0) => ({x:p.x+dx,y:p.y+dy});
   const between = (a,b,t) => ({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -22,27 +29,80 @@ const TableMotion = (() => {
     return {offset,opacity,transform:`translate(${point.x}px,${point.y}px) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`};
   }
   function move(node,frames,duration,delay=0) {
-    node.animate(frames,{duration,delay,easing:'linear',fill:'both'});
+    return node.animate(frames,{duration:duration*pace,delay:delay*pace,easing:'linear',fill:'both'});
   }
-  function play({root,sourceRect,card,before,result}) {
+  function cardCopy(source) {
+    const copy = source.cloneNode(true);
+    copy.removeAttribute('data-card');
+    copy.removeAttribute('data-ambient-enter');
+    copy.removeAttribute('aria-describedby');
+    copy.removeAttribute('data-slot');
+    copy.disabled = true;
+    copy.tabIndex = -1;
+    copy.classList.remove('is-inspected');
+    return copy;
+  }
+  function clearDeals(root) {
+    const pending = deals.get(root);
+    if (!pending) return;
+    for (const cancel of pending) cancel();
+    deals.delete(root);
+  }
+  function clear(root) {
+    const current = active.get(root);
+    if (current) {
+      clearTimeout(current.timer);
+      for (const motion of current.scene.getAnimations?.({subtree:true}) || []) motion.cancel();
+      current.scene.remove();
+      active.delete(root);
+    }
+    clearDeals(root);
+  }
+  function prepare(root) {
+    const host = root.querySelector('[data-motion-option]');
+    if (!host || host.firstElementChild) return;
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'motion-choice';
+    control.setAttribute('aria-label','Full motion');
+    const setPreference = () => {
+      const on = !compactMotion();
+      root.dataset.cardMotion = on ? 'full' : 'reduced';
+      host.hidden = !systemLimitsMotion();
+      control.setAttribute('aria-pressed',String(on));
+      control.textContent = on ? 'Full motion on' : 'Full motion off';
+      control.title = on ? 'Use gentler card feedback' : 'Animate card battles, healing and deals';
+    };
+    host.append(control);
+    control.addEventListener('click',() => {
+      fullMotionOptIn = !fullMotionOptIn;
+      try { localStorage.setItem(motionKey,fullMotionOptIn ? 'on' : 'off'); } catch { /* Still works for this visit. */ }
+      clear(root);
+      setPreference();
+      if (fullMotionOptIn) deal({root,faces:root.querySelectorAll('.room-cards .playing-face:enabled')});
+    });
+    function systemChanged() { clear(root); setPreference(); }
+    reduced.addEventListener('change',systemChanged);
+    highContrast.addEventListener('change',systemChanged);
+    setPreference();
+  }
+  function play({root,source,sourceRect,card,before,result}) {
     const layer = root && root.querySelector('.fx-layer');
-    if (!layer || !sourceRect || !card || !result || !Element.prototype.animate) return;
-    const previous = active.get(root);
-    if (previous) { clearTimeout(previous.timer); previous.scene.remove(); }
+    if (!layer || !sourceRect || !card || !result) return;
+    clear(root);
     const bounds = layer.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const scene = create('table-fx',layer);
     scene.setAttribute('aria-hidden','true');
     const hold = {scene,timer:null};
     active.set(root,hold);
-    // Removing the scene also cancels all its document-timeline effects, even on a rapid next play.
-    hold.timer = setTimeout(()=>{scene.remove();if(active.get(root)===hold) active.delete(root);},1400);
+    hold.timer = setTimeout(()=>{scene.remove();if(active.get(root)===hold) active.delete(root);},2300);
     const inside = (p,padX=27,padY=27) => ({x:clamp(p.x,padX,bounds.width-padX),y:clamp(p.y,padY,bounds.height-padY)});
     const anchor = (name,fallback) => {
-      const node = root.querySelector(`[data-stat="${name}"]`);
+      const node = root.querySelector(`[data-stat="${name}"] .stat-value`);
       if (!node) return fallback;
       const box = node.getBoundingClientRect();
-      return inside({x:box.left-bounds.left+box.width/2,y:box.bottom-bounds.top+7});
+      return inside({x:box.left-bounds.left+box.width/2,y:box.top-bounds.top+box.height/2});
     };
     const origin = inside({x:sourceRect.left-bounds.left+sourceRect.width/2,y:sourceRect.top-bounds.top+sourceRect.height*.47});
     const hp = anchor('health',inside(at(origin,-52,-70)));
@@ -55,16 +115,18 @@ const TableMotion = (() => {
     function note(text,p,delay,kind='') {
       const node=create('fx-note '+kind,scene,text);
       const xpad=Math.min(node.offsetWidth/2+3,bounds.width/2);
-      const target=inside(at(p,0,15),xpad,16);
-      if (compactMotion()) {
-        move(node,[pose(0,target,0,1,0),pose(.15,target),pose(.78,target),pose(1,target,0,1,0)],710);return;
+      const target=inside(at(p,0,27),xpad,16);
+      if (compactMotion() || !node.animate) {
+        node.style.opacity = '1';
+        node.style.transform = pose(0,target).transform;
+        return;
       }
-      move(node,[pose(0,at(target,0,6),0,.95,0),pose(.19,target),pose(.74,at(target,0,-1)),pose(1,at(target,0,-6),0,.98,0)],500,delay);
+      move(node,[pose(0,at(target,0,6),0,.95,0),pose(.12,target),pose(.86,target),pose(1,at(target,0,-6),0,.98,0)],775,delay);
     }
     const power = result.next?.power ?? card.rank;
     const hpLost = before && result.next ? Math.max(0,before.health - result.next.health) : result.damage || 0;
     const damageNote = hpLost ? `−${hpLost} HP` : 'No damage';
-    if (compactMotion()) {
+    if (compactMotion() || !scene.animate) {
       if (card.kind==='Enemy') {
         const summary=(result.breaks ? 'Break · ' : result.blocked ? `Blocked ${result.blocked} · ` : '')+damageNote;
         note(`${strengthStamp} · ${summary}`,hp,0,result.damage?'fx-loss':'');
@@ -73,15 +135,28 @@ const TableMotion = (() => {
       return;
     }
     const red = card.suit==='heart'||card.suit==='diamond';
-    const paper = create('fx-paper'+(red?' is-red':''),scene);
-    create('fx-corner',paper,stamp);print(paper,card.suit,mark);create('fx-corner flip',paper,stamp);
-    move(paper,[pose(0,origin,-3,.9,0),pose(.12,origin,-4,1,1),pose(.48,at(origin,-3,4),-8,.98),pose(1,at(origin,-8,12),-13,.84,0)],500);
+    const paper = create(source ? 'fx-card-shell' : 'fx-paper'+(red?' is-red':''),scene);
+    if (source) {
+      // The rules can now remove/refill the slot. The selected card keeps its
+      // original artwork and dimensions for the entire lift-off animation.
+      paper.style.width = sourceRect.width+'px';
+      paper.style.height = sourceRect.height+'px';
+      paper.append(cardCopy(source));
+    } else {
+      create('fx-corner',paper,stamp);print(paper,card.suit,mark);create('fx-corner flip',paper,stamp);
+    }
+    const center = {x:sourceRect.left-bounds.left+sourceRect.width/2,y:sourceRect.top-bounds.top+sourceRect.height/2};
+    move(paper,[pose(0,center),pose(.22,at(center,-2,-11),-4,1.045),pose(.53,at(center,-4,-15),-7,.93,.9),pose(1,at(center,0,-21),-11,.68,0)],520);
     const actor=create('fx-actor',scene);print(actor,card.suit,mark);create('fx-seal',actor,strengthStamp);
     const effect = (cls) => create(cls,scene);
     function steel(cls) {const token=effect('fx-steel '+cls);print(token,'diamond');return token;}
     function trace(place,angle,width,delay) {
       const line=effect('fx-trace');line.style.width=width+'px';
       move(line,[pose(0,place,angle,.18,0),pose(.22,place,angle,.86,.85),pose(1,at(place,4,2),angle,1.1,0)],160,delay);
+    }
+    function impact(place,kind,delay) {
+      const ring = effect('fx-impact '+kind);
+      move(ring,[pose(0,place,0,.34,0),pose(.17,place,0,.68,.98),pose(.48,place,0,1.05,.92),pose(1,place,0,1.48,0)],335,delay);
     }
     if (card.kind==='Enemy') {
       const guard = Boolean(result.breaks || result.blocked>0);
@@ -108,6 +183,8 @@ const TableMotion = (() => {
         attack=[start,pose(.17,fold,-direction*30,1.16),pose(.34,at(fold,0,-5),-direction*43,1.33),pose(.53,apex,direction*24,1.42),pose(.63,at(apex,0,-3),direction*35,1.36),pose(.73,meet,-direction*15,1.24),recoil];
       }
       move(actor,attack,685,42);
+      impact(meet,guard && !result.breaks ? 'fx-parry' : 'fx-hit',500);
+      if (guard && hpLost) impact(hp,'fx-hit',765);
       if (guard) {
         const blade=steel('');
         const parry = result.breaks
@@ -144,6 +221,7 @@ const TableMotion = (() => {
           const drop=effect('fx-drop'),middle=between(spout,hp,.53);
           move(drop,[pose(0,spout,-35,.4,0),pose(.2,between(spout,middle,.5),-28,.8),pose(.62,middle,-10,1),pose(1,hp,0,.55,0)],200,554+49*i);
         }
+        impact(hp,'fx-mend',705);
       }
       note(result.healed>0 ? `+${result.healed} HP` : 'No healing',hp,705,'fx-gain');
     } else {
@@ -153,22 +231,50 @@ const TableMotion = (() => {
         const band=effect('fx-bind');
         move(band,[pose(0,at(gear,0,5),tilt,1.28,0),pose(.35,at(gear,0,4),tilt,.95,.92),pose(.65,at(gear,0,2),tilt,.78,.8),pose(1,gear,tilt,.58,0)],252,554);
       }
+      impact(gear,'fx-parry',612);
       note(`Power ${power}`,gear,650);
     }
   }
   function deal({root,faces,skipped=false}) {
     if (!root || !faces || !Element.prototype.animate || compactMotion()) return;
-    const keep = skipped && typeof skipped!=='boolean' ? new Set(skipped[Symbol.iterator] && typeof skipped!=='string' ? skipped : [skipped]) : new Set();
+    if (skipped) clear(root);
+    else clearDeals(root);
+    const layer = root.querySelector('.fx-layer');
+    if (!layer) return;
+    const bounds = layer.getBoundingClientRect();
+    const deck = root.querySelector('.mini-deck')?.getBoundingClientRect();
+    const start = deck ? {x:deck.left+deck.width/2-bounds.left,y:deck.top+deck.height/2-bounds.top} : {x:bounds.width*.25,y:bounds.height*.2};
+    const pending = new Set();
+    deals.set(root,pending);
     let i=0;
     for (const face of faces) {
-      if (!face || !face.animate || !root.contains(face) || keep.has(face) || keep.has(face.dataset.card) || keep.has(face.dataset.id)) continue;
-      dealing.get(face)?.cancel();
-      const dx=skipped===true ? -18 : 22;
-      const final=getComputedStyle(face).transform;
-      const motion=face.animate([{opacity:0,transform:`translate(${dx}px,-19px) rotate(${dx/4}deg) scale(.93)`},{opacity:1,transform:final}],{duration:245,delay:i*38,easing:ease,fill:'backwards'});
-      dealing.set(face,motion);i++;
-      motion.onfinish=motion.oncancel=()=>{if(dealing.get(face)===motion) dealing.delete(face);};
+      if (!face || !face.animate || !root.contains(face)) continue;
+      const box=face.getBoundingClientRect();
+      const end={x:box.left+box.width/2-bounds.left,y:box.top+box.height/2-bounds.top};
+      // Move a print of the card so fingers and keyboard focus always find
+      // the live button at its final position, even halfway through a deal.
+      const shell=create('fx-deal-shell',layer);
+      shell.style.width=box.width+'px';
+      shell.style.height=box.height+'px';
+      const copy=cardCopy(face);
+      copy.removeAttribute('data-threat');
+      shell.append(copy);
+      const options={duration:520,delay:i++*65,easing:ease,fill:'both'};
+      const motion=shell.animate([
+        pose(0,start,-13,.12,0),pose(.25,between(start,end,.33),-9,.4),
+        pose(.82,at(end,0,2),1.5,1.015),pose(1,end)
+      ],options);
+      const reveal=face.animate([{opacity:0},{offset:.9,opacity:0},{opacity:1}],options);
+      const finish=()=>{
+        motion.onfinish=null;
+        motion.cancel();
+        reveal.cancel();
+        shell.remove();
+        pending.delete(finish);
+      };
+      pending.add(finish);
+      motion.onfinish=finish;
     }
   }
-  return {play,deal};
+  return {play,deal,clear,prepare};
 })();

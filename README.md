@@ -6,7 +6,9 @@ Survive a shuffled deck of 48 playing cards with 20 health. Each room deals four
 
 ## At the table
 
-Tap or click a card to play. The signed figures beneath each card show what choosing it would change. Hold a card to see those changes beside your current stats. Release to clear the preview and leave the card on the table.
+Tap or click a card to play. Hold a card to see its effect beneath the card and beside your current stats. Release to clear both previews and leave the card on the table. Hold a stat to see how it works.
+
+Choose **Simulate room** to try different plays from your current position. The simulation stops at the end of the room or if you run out of health. Turn it off to return to your original hand and play for real.
 
 On a keyboard, Tab between cards. Enter or a quick Space press plays the focused card. Hold Space to preview it.
 

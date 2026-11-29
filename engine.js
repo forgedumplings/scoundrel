@@ -79,7 +79,7 @@ const DeckGame = (() => {
     return { next, damage, blocked, healed, breaks };
   }
 
-  function play(state, id) {
+  function play(state, id, { dealNextRoom = true } = {}) {
     if (state.status !== 'playing' || !cards[id]) return state;
     const slot = state.hand.indexOf(id);
     if (slot === -1) return state;
@@ -92,6 +92,10 @@ const DeckGame = (() => {
     } else if (next.spent.length === allIds.length) {
       next.status = 'won';
     } else if (next.picks === 3 && next.deck.length > 0) {
+      if (!dealNextRoom) {
+        next.status = 'room-complete';
+        return next;
+      }
       const deck = next.deck.slice();
       next.hand = hand.map(card => card ?? deck.shift() ?? null);
       next.deck = deck;
