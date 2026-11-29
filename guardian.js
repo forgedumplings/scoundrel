@@ -27,6 +27,7 @@ const Guardian = (() => {
   function mount(cell) {
     if (states.has(cell)) return;
     const id = 'scoundrel-guardian-' + (++sequence);
+    const feather='M17 0H39.1L39.6 5.4 40.9 6.5 39.2 6.5 37.7 6.52 35 7.2 33.1 8.2 32.1 9.1 26 10.1 17 12Z';
     const stage = document.createElement('span');
     stage.className = 'guardian-stage';
     stage.setAttribute('aria-hidden','true');
@@ -42,15 +43,28 @@ const Guardian = (() => {
         <defs>
           <clipPath id="${id}-hilt" clipPathUnits="objectBoundingBox"><path d="M0 0.11 .45 .52 .49 .48 .53 .56 1 .98V1H0Z"/></clipPath>
           <clipPath id="${id}-tip" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.98L.53 .56 .49 .48 .45 .52 0 .11Z"/></clipPath>
+          <clipPath id="${id}-rear-thigh"><path d="M0 0H89V51L25 54 20 54 0 48Z"/></clipPath>
+          <clipPath id="${id}-rear-shin"><path d="M0 49 21 51 25 51 89 48V85H0Z"/></clipPath>
+          <clipPath id="${id}-lead-thigh"><path d="M0 0H89V49L55 53.4 48 55 0 60Z"/></clipPath>
+          <clipPath id="${id}-lead-shin"><path d="M0 57 49 52 54 50.3 89 46V85H0Z"/></clipPath>
+          <clipPath id="${id}-plume"><path d="${feather}"/></clipPath>
+          <clipPath id="${id}-coat"><path clip-rule="evenodd" d="M0 0H89V85H0Z ${feather}"/></clipPath>
         </defs>
-        <ellipse cx="37" cy="79" rx="26" ry="1.7" fill="#493829" opacity=".22"/>
+        <ellipse class="guardian-shadow" cx="37" cy="79" rx="26" ry="1.7" fill="#493829" opacity=".22"/>
         <g class="guardian-figure">
-          <image class="guardian-rear-leg" href="./assets/duelist/rear-boot.webp" x="8.84" y="38.46" width="28.49" height="41.20"/>
-          <image class="guardian-lead-leg" href="./assets/duelist/lead-boot.webp" x="36.1" y="37.84" width="32.11" height="40.04"/>
+          <g class="guardian-rear-leg">
+            <g class="guardian-rear-shin"><image clip-path="url(#${id}-rear-shin)" href="./assets/duelist/rear-boot.webp" x="8.84" y="38.46" width="28.49" height="41.20"/></g>
+            <image clip-path="url(#${id}-rear-thigh)" href="./assets/duelist/rear-boot.webp" x="8.84" y="38.46" width="28.49" height="41.20"/>
+          </g>
+          <g class="guardian-lead-leg">
+            <g class="guardian-lead-shin"><image clip-path="url(#${id}-lead-shin)" href="./assets/duelist/lead-boot.webp" x="36.1" y="37.84" width="32.11" height="40.04"/></g>
+            <image clip-path="url(#${id}-lead-thigh)" href="./assets/duelist/lead-boot.webp" x="36.1" y="37.84" width="32.11" height="40.04"/>
+          </g>
           <g class="guardian-torso">
             <image class="guardian-cloak" href="./assets/duelist/cloak.webp" x="3.45" y="18.67" width="24.64" height="22.71"/>
             <image class="guardian-offhand" href="./assets/duelist/offhand.webp" x="45.49" y="19.13" width="11.94" height="16.17"/>
-            <image href="./assets/duelist/coat.webp" x="3.30" y="1.96" width="54.29" height="41.81"/>
+            <g class="guardian-plume"><image clip-path="url(#${id}-plume)" href="./assets/duelist/coat.webp" x="3.30" y="1.96" width="54.29" height="41.81"/></g>
+            <image clip-path="url(#${id}-coat)" href="./assets/duelist/coat.webp" x="3.30" y="1.96" width="54.29" height="41.81"/>
             <g transform="translate(31.7 24.9)">
               <g class="guardian-upper-arm">
                 <image href="./assets/duelist/sleeve.webp" x="-5.85" y="-3.8" width="12.45" height="19.49"/>
@@ -79,7 +93,7 @@ const Guardian = (() => {
     cell.append(stage);
     const grab = name => stage.querySelector('.guardian-' + name);
     const view = {stage,upper:grab('upper-arm'),forearm:grab('forearm'),wrist:grab('wrist'),
-      lead:grab('lead-leg'),offhand:grab('offhand'),cloak:grab('cloak'),
+      lead:grab('lead-leg'),offhand:grab('offhand'),
       torso:grab('torso'),weapon:grab('weapon'),whole:grab('whole'),pieces:grab('fragments'),
       hilt:grab('hilt'),tip:grab('blade'),flash:grab('contact'),opponent:grab('opponent'),
       displayed:null,power:0,action:null};
@@ -99,6 +113,7 @@ const Guardian = (() => {
     }
     // Coordinates are the centre of each painted grip in its fitted square.
     const [gripX,gripY] = item.grip;
+    StagePhysics.prepareWeapon(item);
     const size = 19 + (item.scale - .46) * 47;
     view.weapon.dataset.weapon = item.name;
     for (const image of [view.whole,view.hilt,view.tip]) {
@@ -145,21 +160,12 @@ const Guardian = (() => {
     const recoil = kind==='parry' && !result.damage ? 3 : 8;
     rotate(view.torso,[0,-2,-4,1,2,-recoil,-recoil*.45,0]);
     rotate(view.offhand,armed ? [0,-1,-3,-6,-8,-5,-2,0] : [0,-4,-9,-15,-19,-12,-4,0]);
-    rotate(view.cloak,[0,1,2,1,-2,4,2,0]);
     play(view.lead,positions.map((offset,i)=>({offset,transform:'scaleY('+[1,.99,.97,.96,.95,.96,.985,1][i]+')'})));
     play(view.flash,[
       {offset:0,opacity:0,transform:'scale(.4)'},{offset:.59,opacity:0,transform:'scale(.4)'},
       {offset:.625,opacity:.95,transform:'scale(1)'},{offset:.69,opacity:.47,transform:'scale(.8)'},
       {offset:.75,opacity:0,transform:'scale(.55)'},{offset:1,opacity:0}
     ]);
-    if (kind === 'break') {
-      play(view.whole,[{offset:0,opacity:1},{offset:.619,opacity:1},{offset:.62,opacity:0},{offset:1,opacity:0}]);
-      play(view.pieces,[{offset:0,opacity:0},{offset:.619,opacity:0},{offset:.62,opacity:1},{offset:1,opacity:1}]);
-      play(view.tip,[{offset:0,transform:'none'},{offset:.62,transform:'none'},
-        {offset:.78,transform:'translate(8px,-6px) rotate(32deg)',opacity:1},
-        {offset:1,transform:'translate(15px,18px) rotate(85deg)',opacity:0}]);
-      play(view.hilt,[{offset:0,opacity:1},{offset:.8,opacity:1},{offset:.96,opacity:0},{offset:1,opacity:0}]);
-    }
     const action = {cancel};
     view.action = action;
     const timer = setTimeout(cancel,duration);

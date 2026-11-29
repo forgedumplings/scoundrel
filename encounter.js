@@ -8,24 +8,6 @@ const Encounter = (() => {
     return el;
   }
 
-  // Land the engraving on the floor. A long pike and a compact dagger fighter
-  // have different print bounds even when they share the same opponent slot.
-  function fallenPose(stage, slot, angle) {
-    const img = slot.querySelector('img');
-    const w = slot.offsetWidth, h = slot.offsetHeight;
-    const fit = img.naturalWidth ? Math.min(w/img.naturalWidth,h/img.naturalHeight) : 1;
-    const inkW = (img.naturalWidth || w) * fit * .88;
-    const inkH = (img.naturalHeight || h) * fit * .84;
-    const radians = angle * Math.PI / 180;
-    const extentX = (inkW*Math.cos(radians) + inkH*Math.sin(radians))/2;
-    const extentY = (inkW*Math.sin(radians) + inkH*Math.cos(radians))/2;
-    const centreX = Math.min(stage.clientWidth*.73,stage.clientWidth*.97-extentX);
-    const centreY = stage.clientHeight*.93-extentY;
-    const x = (centreX-slot.offsetLeft-w/2) * 100/w;
-    const y = (centreY-slot.offsetTop-h/2) * 100/h;
-    return 'translate(' + x + '%,' + y + '%) rotate(' + angle + 'deg) scale(.88,.84)';
-  }
-
   function play({root,source,card,before,result,status,large,duel,read}) {
     const enemy = EnemyArt.get(card);
     const item = ItemArt.get(card);
@@ -47,7 +29,7 @@ const Encounter = (() => {
     }
     const strike = 1240;
     const contact = enemy ? Math.round(strike * .62) : 920;
-    const duration = lost || won ? 3220 : enemy ? 2440 : 2140;
+    const duration = lost || won ? 3330 : enemy ? 2820 : 2140;
     const animations = [];
     const timers = [];
     const field = element(stage,'encounter-effects');
@@ -57,12 +39,13 @@ const Encounter = (() => {
     const fight = enemy ? duel(host,source,card,enemy,before,result,strike) : null;
     const lead = stage.querySelector('.guardian-lead-leg');
     const rear = stage.querySelector('.guardian-rear-leg');
-    const cloak = stage.querySelector('.guardian-cloak');
     const offhand = stage.querySelector('.guardian-offhand');
-    const figure = stage.querySelector('.guardian-figure');
     const torso = stage.querySelector('.guardian-torso');
     const opponent = stage.querySelector('.guardian-opponent');
     const start = document.timeline.currentTime;
+    const stopCloth=StagePhysics.followCloak(stage);
+    const grip=before.power && (result.breaks || lost) ? StagePhysics.trackGrip(stage) : null;
+    let stopFall;
 
     function motion(node, frames, length, delay = 0, easing = 'ease-in-out') {
       const track = node.animate(frames,{duration:length,delay,easing,fill:'forwards'});
@@ -76,6 +59,13 @@ const Encounter = (() => {
     function cue(time, fn) { timers.push(setTimeout(fn,time)); }
     function arm(poses,length,delay) {
       animations.push(...Guardian.arm(host,poses,length,delay,start));
+    }
+    function release(parts,time) {
+      const steel=ItemArt.weapon(before.power);
+      if (!steel) return;
+      grip.stop();
+      for (const part of parts) StagePhysics.looseWeapon(stage,field,steel,part,duration-time,animations,grip.speed);
+      stage.dataset.released='';
     }
     // Draw the ink and dust in stage-relative units so miniature and focus match.
     function burst(x,y,kind,delay) {
@@ -100,30 +90,33 @@ const Encounter = (() => {
       burst(49,47,result.damage ? 'ember' : 'brass',contact);
       if (!lost) {
         // After the first exchange the defender steps in and finishes the duel.
-        const armed=result.next.power>0;
+        const steel=ItemArt.weapon(result.next.power);
+        const weight=steel ? (steel.scale-.46)/.54 : 0;
+        const swing=steel ? 540+225*weight : 594;
+        const hit=strike+Math.round(swing*.56);
         const ready=Guardian.ready;
-        arm(armed ? [[0,...ready],[.25,12,2,-142],[.42,13,-2,-151],
-          [.56,23,-2,-107],[.69,26,4,-74],[.83,23,11,-68],[1,...ready]] :
+        arm(steel ? [[0,...ready],[.25,15-3*weight,4-2*weight,-120-22*weight],[.42,15-2*weight,1-3*weight,-126-25*weight],
+          [.56,25-2*weight,1-3*weight,-96-11*weight],[.69,26,2+2*weight,-88+14*weight],[.83,22+weight,7+4*weight,-89+21*weight],[1,...ready]] :
           [[0,...ready],[.22,10,9,-106],[.38,10,8,-107],[.54,26,3,-86],
-          [.64,26.5,3,-80],[.78,17,6,-98],[1,...ready]],640,strike);
-        motion(torso,[{transform:'none'},{offset:.32,transform:'translate(-1px,1px) rotate(-7deg)'},
-          {offset:.63,transform:'translate(2px,1px) rotate(10deg)'},{transform:'none'}],650,strike);
+          [.64,26.5,3,-80],[.78,17,6,-98],[1,...ready]],swing,strike);
+        motion(torso,[{transform:'none'},{offset:.32,transform:'translate(-1px,1px) rotate('+(-4-5*weight)+'deg)'},
+          {offset:.63,transform:'translate(2px,1px) rotate('+(6+7*weight)+'deg)'},{transform:'none'}],swing,strike);
         motion(lead,[{transform:'none'},{offset:.32,transform:'scaleY(.97)'},
           {offset:.62,transform:'translateX(3px) rotate(-3deg)'},{transform:'none'}],680,strike);
         motion(rear,[{transform:'none'},{offset:.54,transform:'skewX(-5deg) scaleY(.97)'},{transform:'none'}],600,strike);
-        rotate(cloak,[0,-2,-1,5,2,-1,0],760,strike);
-        rotate(offhand,[0,-9,-7,6,2,0],660,strike);
+        rotate(offhand,[0,-9,-7,6,2,0],swing,strike);
         const cut = element(field,'encounter-cut');
         motion(cut,[{opacity:0,transform:'rotate(-56deg) scale(.55)'},
-          {offset:.35,opacity:.95},{opacity:0,transform:'rotate(28deg) scale(1.15)'}],260,1490);
-        burst(66,47,'brass',1540);
-        motion(opponent,[{transform:'none'},{offset:.16,transform:'translate(4%,-3%) rotate(9deg)'},
-          {offset:.38,transform:'translate(9%,3%) rotate(2deg)'},
-          {offset:.75,transform:fallenPose(stage,opponent,82)},
-          {offset:.84,transform:fallenPose(stage,opponent,77)},
-          {transform:fallenPose(stage,opponent,80)}],500,1540);
-        burst(79,91,'dust',1895);
-        cue(1960,() => {stage.dataset.phase = 'fallen';});
+          {offset:.35,opacity:.95},{opacity:0,transform:'rotate(28deg) scale(1.15)'}],260,hit-82);
+        burst(66,47,'brass',hit);
+        cue(hit,()=>{
+          const profile=FighterRig.landingProfile(opponent.querySelector('img'),card.id);
+          const roll=StagePhysics.topple(stage,opponent,profile);
+          opponent.style.transformOrigin='50% '+roll.originY+'%';
+          motion(opponent,roll.frames,roll.duration,hit,'linear');
+          burst(roll.impact.x*stage.clientHeight/stage.clientWidth,92,'dust',hit+roll.impact.time);
+          cue(roll.impact.time,()=>{stage.dataset.phase=won ? 'won' : 'fallen';});
+        });
       }
     } else {
       const relic = element(opponent,'encounter-relic');
@@ -161,6 +154,7 @@ const Encounter = (() => {
 
     cue(contact,() => {
       stage.dataset.phase = 'impact';
+      if (result.breaks) release(['blade','hilt'],contact);
       if (board || !enemy) Guardian.update(host,result.next.power);
       if (board) {
         read(result.next);
@@ -176,26 +170,32 @@ const Encounter = (() => {
     });
     if (lost) {
       stage.setAttribute('data-falling','');
-      arm([[0,...Guardian.ready],[.24,11,8,-112],[.54,17,17,-65],[.77,22,12,-67],[1,15,12,-79]],860,strike);
-      rotate(torso,[0,-6,5,13,15],840,strike);
-      rotate(offhand,[0,-12,-14,-6],770,strike);
-      rotate(cloak,[0,3,-8,-5,1],920,strike);
-      rotate(lead,[0,6,17,24,26],820,strike);
-      rotate(rear,[0,-4,-10,-20,-23],860,strike);
-      motion(figure,[{transform:'none'},{offset:.22,transform:'translate(-1px,4px) rotate(-7deg)'},
-        {offset:.49,transform:'translate(1px,11px) rotate(23deg) scale(1,.94)'},
-        {offset:.82,transform:'translate(4px,23px) rotate(80deg) scale(1,.88)'},
-        {offset:.89,transform:'translate(4px,21px) rotate(75deg) scale(1,.91)'},
-        {transform:'translate(5px,23px) rotate(78deg) scale(1,.88)'}],920,strike);
-      burst(39,91,'dust',1990);
+      arm([[0,...Guardian.ready],[.24,11,8,-112],[.57,18,15,-72],[.75,22,10,-68],[.88,16,7,-87],[1,13,2,-99]],1000,strike);
+      rotate(torso,[0,-6,3,10,5],900,strike);
+      rotate(offhand,[0,-12,-16,8,39],940,strike);
+      rotate(lead,[0,-16,-21,-9,5],850,strike);
+      rotate(stage.querySelector('.guardian-lead-shin'),[0,17,48,37,22],900,strike);
+      rotate(rear,[0,-4,-24,-57,-55],940,strike);
+      rotate(stage.querySelector('.guardian-rear-shin'),[0,8,23,35,16,8],980,strike);
+      const shadow=stage.querySelector('.guardian-shadow');
+      motion(shadow,[{transform:'none',opacity:.22},{offset:.5,transform:'translateX(1px) scaleX(1.03)',opacity:.23},
+        {transform:'translateX(8px) scaleX(1.45)',opacity:.33}],820,strike);
+      if (before.power && !result.breaks) cue(strike+196,()=>release(['whole'],strike+196));
+      cue(strike,()=>{
+        stopFall=StagePhysics.fallingPlayer(stage,start+strike,x=>{
+          burst(x,92,'dust',performance.now()-start);
+          stage.dataset.phase='lost';
+          if (caption) caption.textContent='Defeated';
+        });
+      });
     } else if (won) {
       arm([[0,...Guardian.ready],[.32,18,4,-108],[.76,18,-7,-114],[1,18,-5,-106]],650,1840);
       rotate(torso,[0,-2,-4],600,1840);
       burst(36,24,'brass',2190);
     }
-    if (lost || won) cue(2010,() => {
-      stage.dataset.phase = status;
-      if (caption) caption.textContent = lost ? 'Defeated' : 'Dungeon cleared';
+    if (won) cue(enemy ? 2230 : 2010,() => {
+      stage.dataset.phase = 'won';
+      if (caption) caption.textContent = 'Dungeon cleared';
     });
     const end = motion(field,[{opacity:1},{offset:1-155/duration,opacity:1},{opacity:0}],duration,0,'linear');
     const finished = end.finished.then(cancel,cancel);
@@ -204,6 +204,9 @@ const Encounter = (() => {
       if (stopped) return;
       stopped = true;
       for (const timer of timers) clearTimeout(timer);
+      stopFall?.();
+      stopCloth();
+      grip?.stop();
       fight?.cancel();
       for (const animation of animations) animation.cancel();
       opponent.querySelector('.encounter-relic')?.remove();
@@ -216,6 +219,8 @@ const Encounter = (() => {
       }
       delete stage.dataset.encounter;
       delete stage.dataset.phase;
+      delete stage.dataset.released;
+      opponent.style.removeProperty('transform-origin');
       stage.removeAttribute('data-falling');
       if (lock) {
         surface.inert = false;

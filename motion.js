@@ -73,7 +73,7 @@ const TableMotion = (() => {
       const points={'4c':[.33,.34],'9c':[.33,.33],'9s':[.33,.28],'4s':[.28,.20],
         '3c':[.91,.08],qc:[.17,.15],qs:[.12,.18],jk1:[.16,.31],jk2:[.14,.20]};
       const [x,y]=points[card.id];
-      const start={x:box.left-rect.left+(box.width-w)/2+x*w,y:box.top-rect.top+(box.height-h)/2+y*h};
+      const start={x:box.left-rect.left+(box.width-w)/2+x*w,y:box.bottom-rect.top-h+y*h};
       const block={x:rect.width*(result.blocked || result.breaks ? .425 : .33),y:rect.height*.49};
       const angle=Math.atan2(block.y-start.y,block.x-start.x)*180/Math.PI;
       animations.push(arrow.animate([pose(0,start,angle,.65,0),pose(.09,start,angle,.83),

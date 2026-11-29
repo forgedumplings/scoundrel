@@ -13,15 +13,19 @@
 }
 #scoundrel-card-table .guardian-backdrop { position:absolute; inset:0; width:100%; height:100%; }
 #scoundrel-card-table .guardian-player {
-  position:absolute; bottom:2%; right:37%; width:auto; height:94%; aspect-ratio:89/85;
+  position:absolute; bottom:1.4%; right:37%; width:auto; height:94%; aspect-ratio:89/85;
   overflow:visible; z-index:2;
 }
 #scoundrel-card-table :is(.guardian-upper-arm,.guardian-forearm,.guardian-wrist,.guardian-blade) { transform-origin:0 0; }
 #scoundrel-card-table .guardian-torso { transform-origin:37px 40px; }
+#scoundrel-card-table .guardian-shadow {transform-origin:37px 79px;}
 #scoundrel-card-table .guardian-cloak {transform-origin:25px 21px;}
+#scoundrel-card-table .guardian-plume {transform-origin:39.5px 6.1px;}
 #scoundrel-card-table .guardian-offhand {transform-origin:46.4px 23.5px;}
 #scoundrel-card-table .guardian-lead-leg { transform-origin:58px 78px; }
 #scoundrel-card-table .guardian-rear-leg { transform-origin:12px 79px; }
+#scoundrel-card-table .guardian-rear-shin {transform-origin:22px 52px;}
+#scoundrel-card-table .guardian-lead-shin {transform-origin:52.5px 52.5px;}
 #scoundrel-card-table [data-falling] .guardian-figure {transform-origin:37px 42px;}
 #scoundrel-card-table [data-falling] .guardian-lead-leg {transform-origin:42px 40px;}
 #scoundrel-card-table [data-falling] .guardian-rear-leg {transform-origin:35px 40px;}
@@ -38,7 +42,7 @@
 @keyframes duelist-cloak {0%,65%,100% {transform:none;} 36% {transform:rotate(1.7deg) skewX(-.7deg);}}
 #scoundrel-card-table .guardian-fragments { opacity:0; }
 #scoundrel-card-table .guardian-opponent {
-  position:absolute; bottom:3.5%; right:5%; width:51%; height:94%; z-index:1; pointer-events:none;
+  position:absolute; bottom:8%; right:5%; width:51%; height:94%; z-index:1; pointer-events:none;
 }
 #scoundrel-card-table .guardian-contact {
   position:absolute; z-index:3; left:49%; top:36%; width:13%; height:24%; opacity:0;

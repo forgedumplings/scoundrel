@@ -318,6 +318,21 @@ const FighterRig = (() => {
   const windKeys=[[0,0],[.13,.22],[.41,1],[.48,1],[.64,0],[1,0]];
   const strikeKeys=[[0,0],[.48,0],[.645,1],[.70,.96],[.84,.23],[.95,0],[1,0]];
   const secondKeys=[[0,0],[.44,0],[.54,.65],[.63,0],[.72,1],[.87,.18],[1,0]];
+  // A chain transmits tension, but the hand cannot instantly reverse its
+  // weight. Sample the driven swing once so playback is frame-rate independent.
+  const flailSwing=(()=>{
+    const intent=[[0,0],[.38,-.47],[.46,-.49],[.60,1.23],[.68,.99],[.87,0],[1.55,0]];
+    const angles=[0];
+    let a=0,v=0;
+    for(let i=1;i<=186;i++) {
+      v+=((amount(i/120,intent)-a)*388-18*v)/120;
+      a+=v/120;angles.push(a);
+    }
+    return t=>{
+      const n=Math.min(angles.length-1,t*120),i=Math.floor(n);
+      return angles[i]+((angles[i+1]??angles[i])-angles[i])*(n-i);
+    };
+  })();
   function rotate(point,pivot,angle) {
     const dx=point[0]-pivot[0], dy=point[1]-pivot[1];
     return [pivot[0]+Math.cos(angle)*dx-Math.sin(angle)*dy,
@@ -343,7 +358,7 @@ const FighterRig = (() => {
       c.restore();
     }
   }
-  function paint(parts,c,t,idle,reaction) {
+  function paint(parts,c,t,idle,reaction,elapsed=t,ground=null) {
     const {rig,w,h}=parts;
     const pos=([x,y])=>[x*w/100,y*h/100];
     const wind=idle ? .31*Math.sin(Math.PI*t)**2 : amount(t,windKeys) + reaction;
@@ -370,7 +385,9 @@ const FighterRig = (() => {
       c.drawImage(part,-p[0],-p[1]);
       c.restore();
     }
-    c.drawImage(parts.body,0,0);
+    if(ground && !parts.boots) parts.boots=findBoots(parts);
+    if(ground && parts.boots.length) paintBoots(parts,c,ground);
+    else c.drawImage(parts.body,0,0);
     if (rig.rear) {
       const crossbow=rig===rigs['4s'];
       const draw=idle ? wind : amount(t,[[0,0],[.11,-.55],[.40,1],[.47,1],[.52,.1],[.63,0],[1,0]]);
@@ -441,11 +458,17 @@ const FighterRig = (() => {
       const inner=rotate(pos([34.6,49.4]),pivot,angle);
       const fixed=pos([68.7,50.3]);
       chainSpan(c,w,inner,[(inner[0]+fixed[0])/2,Math.max(inner[1],fixed[1])+h*.048],fixed,8);
-      const swing=idle ? -.40*wind : amount(t,[[0,0],[.28,-.15],[.48,-.50],[.59,-.16],[.72,1.04],[.80,1.08],[.92,.33],[1,0]])-reaction*.15;
-      const bearing=-.41-swing;
-      const delta=[Math.sin(bearing)*w*.33,Math.cos(bearing)*h*.33];
+      const swing=idle ? -.40*wind : flailSwing(elapsed)-reaction*.15;
+      const rotation=ground?.rotation || 0;
+      const length=Math.hypot(w*.12,h*.296), bearing=Math.atan2(-w*.12,h*.296)-swing+rotation*.84;
+      const delta=[Math.sin(bearing)*length,Math.cos(bearing)*length];
       const ball=[grip[0]+delta[0],grip[1]+delta[1]];
-      const weightAngle=swing*.82;
+      if(ground) {
+        const distance=(ball[0]-w/2)*Math.sin(rotation)+(ball[1]-h/2)*Math.cos(rotation);
+        const sink=Math.max(0,distance+w*.105-ground.depth);
+        ball[0]-=sink*Math.sin(rotation);ball[1]-=sink*Math.cos(rotation);
+      }
+      const weightAngle=swing*.82-rotation*.84;
       const neck=rotate([ball[0]-w*.003,ball[1]-h*.087],ball,weightAngle);
       const sag=idle ? .058 : .058*(1-Math.min(1,Math.abs(swing)));
       chainSpan(c,w,grip,[(grip[0]+neck[0])/2-w*sag,(grip[1]+neck[1])/2-h*.037],neck,6);
@@ -473,6 +496,60 @@ const FighterRig = (() => {
 
   const active=new WeakMap();
   const padding=.27;
+  // Find two separate boots beneath the coat. A continuous robe keeps its
+  // original silhouette. Each boot turns about its own painted knee.
+  function findBoots(parts) {
+    const {w,h,body}=parts;
+    const rgba=body.getContext('2d').getImageData(0,0,w,h).data;
+    const solid=(x,y)=>rgba[(y*w+x)*4+3]>100;
+    for(let row=.70;row<.85;row+=.025) {
+      const y=Math.round(h*row),runs=[];
+      let left=-1,right=-1;
+      for(let x=0;x<w+Math.ceil(w*.03);x++) {
+        if(x<w && solid(x,y)) {if(left<0) left=x;right=x;}
+        if(left>=0 && x-right>w*.025) {
+          if(right-left>w*.035) runs.push([left,right]);
+          left=-1;
+        }
+      }
+      if(runs.length!==2 || runs[1][0]-runs[0][1]<w*.045) continue;
+      const split=Math.round((runs[1][0]+runs[0][1])/2);
+      // Reject a split that would sever a crossed ankle further down.
+      let clear=true;
+      for(let j=y+1;j<h;j+=3) if(solid(split,j)) {clear=false;break;}
+      if(!clear) continue;
+      return runs.map(([x1,x2],i)=>{
+        const x=i ? split : 0, width=i ? w-split : split;
+        const print=canvas(width,h-y);
+        print.getContext('2d').drawImage(body,x,y,width,h-y,0,0,width,h-y);
+        const px=(x1+x2)/2;
+        const points=StagePhysics.outline(print).map(([u,v])=>[x+u*width-px,v*(h-y)]);
+        return {x,width,y,px,points};
+      });
+    }
+    return [];
+  }
+
+  function paintBoots(parts,c,ground) {
+    const {body,h,w,boots}=parts;
+    const sn=Math.sin(ground.rotation),cs=Math.cos(ground.rotation);
+    for(const {x,width,y,px,points} of boots) {
+      const clearance=ground.depth-((px-w/2)*sn+(y-h/2)*cs);
+      const maxAngle=-1.1*blend((ground.rotation-.24)/1.32);
+      let angle=0;
+      for(let n=1;n<=18;n++) {
+        const next=maxAngle*n/18,bearing=ground.rotation+next;
+        const bx=Math.sin(bearing),by=Math.cos(bearing);
+        if(points.some(([u,v])=>u*bx+v*by>clearance)) break;
+        angle=next;
+      }
+      c.save();c.translate(px,y);c.rotate(angle);
+      c.drawImage(body,x,y,width,h-y,x-px,0,width,h-y);c.restore();
+    }
+    const seam=Math.min(h,boots[0].y+h*.013);
+    c.drawImage(body,0,0,w,seam,0,0,w,seam);
+  }
+
   function animate(mount,id,mode,duration=900,ending=null) {
     active.get(mount)?.cancel();
     const img=mount?.querySelector('img');
@@ -505,6 +582,7 @@ const FighterRig = (() => {
         const fit=Math.min(mount.clientWidth/w,mount.clientHeight/h);
         surface.style.width=surface.width*fit+'px';
         surface.style.height=surface.height*fit+'px';
+        if (mode==='strike') surface.style.top=(mount.clientHeight-h*fit/2)+'px';
       }
       fitPrint();
       observer=new ResizeObserver(fitPrint);
@@ -514,6 +592,7 @@ const FighterRig = (() => {
       mount.append(surface);
       img.classList.add('rig-underprint');
       const start=performance.now();
+      const slot=mount.closest('.guardian-opponent'),stage=slot?.parentElement;
       function draw(now) {
         if (done || !mount.isConnected) { cancel(); return; }
         const elapsed=now-start;
@@ -521,8 +600,15 @@ const FighterRig = (() => {
         const aftermath=ending ? inRange((elapsed-duration-160)/520,0,1) : 0;
         const reaction=(ending==='victory' ? .78 : -.72)*aftermath*aftermath*(3-2*aftermath);
         c.clearRect(-extraX,-extraY,surface.width,surface.height);
-        paint(parts,c,t,mode==='idle',reaction);
-        if (t<1 || (ending && aftermath<1)) frame=requestAnimationFrame(draw);
+        let ground=null;
+        if(slot && slot.style.transformOrigin) {
+          const matrix=new DOMMatrixReadOnly(getComputedStyle(slot).transform);
+          const fit=Math.min(mount.clientWidth/w,mount.clientHeight/h);
+          const centre=slot.offsetTop+slot.clientHeight-fit*h/2+matrix.f;
+          ground={rotation:Math.atan2(matrix.b,matrix.a),depth:(stage.clientHeight*.92-centre)/fit};
+        }
+        paint(parts,c,t,mode==='idle',reaction,elapsed/duration,ground);
+        if (t<1 || (ending && (aftermath<1 || (ending==='fallen' && elapsed<duration+1510)))) frame=requestAnimationFrame(draw);
         else if (ending) complete();
         else cancel();
       }
@@ -532,5 +618,19 @@ const FighterRig = (() => {
     else img.decode().then(begin,cancel);
     return animation;
   }
-  return {animate};
+  function landingProfile(img,id) {
+    if (!img.naturalWidth) return {w:1,h:1.25,points:[[-.01,.46],[.49,.01],[.94,.47],[.8,.97],[.25,.99]]};
+    const parts=prepare(img,id);
+    if (parts.landing) return parts.landing;
+    const {w,h}=parts, pad=.27, scale=96/Math.max(w,h);
+    const print=canvas(Math.ceil(w*(1+pad*2)*scale),Math.ceil(h*(1+pad*2)*scale));
+    const c=print.getContext('2d');
+    c.scale(scale,scale);c.translate(w*pad,h*pad);
+    paint(parts,c,1,false,-.72);
+    const points=StagePhysics.outline(print).map(([x,y])=>
+      [x*print.width/(w*scale)-pad,y*print.height/(h*scale)-pad]);
+    parts.landing={w,h,points};
+    return parts.landing;
+  }
+  return {animate,landingProfile};
 })();
