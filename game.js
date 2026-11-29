@@ -9,8 +9,8 @@
   const court = {11:"Jack",12:"Queen",13:"King",14:"Ace",15:"Joker"};
   const saveKey = "scoundrel-web.run.v1";
   const recovered = load();
-  let game = recovered?.game ?? DeckGame.start();
-  RunLedger.start(game,recovered?.runId,Boolean(recovered));
+  let game = recovered?.game ?? null;
+  if (game) RunLedger.start(game,recovered.runId,true);
   // Rules return new states, so the real room can stay intact while we try moves.
   let realRoom = null;
   let gesture = null;
@@ -64,7 +64,7 @@
     if (after.health === 0) add("end","Ends run","Ends run","loss");
     return marks;
   }
-  function available(id) { return game.status === "playing" && game.hand.includes(id) && Boolean(id); }
+  function available(id) { return game?.status === "playing" && game.hand.includes(id) && Boolean(id); }
   function announce(text) { find("[data-live]").textContent = text; }
   function announceCard(id) {
     const c = DeckGame.cards[id];
@@ -203,11 +203,15 @@
   }
   function render() {
     const simulating = realRoom !== null;
+    root.toggleAttribute("data-no-run",!game);
+    GameMenu.refresh(game,simulating,Boolean(game));
+    if (!game) return;
     Guardian.update(root,game.player.power);
     find("[data-room]").textContent = "Room " + game.room;
     find("[data-deck]").textContent = game.deck.length;
     root.toggleAttribute("data-simulating",simulating);
     const simulate = find("[data-simulate]");
+    simulate.hidden = !GameMenu.simulationEnabled();
     simulate.setAttribute("aria-pressed",String(simulating));
     simulate.disabled = !simulating && game.status !== "playing";
     const simStatus = find("[data-simulation-status]");
@@ -215,15 +219,11 @@
     simStatus.textContent = "";
     if (simulating) {
       simStatus.textContent = game.status === "playing" ? "Simulating this room · Your real run is paused." :
-        "Simulation finished. Open Menu and turn off Simulate room to play for real.";
+        "Simulation finished. Press Simulate again to return to your real room.";
     }
     const reason = simulating ? "Simulation stays in the current room." : DeckGame.skipReason(game);
     find("[data-skip]").disabled = Boolean(reason);
     find("#scoundrel-skip-detail").textContent = reason;
-    find("[data-new]").hidden = simulating || game.status === "playing";
-    find("[data-quit]").hidden = simulating || game.status !== "playing";
-    find(".play-help").hidden = game.status !== "playing";
-    find("[data-hold-hint]").hidden = !GameMenu.tipsEnabled();
     find("#scoundrel-card-keys").textContent = GameMenu.tipsEnabled() ?
       "Tap or press Enter to play. Hold the card or the Space key to preview until release." :
       "Tap or press Enter to play.";
@@ -250,7 +250,6 @@
       }
     }
     preview();
-    GameMenu.refresh(game,simulating);
   }
   function cancel() {
     if (!gesture) return;
@@ -305,7 +304,7 @@
     return game.hand.flatMap((id,slot) => id && id !== previous[slot] ? [faces.get(id).face] : []);
   }
   function focusNext() {
-    (find(".playing-face:enabled") || find(realRoom ? "[data-open-menu]" : "[data-new]")).focus({preventScroll:true});
+    (find(".playing-face:enabled") || find(realRoom ? "[data-simulate]" : "[data-open-menu]")).focus({preventScroll:true});
   }
   function showResultAfterAction(card) {
     if (realRoom || game.status === "playing") return;
@@ -334,7 +333,7 @@
     }
   }
   function skip() {
-    if (realRoom || DeckGame.skipReason(game)) return;
+    if (!game || realRoom || DeckGame.skipReason(game)) return;
     cancel(); game = DeckGame.skip(game); RunLedger.skipped(game); render(); save();
     TableMotion.deal({root,faces:[...faces.values()].map(v=>v.face),skipped:true});
     announce("Room skipped. Room " + game.room + ". " + game.deck.length + " in deck.");
@@ -349,7 +348,7 @@
     }
   }
   function save() {
-    if (realRoom) return;
+    if (!game || realRoom) return;
     RunLedger.update(game);
     try {
       window.localStorage.setItem(saveKey, JSON.stringify({version:1,game,runId:RunLedger.id()}));
@@ -357,8 +356,9 @@
       // The current run remains playable when storage is unavailable.
     }
   }
-  find("[data-simulate]").addEventListener("click",() => {
-    if (!realRoom && game.status !== "playing") return;
+  function setSimulation(on) {
+    if (!game || on === Boolean(realRoom)) return;
+    if (on && (!GameMenu.simulationEnabled() || game.status !== "playing")) return;
     cancel();
     recentDeal = null;
     TableMotion.clear(root);
@@ -372,32 +372,34 @@
     }
     RunLedger.pause("simulation",Boolean(realRoom));
     render();
+  }
+  find("[data-simulate]").addEventListener("click",() => setSimulation(!realRoom));
+  root.addEventListener("scoundrel:simulation-feature",event => {
+    if (!event.detail && realRoom) setSimulation(false);
+    else render();
   });
   find("[data-skip]").addEventListener("click",skip);
-  find("[data-quit]").addEventListener("click",() => {
-    if (!realRoom && game.status === "playing") GameMenu.confirmQuit();
-  });
-  root.addEventListener("scoundrel:quit",() => {
-    if (realRoom || game.status !== "playing") return;
+  function retireRun() {
+    if (realRoom) setSimulation(false);
+    if (game?.status !== "playing") return;
     cancel(); TableMotion.clear(root); recentDeal = null;
     game = DeckGame.quit(game);
-    save(); render(); GameMenu.home();
+    save();
+  }
+  root.addEventListener("scoundrel:quit",() => {
+    retireRun(); render(); GameMenu.home();
     announce("Run ended. Your last game is in the menu.");
   });
   function newRun() {
-    if (realRoom || game.status === "playing") return;
-    cancel(); game = DeckGame.start(); RunLedger.start(game); recentDeal = null; render(); save(); focusNext();
+    retireRun();
+    cancel(); TableMotion.clear(root); recentDeal = null;
+    game = DeckGame.start(); RunLedger.start(game); save(); render(); focusNext();
     TableMotion.deal({root,faces:[...faces.values()].map(v=>v.face),skipped:false}); announce("New run. 44 in deck.");
   }
-  find("[data-new]").addEventListener("click",newRun);
   root.addEventListener("scoundrel:new-run",newRun);
   TableMotion.prepare(root);
   buildStats();
   render();
   if (recovered && recovered.runId !== RunLedger.id() && game.status === "playing") save();
-  if (!recovered) {
-    save();
-    TableMotion.deal({root,faces:[...faces.values()].map(v=>v.face),skipped:false});
-  }
-  if (!recovered || game.status !== "playing") GameMenu.home();
+  GameMenu.home();
 })();

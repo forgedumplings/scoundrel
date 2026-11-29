@@ -8,7 +8,9 @@ Survive a shuffled deck of 48 playing cards with 20 health. Each room deals four
 
 Tap or click a card to play. With **Hold tips** enabled, hold a card to see its effect beneath the card and beside your current stats. Release to clear both previews and leave the card on the table. Hold a stat to see how it works.
 
-Open **Menu** for the leaderboard, your last game, the guide and settings. Turn on **Simulate room** to try different plays from your current position. The simulation stops at the end of the room or if you run out of health. Turn it off to return to your original hand and play for real. **Motion** controls the animated card actions and occasional idle cues.
+Choose **New Game** to deal a fresh hand, or **Resume** to return to a saved game. **Scores** opens the local leaderboard. The menu also contains the guide and settings.
+
+Press **Simulate** on the table to try the current room. Press it again to restore your real hand and stats. Simulation stops at the end of the room or if you run out of health. The simulation setting controls whether this button appears on the table. Simulation access, hold tips and motion start enabled. Your browser remembers your choices.
 
 Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Archers draw and release, and swordsmen wind up before they strike. On each fight the enemy faces your duelist in the Weapon power box for one second. Your duelist carries the diamond you equipped. The printed rank determines enemy strength.
 
@@ -30,7 +32,7 @@ On a keyboard, Tab between cards. Enter or a quick Space press plays the focused
 
 Finishing a real run records the date, active play time, remaining cards on the table and in the deck, health, and equipped weapon power. Scores stay in this browser on this device. The clock pauses in the menu, during simulation, and while the game is in the background.
 
-**Quit run** ends a real run early. The main menu saves its result and card history, including skips recorded during play. Choose **View plays** to review your last game. Wins and losses enter the leaderboard.
+You can end a run from the menu. Its result and card history, including room skips, remain available to review. Starting a new game during a run also saves the previous run as a quit after confirmation. Wins and losses enter the leaderboard.
 
 Clears rank first. Ties go to fewer remaining cards, higher health, higher weapon power, then a faster time. A run already in progress when timing was introduced shows a plus beside its recorded time.
 

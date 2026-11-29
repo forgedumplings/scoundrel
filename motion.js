@@ -4,14 +4,10 @@ const TableMotion = (() => {
   const symbols = {club:'♣',spade:'♠',diamond:'♦',heart:'♥',joker:'★'};
   const ease = 'cubic-bezier(.22,.63,.3,1)';
   const pace = 1.35;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const highContrast = window.matchMedia('(forced-colors: active)');
   const motionKey = 'scoundrel-web.full-motion.v1';
-  const systemLimitsMotion = () => reduced.matches || highContrast.matches;
   let motionPreference = null;
-  try { motionPreference = localStorage.getItem(motionKey); } catch { /* Follow the system preference. */ }
-  const compactMotion = () => motionPreference === 'off' ||
-    (motionPreference !== 'on' && systemLimitsMotion());
+  try { motionPreference = localStorage.getItem(motionKey); } catch { /* Use the default for this visit. */ }
+  const compactMotion = () => motionPreference === 'off';
   const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
   const at = (p,dx=0,dy=0) => ({x:p.x+dx,y:p.y+dy});
   const between = (a,b,t) => ({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -155,9 +151,6 @@ const TableMotion = (() => {
       clear(root);
       setPreference();
     });
-    function systemChanged() { clear(root); setPreference(); }
-    reduced.addEventListener('change',systemChanged);
-    highContrast.addEventListener('change',systemChanged);
     setPreference();
   }
   function play({root,source,sourceRect,card,before,result}) {
