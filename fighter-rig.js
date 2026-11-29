@@ -1,0 +1,463 @@
+// Coordinates are percentages of each original print. Masks separate the engraved
+// arms from the body, so the same joint can move a few degrees at rest or swing in combat.
+const FighterRig = (() => {
+  const arm = (pivot, outline, wind, strike) => ({pivot, outline, wind, strike});
+  const support = (pivot, grip, outline) => ({pivot, grip, outline});
+  const blade = (body, main, other, second) => ({body, main, other, second});
+  const leftBody = '40,21 51,14 75,20 85,36 77,59 43,73 34,55 38,40';
+  const crownBody = '43,18 68,17 82,31 78,67 43,69 38,52 40,35';
+  const rigs = {
+    '2c': blade('31,49 47,31 70,36 85,53 69,68 39,62',
+      arm([38,51], '0,27 11,34 24,49 29,51 37,47 40,56 34,59 25,59 24,65 14,61 13,55 0,45', 40,-53)),
+    '3c': blade(leftBody,
+      arm([69,27], '39,0 100,0 100,14 82,13 70,7 74,18 76,25 69,29 63,23 60,16 57,10 47,13 40,10', -32,62)),
+    '5c': blade('31,21 69,10 87,29 90,52 50,65 32,48 31,37',
+      arm([21,44], '0,0 32,0 32,13 23,28 16,33 22,40 24,45 20,49 12,46 9,39 0,44', 38,-64)),
+    '6c': blade('41,12 63,8 80,26 81,52 81,67 44,73 37,56 43,40',
+      arm([40,50], '0,22 21,29 23,36 31,38 34,36 40,39 42,45 43,49 40,54 36,53 32,47 31,44 0,36 | 36,40 99,57 100,64 36,45', 16,-17),
+      support([87,41],[79,54],'82,38 92,39 90,46 86,50 83,56 81,60 74,59 74,54 79,48')),
+    '7c': blade('31,22 48,15 76,23 84,41 78,64 45,65 30,53',
+      arm([29,41], '27,37 32,40 27,46 25,50 24,54 14,61 0,68 1,60 16,48 18,46 22,46', 23,-38), null,
+      arm([75,38],'70,34 76,33 80,42 79,46 82,50 79,55 72,66 64,74 64,65 70,52 69,49 69,44', -17,42)),
+    '8c': blade('37,21 54,15 76,23 81,44 77,67 39,73 36,54',
+      arm([42,43],'0,17 30,17 31,38 36,41 37,40 44,41 44,48 83,58 84,68 41,52 36,52 31,50 31,47 0,53', 33,-39),
+      support([76,40],[60,56],'70,37 80,36 81,45 75,51 67,57 64,61 56,61 53,57 55,51 63,48')),
+    tc: blade('38,21 64,13 79,24 81,54 77,72 42,69 34,53',
+      arm([41,48],'0,33 23,32 28,40 34,41 37,39 43,41 44,45 99,58 100,63 41,49 37,52 33,49 32,46 0,45', 18,-17),
+      support([85,39],[84,56],'82,37 89,36 89,50 89,57 87,61 80,61 79,57 81,51')),
+    jc: blade(leftBody,
+      arm([47,40],'0,28 13,28 11,37 22,41 28,41 30,37 34,38 35,40 40,39 46,36 49,41 45,46 38,49 34,48 33,53 27,54 25,49 0,45', 47,-51)),
+    qc: blade('43,22 61,18 81,26 83,54 76,85 38,80 38,53',
+      arm([41,33],'0,0 34,0 30,28 23,31 33,30 42,29 44,35 41,38 33,37 24,36 24,48 20,60 24,78 31,92 25,98 21,82 16,61 17,43 15,34 12,29 0,24', -14,20)),
+    kc: blade('38,29 57,18 76,21 88,42 79,70 45,73 34,54',
+      arm([34,34],'0,0 37,0 46,5 45,22 30,21 30,23 35,28 38,30 35,38 29,38 23,33 18,28 10,40 4,40 0,35 11,21', 39,-56)),
+    ac: blade('46,26 66,19 80,30 86,63 63,75 42,67 42,53',
+      arm([46,46],'0,11 27,13 33,28 39,33 45,36 48,37 50,40 98,63 98,68 48,45 45,49 42,48 42,43 32,37 23,35 0,33', 24,-26),
+      support([74,43],[76,55],'70,39 78,38 80,52 79,60 73,60 70,56 72,50')),
+    '2s': blade('34,19 53,10 76,22 83,46 77,64 37,72 34,57',
+      arm([39,42],'38,37 42,42 36,47 33,49 30,51 23,51 0,61 0,56 22,44 25,41 30,40 32,41', 36,-42)),
+    '3s': blade(crownBody,
+      arm([37,43],'0,19 11,25 23,44 25,44 27,43 31,40 37,37 40,43 37,48 30,53 29,56 31,59 28,62 23,59 21,56 18,54 14,54 12,51 18,48 0,31', 40,-59)),
+    '5s': blade('37,22 58,18 80,24 82,50 76,70 39,65 36,50',
+      arm([27,39],'0,0 39,0 40,15 25,21 21,26 22,30 27,32 31,31 32,38 29,44 23,45 17,40 12,31 7,37 0,35', 40,-61)),
+    '6s': blade('35,20 61,15 77,27 78,52 74,68 35,68 34,52',
+      arm([21,41],'7,0 19,0 26,19 23,21 26,26 29,25 32,29 30,34 34,43 71,96 71,100 66,100 30,46 25,37 24,41 22,44 17,44 15,41 17,35 19,32 19,28 21,26 15,18', 16,-21),
+      support([71,40],[43,51],'65,36 73,38 76,42 71,45 57,49 49,52 47,55 38,57 37,53 40,48 47,46 61,40')),
+    '7s': blade(leftBody,
+      arm([47,36],'0,28 28,31 28,25 35,24 38,27 39,29 45,28 48,32 49,38 44,41 39,40 38,44 33,44 30,43 28,38 0,34', 21,-19)),
+    '8s': blade('36,16 56,11 77,19 82,42 78,70 39,72 30,55 34,39',
+      arm([32,44],'0,65 9,62 10,49 15,41 22,40 25,41 27,40 31,38 36,40 35,47 32,51 26,52 22,48 18,48 15,52 14,60 17,66 25,71 26,79 17,91 7,93 0,88', 46,-41)),
+    ts: blade('36,19 58,13 78,22 82,53 72,69 35,67 38,46',
+      arm([36,38],'0,0 34,0 32,15 22,21 34,30 38,28 42,31 40,36 94,67 94,72 39,39 38,42 33,44 30,42 30,35 19,25 18,28 23,37 22,40 0,40', 32,-39),
+      support([79,37],[68,53],'74,32 84,34 86,40 81,45 73,52 72,57 66,59 62,54 65,50 71,45')),
+    js: blade('32,21 60,18 72,26 76,55 69,68 32,68 37,51',
+      arm([71,39],'3,8 10,12 20,20 40,34 56,42 60,45 56,49 42,42 20,29 9,21 3,14 | 52,44 56,42 62,42 66,40 70,38 73,40 73,44 69,46 63,47 61,50 69,54 70,57 67,58 59,52 52,50', 30,-48), null,
+      arm([27,40],'100,5 100,12 91,20 78,29 55,44 45,50 40,48 44,42 65,29 84,17 96,9 | 26,38 31,38 35,41 38,42 42,41 47,42 46,47 42,49 38,49 33,54 30,55 30,53 36,48 32,47 26,45', -34,43)),
+    qs: blade('43,19 60,14 76,26 79,55 76,78 36,85 37,51',
+      arm([36,42],'0,6 22,5 26,22 24,30 20,32 21,37 25,37 31,39 36,39 39,42 36,47 30,45 22,43 26,70 31,98 27,100 22,74 17,45 14,41 14,37 17,35 13,25 7,23 0,17', -15,23)),
+    ks: blade(crownBody,
+      arm([43,38],'0,30 9,30 44,41 47,42 50,40 54,41 55,45 59,47 67,53 70,56 66,60 56,54 50,53 43,58 42,56 46,51 39,52 24,47 10,42 0,39 | 39,34 43,34 49,40 52,44 49,48 45,48 41,45', 44,-40),
+      support([65,39],[55,51],'61,34 69,35 68,42 64,47 60,52 58,55 53,56 50,53 52,48 57,45')),
+    as: blade('37,20 54,14 73,17 78,46 78,66 36,71 33,53 37,39',
+      arm([37,44],'0,20 15,8 28,13 30,23 26,29 29,30 33,30 35,32 39,35 39,41 80,53 80,60 39,45 35,45 31,41 27,39 24,37 16,46 5,43 0,40', 45,-39),
+      support([72,39],[65,51],'68,34 77,34 76,41 71,49 70,54 66,56 61,55 61,51 65,47')),
+    jk1: blade('39,30 61,22 73,35 75,60 47,69 39,51',
+      arm([30,47],'5,33 15,32 25,35 27,38 29,37 33,40 35,44 33,48 30,51 25,48 21,43 17,41 10,40 7,38', 27,-52), null,
+      arm([78,55],'76,50 81,48 83,45 86,44 88,41 90,36 97,21 99,24 93,42 91,46 91,49 87,53 84,58 78,60 75,58', -16,30)),
+    jk2: blade('43,27 61,21 75,25 81,45 75,66 41,69 41,52',
+      arm([32,49],'0,7 29,6 31,17 27,25 27,32 22,34 22,41 28,44 33,46 35,49 31,54 27,52 23,49 26,61 23,63 19,49 17,47 16,43 19,41 16,32 8,31 0,24', -20,32))
+  };
+
+  function bow(body, wood, rear, notch, top, bottom, point, supportHand, oldInk) {
+    return {body, main:arm(supportHand,wood,0,0), rear, notch, top, bottom, point, oldInk};
+  }
+  rigs['4c'] = bow('43,21 59,14 80,18 83,36 75,53 78,68 47,68 40,52',
+    '9,0 32,0 32,8 22,19 17,27 16,33 20,36 28,37 43,37 45,40 41,45 25,44 17,43 17,54 23,63 28,69 28,77 20,77 21,69 12,59 9,49 9,36 8,31',
+    support([85,35],[61,37],'57,33 61,32 66,32 72,31 82,29 88,31 90,34 88,38 82,40 72,40 63,41 58,40'),
+    [60,35],[28,3],[24,73],[1,34],[14,38],
+    ['29,4 54.5,35 25,74','1,34.5 60,35']);
+  rigs['9c'] = bow('43,25 58,18 72,23 83,34 83,47 79,72 42,75 36,58',
+    '6,0 32,0 32,7 22,18 17,25 16,32 17,34 28,35 40,35 42,39 37,44 27,43 17,41 16,48 19,60 27,70 27,78 18,77 21,71 12,59 8,49 9,32 9,25',
+    support([79,37],[61,35],'57,32 62,30 69,31 76,30 81,32 84,35 83,38 78,41 70,40 64,39 60,40 57,38'),
+    [59,33],[28,2],[24,75],[1,33],[14,37],
+    ['29,4 51,33 24.5,75','1,33.1 60,33.1']);
+  rigs['9s'] = bow('44,17 60,8 77,15 85,31 88,55 79,73 38,75 34,49',
+    '8,0 38,0 34,10 24,17 16,23 16,27 20,29 30,29 43,29 44,33 40,38 28,38 17,36 16,42 19,51 27,59 27,69 18,71 20,64 15,56 10,46 8,37',
+    support([84,27],[62,29],'58,26 66,24 70,24 80,22 87,22 90,26 89,30 83,33 74,32 66,32 61,32 58,30'),
+    [61,28],[30,2],[21,68],[1,28],[14,33],
+    ['31.5,4 61,28 22.7,63.5','1,27.9 61,28']);
+  rigs['4s'] = bow('44,21 49,13 68,12 79,21 85,34 78,56 43,61 41,44',
+    '0,16 14,15 22,8 26,9 26,14 15,18 34,17 52,17 53,20 46,24 41,26 42,30 39,34 36,34 34,26 27,34 24,36 21,34 11,28 8,23 0,25',
+    support([80,30],[54,25],'50,21 57,21 63,22 68,25 76,25 82,24 84,29 82,33 76,35 69,32 59,29 53,29 50,27'),
+    [51,21],[23,11],[26,34],[1,20],[37,25],
+    ['23,11 51,21 26,34','1,20 52,19.5']);
+  rigs.jk1.knives = '0,2 43,0 39,24 15,35 5,34';
+
+  function canvas(width,height) {
+    const result = document.createElement('canvas');
+    result.width = width;
+    result.height = height;
+    return result;
+  }
+  function points(outline) {
+    return outline.trim().split(/\s+/).map(pair => pair.split(',').map(Number));
+  }
+  function path(context, outline) {
+    for (const [i,[x,y]] of points(outline).entries()) {
+      if (i === 0) context.moveTo(x,y);
+      else context.lineTo(x,y);
+    }
+  }
+  function matte(width,height,outline) {
+    const result = canvas(width,height);
+    const c = result.getContext('2d',{willReadFrequently:true});
+    c.scale(width/100,height/100);
+    for (const polygon of outline.split('|')) {
+      c.beginPath();
+      path(c,polygon);
+      c.closePath();
+      c.fill();
+    }
+    return result;
+  }
+  function layer(source,mask,exclude) {
+    const result = canvas(source.width, source.height);
+    const c = result.getContext('2d');
+    c.drawImage(source,0,0);
+    c.globalCompositeOperation='destination-in';
+    c.drawImage(mask,0,0);
+    if (exclude) {
+      c.globalCompositeOperation='destination-out';
+      c.drawImage(exclude,0,0);
+    }
+    return result;
+  }
+
+  // Follow disconnected engraved edges to their owning limb. This keeps
+  // detached curls, blade tips and thin ink highlights attached to the weapon.
+  function finishOutlines(src, bitmaps) {
+    const w=src.width, h=src.height, n=w*h;
+    const source=src.getContext('2d').getImageData(0,0,w,h).data;
+    const masks=bitmaps.map(m=>m.getContext('2d').getImageData(0,0,w,h));
+    const owner=new Uint8Array(n), open=new Uint8Array(n), visited=new Uint8Array(n);
+    for (let i=0;i<n;i++) {
+      const a=i*4+3;
+      if (source[a]<=12) continue;
+      for (let j=0;j<masks.length;j++) {
+        if (masks[j].data[a]>70) { owner[i]=j+1; break; }
+      }
+      if (!owner[i]) open[i]=1;
+    }
+    const queue=new Int32Array(n), dirs=[-1,1,-w,w,-w-1,-w+1,w-1,w+1];
+    let largest=null;
+    const fragments=[];
+    for (let i=0;i<n;i++) {
+      if (!open[i] || visited[i]) continue;
+      visited[i]=1;
+      queue[0]=i;
+      let tail=1;
+      const edges=new Uint32Array(masks.length+1);
+      for (let k=0;k<tail;k++) {
+        for (const d of dirs) {
+          const near=queue[k]+d;
+          if (owner[near]) edges[owner[near]]++;
+          if (!open[near] || visited[near]) continue;
+          visited[near]=1;
+          queue[tail++]=near;
+        }
+      }
+      const piece={pixels:queue.slice(0,tail),edges};
+      if (!largest || tail>largest.pixels.length) {
+        if (largest) fragments.push(largest);
+        largest=piece;
+      } else fragments.push(piece);
+    }
+    for (const {pixels,edges} of fragments) {
+      // A long pole can cut the silhouette in two. A helmet, coat or boot
+      // stays on the body even if the shaft completely crosses its outline.
+      if (pixels.length>n*.009) continue;
+      let best=0;
+      for (let j=1;j<edges.length;j++) if (edges[j]>edges[best]) best=j;
+      if (!best) continue;
+      const dest=masks[best-1].data;
+      for (const p of pixels) dest[p*4+3]=255;
+    }
+    bitmaps.forEach((m,i)=>m.getContext('2d').putImageData(masks[i],0,0));
+  }
+
+  // Restore the coat or breastplate underneath an exposed grip using the
+  // neighbouring engraving. A traced torso boundary preserves the silhouette.
+  function underneath(source,mask,hull) {
+    const w=source.width, h=source.height;
+    const result=canvas(w,h), c=result.getContext('2d',{willReadFrequently:true});
+    c.drawImage(source,0,0);
+    const pixels=c.getImageData(0,0,w,h), rgba=pixels.data;
+    const ink=rgba.slice();
+    const cut=mask.getContext('2d').getImageData(0,0,w,h).data;
+    const torso=hull.getContext('2d').getImageData(0,0,w,h).data;
+    const radius=Math.ceil(Math.min(w,h)*.17);
+    // Stop sampling at the contour. Thus a drawn weapon cannot leave an
+    // afterimage in the negative space between the arm and the torso.
+    const rays=Array.from({length:12},(_,i)=>{
+      const rad=i*Math.PI/6, offsets=[];
+      for (let d=1;d<=radius;d+=2) offsets.push(Math.round(Math.sin(rad)*d)*w+Math.round(Math.cos(rad)*d));
+      return offsets;
+    });
+    for (let p=0;p<w*h;p++) {
+      const at=4*p, alpha=at+3;
+      if (!cut[alpha]) continue;
+      rgba[alpha]=ink[alpha]*(1-cut[alpha]/255);
+      if (ink[alpha]<90) continue;
+      let r=0,g=0,b=0,sum=0,seen=0,hits=0;
+      for (let dir=0;dir<rays.length;dir++) {
+        const ray=rays[dir];
+        for (let k=0;k<ray.length;k++) {
+          const q=4*(p+ray[k]);
+          if (!(ink[q+3]>65)) break;
+          if (cut[q+3]>32 || ink[q+3]<145) continue;
+          const weight=1/(2+k);
+          r+=ink[q]*weight;g+=ink[q+1]*weight;b+=ink[q+2]*weight;
+          sum+=weight;
+          seen|=1<<dir;
+          hits++;
+          break;
+        }
+      }
+      if (!(seen & (seen>>6)) && !(torso[alpha]>112 && hits>=5)) continue;
+      const strength=cut[alpha]/255;
+      const x=p%w, y=Math.floor(p/w);
+      const etch=(Math.sin((x+y*.48)*1.7)+Math.sin((x*.41-y)*1.2))*2;
+      rgba[at]=ink[at]*(1-strength)+(r/sum+etch)*strength;
+      rgba[at+1]=ink[at+1]*(1-strength)+(g/sum+etch)*strength;
+      rgba[at+2]=ink[at+2]*(1-strength)+(b/sum+etch)*strength;
+      rgba[alpha]=ink[alpha];
+    }
+    c.putImageData(pixels,0,0);
+    return result;
+  }
+
+  const cache = new Map();
+  function prepare(img,id) {
+    const key=id+'@'+img.naturalWidth;
+    if (cache.has(key)) return cache.get(key);
+    const rig=rigs[id];
+    const scale=Math.min(1,380/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.max(1,Math.round(img.naturalWidth*scale));
+    const h=Math.max(1,Math.round(img.naturalHeight*scale));
+    let src=canvas(w,h);
+    src.getContext('2d').drawImage(img,0,0,w,h);
+    const body=matte(w,h,rig.body);
+    if (rig.oldInk) {
+      // Remove the original static string and shaft. The new bowstring is
+      // drawn between three moving anchors after the limbs have been posed.
+      const [x,y]=rig.point;
+      const erased=matte(w,h,`${x-1},${y} ${x+8},${y-3} ${x+9},${y+2.6}`);
+      const ec=erased.getContext('2d');
+      // matte() leaves its coordinate transform in place.
+      ec.lineJoin='round';
+      ec.lineCap='round';
+      rig.oldInk.forEach((line,i)=>{
+        ec.lineWidth=i===0 ? 3.3 : 2.6;
+        ec.beginPath();
+        path(ec,line);
+        ec.stroke();
+      });
+      const limbs=matte(w,h,rig.rear.outline+' | '+rig.main.outline+' | '+rig.body);
+      src=underneath(src,erased,limbs);
+    }
+    const masks=canvas(w,h), mc=masks.getContext('2d');
+    const parts={rig,w,h};
+    const names=['main','second','other','rear','knives'].filter(name=>rig[name]);
+    const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
+    finishOutlines(src,bits);
+    for (const [i,name] of names.entries()) {
+      const bit=bits[i];
+      parts[name]=layer(src,bit,masks);
+      mc.drawImage(bit,0,0);
+    }
+    parts.body=underneath(src,masks,body);
+    cache.set(key,parts);
+    if (cache.size>8) cache.delete(cache.keys().next().value);
+    return parts;
+  }
+  const inRange=(x,min,max)=>Math.max(min,Math.min(x,max));
+  function blend(t) {
+    const x=inRange(t,0,1);
+    return x*x*(3-2*x);
+  }
+  function amount(t,keys) {
+    for (let i=1;i<keys.length;i++) {
+      if (t<=keys[i][0]) {
+        const [a,v]=keys[i-1], [b,v2]=keys[i];
+        return v+(v2-v)*blend((t-a)/(b-a));
+      }
+    }
+    return keys[keys.length-1][1];
+  }
+  const windKeys=[[0,0],[.13,.22],[.41,1],[.48,1],[.64,0],[1,0]];
+  const strikeKeys=[[0,0],[.48,0],[.645,1],[.70,.96],[.84,.23],[.95,0],[1,0]];
+  const secondKeys=[[0,0],[.44,0],[.54,.65],[.63,0],[.72,1],[.87,.18],[1,0]];
+  function rotate(point,pivot,angle) {
+    const dx=point[0]-pivot[0], dy=point[1]-pivot[1];
+    return [pivot[0]+Math.cos(angle)*dx-Math.sin(angle)*dy,
+      pivot[1]+Math.sin(angle)*dx+Math.cos(angle)*dy];
+  }
+  function paint(parts,c,t,idle) {
+    const {rig,w,h}=parts;
+    const pos=([x,y])=>[x*w/100,y*h/100];
+    const wind=idle ? .15*Math.sin(Math.PI*t)**2 : amount(t,windKeys);
+    const hit=idle ? 0 : amount(t,strikeKeys);
+    function turn(part,tuning,angle) {
+      const p=pos(tuning.pivot);
+      c.save();
+      c.translate(...p);
+      c.rotate(angle);
+      c.drawImage(part,-p[0],-p[1]);
+      c.restore();
+    }
+    // Keep the elbow attached and aim the wrist at its grip on the moving shaft.
+    function reach(part,tuning,from,to) {
+      const p=pos(tuning.pivot);
+      const oldAngle=Math.atan2(from[1]-p[1],from[0]-p[0]);
+      const newAngle=Math.atan2(to[1]-p[1],to[0]-p[0]);
+      const ratio=Math.hypot(to[0]-p[0],to[1]-p[1])/Math.max(1,Math.hypot(from[0]-p[0],from[1]-p[1]));
+      c.save();
+      c.translate(...p);
+      c.rotate(newAngle);
+      c.scale(inRange(ratio,.48,1.55),1);
+      c.rotate(-oldAngle);
+      c.drawImage(part,-p[0],-p[1]);
+      c.restore();
+    }
+    c.drawImage(parts.body,0,0);
+    if (rig.rear) {
+      const crossbow=rig===rigs['4s'];
+      const draw=idle ? wind : amount(t,[[0,0],[.11,-.55],[.40,1],[.47,1],[.52,.1],[.63,0],[1,0]]);
+      const release=idle ? 0 : amount(t,[[0,0],[.47,0],[.515,1],[.54,.91],[.58,.99],[.68,1],[1,1]]);
+      const recoil=idle ? 0 : amount(t,[[0,0],[.46,0],[.53,1],[.64,.64],[.82,0],[1,0]]);
+      const front=pos(rig.main.pivot), top=pos(rig.top), bottom=pos(rig.bottom);
+      const notch=pos(rig.notch);
+      const drawLength=(crossbow?.067:.125)*w;
+      const handOffset=draw*drawLength+recoil*drawLength*.9;
+      const extension=(crossbow?.007:.025)*w*draw;
+      const tipFlex=(crossbow?.013:.044)*w*draw;
+      const rearGrip=pos(rig.rear.grip);
+      // A bending stave is a continuous engraving. Each horizontal strip
+      // bends by its distance from the bow hand, leaving the grip rigid.
+      const strip=3;
+      for (let y=0;y<h;y+=strip) {
+        const half=y<front[1] ? front[1]-top[1] : bottom[1]-front[1];
+        const bend=Math.min(1,Math.abs(y-front[1])/Math.max(1,half));
+        const length=Math.min(strip,h-y);
+        c.drawImage(parts.main,0,y,w,length,tipFlex*bend*bend-extension,y,w,length);
+      }
+      top[0]+=tipFlex-extension;
+      bottom[0]+=tipFlex-extension;
+      const taut=top[0]+(bottom[0]-top[0])*(notch[1]-top[1])/(bottom[1]-top[1]);
+      const nock=[(notch[0]+handOffset)*(1-release)+taut*release,notch[1]];
+      c.beginPath();
+      c.moveTo(...top);
+      c.lineTo(...nock);
+      c.lineTo(...bottom);
+      c.strokeStyle='#5c4a37';
+      c.lineWidth=Math.max(.86,w*.0029);
+      c.stroke();
+      if (idle || t<.496) {
+        const point=pos(rig.point);
+        point[0]+=nock[0]-notch[0];
+        c.save();
+        c.translate(...point);
+        c.rotate(Math.atan2(nock[1]-point[1],nock[0]-point[0]));
+        const length=Math.hypot(nock[0]-point[0],nock[1]-point[1]);
+        c.fillStyle='#705334';
+        c.fillRect(w*.028,-h*.0035,length-w*.028,h*.007);
+        c.strokeStyle='#332d27';
+        c.lineWidth=Math.max(1,w*.003);
+        c.fillStyle='#aaa18a';
+        c.beginPath();
+        c.moveTo(0,0); c.lineTo(w*.058,-h*.014); c.lineTo(w*.052,h*.013); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle='#c2b18e';
+        c.beginPath();
+        c.moveTo(length,-h*.012); c.lineTo(length-w*.048,-h*.012);
+        c.lineTo(length-w*.056,0); c.lineTo(length-w*.035,h*.009); c.lineTo(length,0);
+        c.closePath(); c.fill();
+        c.restore();
+      }
+      reach(parts.rear,rig.rear,rearGrip,[rearGrip[0]+handOffset,rearGrip[1]-draw*h*.012]);
+      return;
+    }
+    const rad=Math.PI/180;
+    const angle=(rig.main.wind*wind+rig.main.strike*hit)*rad;
+    if (parts.other) {
+      const grip=pos(rig.other.grip);
+      reach(parts.other,rig.other,grip,rotate(grip,pos(rig.main.pivot),angle));
+    }
+    if (parts.second) {
+      const backhand=idle?0:amount(t,secondKeys);
+      turn(parts.second,rig.second,(rig.second.wind*wind+rig.second.strike*backhand)*rad);
+    }
+    if (parts.knives) {
+      c.save();
+      c.translate(w*.20,h*.23);
+      c.rotate((wind*13-hit*24)*rad);
+      c.translate(-w*.20,-h*(.23+.033*hit));
+      c.drawImage(parts.knives,0,0);
+      c.restore();
+    }
+    turn(parts.main,rig.main,angle);
+  }
+
+  const active=new WeakMap();
+  const padding=.27;
+  function animate(mount,id,mode,duration=900) {
+    active.get(mount)?.cancel();
+    const img=mount?.querySelector('img');
+    if (!img || !rigs[id]) return {finished:Promise.resolve(), cancel(){}};
+    let frame, surface, done=false, complete;
+    const finished=new Promise(resolve=>{complete=resolve;});
+    const animation={finished,cancel};
+    active.set(mount,animation);
+    function cancel() {
+      if (done) return;
+      done=true;
+      cancelAnimationFrame(frame);
+      surface?.remove();
+      img.classList.remove('rig-underprint');
+      active.delete(mount);
+      complete();
+    }
+    function begin() {
+      if (done || !mount.isConnected || !img.naturalWidth) { cancel(); return; }
+      const parts=prepare(img,id);
+      const {w,h}=parts;
+      const extraX=Math.ceil(w*padding), extraY=Math.ceil(h*padding);
+      const fit=Math.min(mount.clientWidth/w,mount.clientHeight/h);
+      surface=canvas(w+extraX*2,h+extraY*2);
+      surface.className='rig-surface';
+      surface.dataset.figure=id;
+      surface.dataset.gesture=mode;
+      surface.setAttribute('aria-hidden','true');
+      surface.style.width=surface.width*fit+'px';
+      surface.style.height=surface.height*fit+'px';
+      const c=surface.getContext('2d');
+      c.translate(extraX,extraY);
+      mount.append(surface);
+      img.classList.add('rig-underprint');
+      const start=performance.now();
+      function draw(now) {
+        if (done || !mount.isConnected) { cancel(); return; }
+        const t=inRange((now-start)/duration,0,1);
+        c.clearRect(-extraX,-extraY,surface.width,surface.height);
+        paint(parts,c,t,mode==='idle');
+        if (t<1) frame=requestAnimationFrame(draw);
+        else cancel();
+      }
+      draw(start);
+    }
+    if (img.complete && img.naturalWidth) begin();
+    else img.decode().then(begin,cancel);
+    return animation;
+  }
+  return {animate};
+})();

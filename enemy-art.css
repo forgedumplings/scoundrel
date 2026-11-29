@@ -1,4 +1,15 @@
 /* Leave the corner indices and side pips on the paper as the fighter moves. */
+#scoundrel-card-table .rig-surface {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  max-width: none;
+  max-height: none;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+#scoundrel-card-table .enemy-portrait.rig-underprint { visibility: hidden; }
 #scoundrel-card-table .playing-face[data-attack-style] {
   --court-ink: #3e5140;
 }

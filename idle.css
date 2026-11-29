@@ -1,59 +1,48 @@
-/* Only the figure takes a stance. Ranks, suit indices and tap targets stay still. */
-#scoundrel-card-table[data-card-motion="full"] .room-cards .playing-face[data-idling]:enabled .intent-pip {
-  --ready-shift: -2px -1px;
-  --ready-angle: -3deg;
-  --guard-shift: 1px -2px;
-  --guard-angle: 2.5deg;
-  --beat: 860ms;
-  transform-origin: 50% 74%;
-  animation: scoundrel-enemy-readies var(--beat) ease-in-out 1;
+/* The item stays printed on its paper. Only its liquid or reflected light moves. */
+#scoundrel-card-table .idle-item-field {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(100% * var(--item-scale));
+  height: calc(100% * var(--item-scale));
+  pointer-events: none;
 }
-#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="bow"]:enabled .intent-pip {
-  --ready-shift: -2px 1px;
-  --ready-angle: -4deg;
-  --guard-shift: -3px -2px;
-  --guard-angle: -2deg;
-  --beat: 1040ms;
-  transform-origin: 60% 76%;
+#scoundrel-card-table .idle-item-cue {
+  pointer-events: none;
+  position: absolute;
+  opacity: 0;
 }
-#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="dagger"]:enabled .intent-pip {
-  --ready-shift: 1px 2px;
-  --ready-angle: 3deg;
-  --guard-shift: -3px 1px;
-  --guard-angle: -4deg;
-  --beat: 720ms;
+#scoundrel-card-table [data-item-kind="heart"] .idle-item-cue {
+  top: var(--bubble-y);
+  left: var(--bubble-x);
+  width: clamp(1.5px,3%,4px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffd9b1;
+  box-shadow: inset 0 -1px 0 #ab514b;
 }
-#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="axe"]:enabled .intent-pip {
-  --ready-shift: -2px 2px;
-  --ready-angle: -2deg;
-  --guard-shift: 1px -3px;
-  --guard-angle: 4deg;
-  --beat: 1080ms;
+#scoundrel-card-table [data-item-kind="diamond"] .idle-item-cue {
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  mask: var(--item-silhouette) center / contain no-repeat;
+  background: linear-gradient(110deg, transparent 44%, #fff8d7 50%, transparent 56%) 100% center / 270% 100%;
 }
-#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="impact"]:enabled .intent-pip {
-  --ready-shift: 0 3px;
-  --ready-angle: -2deg;
-  --guard-shift: 2px 1px;
-  --guard-angle: 2deg;
-  --beat: 1150ms;
+#scoundrel-card-table[data-card-motion="full"] [data-idling][data-item-kind="heart"] .idle-item-cue {
+  animation: scoundrel-liquid-bubble 1000ms ease-in-out 1;
 }
-#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="polearm"]:enabled .intent-pip {
-  --ready-shift: 1px -2px;
-  --ready-angle: 1deg;
-  --guard-shift: -2px -2px;
-  --guard-angle: -3deg;
-  --beat: 970ms;
+#scoundrel-card-table[data-card-motion="full"] [data-idling][data-item-kind="diamond"] .idle-item-cue {
+  animation: scoundrel-metal-glint 950ms ease-in-out 1;
 }
-#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="magic"]:enabled .intent-pip {
-  --ready-shift: 0 -3px;
-  --ready-angle: -3deg;
-  --guard-shift: 1px -4px;
-  --guard-angle: 3deg;
-  --beat: 1180ms;
-  transform-origin: 50% 58%;
+@keyframes scoundrel-liquid-bubble {
+  0% { opacity: 0; top: var(--bubble-y); transform: translate(-50%,-50%) scale(.4); }
+  36% { opacity: .84; }
+  82% { opacity: .5; }
+  100% { opacity: 0; top: calc(var(--bubble-y) - var(--bubble-rise)); transform: translate(-50%,-50%) scale(.9); }
 }
-@keyframes scoundrel-enemy-readies {
-  0%, 100% { translate: 0 0; rotate: 0deg; }
-  30% { translate: var(--ready-shift); rotate: var(--ready-angle); }
-  57%, 68% { translate: var(--guard-shift); rotate: var(--guard-angle); }
+@keyframes scoundrel-metal-glint {
+  0% { opacity: 0; background-position: 100% center; }
+  36%, 68% { opacity: .62; }
+  100% { opacity: 0; background-position: 0% center; }
 }

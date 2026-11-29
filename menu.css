@@ -1,0 +1,127 @@
+#scoundrel-card-table .game-menu-launch {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:38px; padding:6px 13px; border:1px solid #dfc58f85; border-radius:6px;
+  background:#153629; color:#ffedc7; font-size:14px; line-height:1;
+}
+#scoundrel-card-table .game-menu-launch::before {
+  content:""; width:12px; height:9px; border-block:1.5px solid currentColor;
+  background:linear-gradient(currentColor,currentColor) center / 100% 1.5px no-repeat;
+}
+#scoundrel-card-table .game-menu-launch:hover { background:#254b39; }
+#scoundrel-card-table .game-menu-dialog {
+  --menu-ink:#302c25; --menu-muted:#605a4b; --menu-line:#cec2a7;
+  width:min(27.5rem,calc(100vw - 20px)); max-width:calc(100% - 20px);
+  max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px);
+  padding:0; margin:auto; overflow:hidden; border:1px solid #c4ae81; border-radius:12px;
+  background:var(--paper,#fbf4e6); color:var(--menu-ink);
+  box-shadow:0 20px 85px #090b0bd4,0 0 0 3px #261c1c80;
+  font:400 15px/1.45 "Segoe UI",Arial,sans-serif; color-scheme:light;
+}
+#scoundrel-card-table .game-menu-dialog[open] { display:flex; flex-direction:column; }
+#scoundrel-card-table .game-menu-dialog[data-page="guide"] { width:min(32rem,calc(100vw - 20px)); }
+#scoundrel-card-table .game-menu-dialog[data-page="scores"] { width:min(43rem,calc(100vw - 20px)); }
+#scoundrel-card-table .game-menu-dialog::backdrop { background:#120d15b8; }
+#scoundrel-card-table .menu-page-head {
+  flex:none; display:flex; align-items:center; gap:12px; padding:14px 20px;
+  border-bottom:1px solid #a99770;
+  background:linear-gradient(112deg,#2f4c38,#1b3a2c); color:#fff5df;
+}
+#scoundrel-card-table .menu-page-head h2 {
+  flex:1; margin:0; color:inherit; font:500 clamp(23px,5vw,29px)/1.15 Georgia,serif; letter-spacing:-.035em;
+}
+#scoundrel-card-table .menu-page-head h2:focus { outline:none; }
+#scoundrel-card-table .menu-page-head button {
+  flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:40px;
+  padding:0; border:0; color:#fff4dc; background:transparent;
+}
+#scoundrel-card-table .menu-page-head .menu-close {
+  width:40px; margin-inline-end:-7px; border-radius:50%; font:300 29px/1 Georgia,serif;
+}
+#scoundrel-card-table .menu-page-head .menu-back { gap:4px; padding-inline:2px 5px; font-size:13px; }
+#scoundrel-card-table .menu-back span { font:400 27px/.8 Georgia,serif; transform:translateY(-1px); }
+#scoundrel-card-table .menu-page-head button:hover { color:#ffdf94; }
+#scoundrel-card-table .menu-page {
+  min-height:0; padding:14px 22px 20px; overflow:auto; scrollbar-gutter:auto; overscroll-behavior:contain;
+}
+#scoundrel-card-table .game-menu-dialog[data-page="home"] { width:min(30rem,calc(100vw - 20px)); }
+#scoundrel-card-table .menu-primary,
+#scoundrel-card-table .menu-end-run {
+  display:inline-flex; justify-content:center; align-items:center; width:100%; min-height:44px;
+  padding:8px 15px; border:1px solid #244d36; border-radius:5px; background:#31533f;
+  color:#fff3d8; font:600 17px/1.2 Georgia,serif;
+}
+#scoundrel-card-table .menu-primary:hover { background:#3c634b; }
+#scoundrel-card-table .menu-home-section { margin:16px 0; }
+#scoundrel-card-table .menu-home-section h3 { margin:0 0 6px; font:600 18px/1.25 Georgia,serif; }
+#scoundrel-card-table .menu-home-section .ledger-empty { color:var(--menu-muted); font-size:14px; }
+#scoundrel-card-table .menu-history-link {
+  display:inline-flex; align-items:center; gap:6px; min-height:36px; margin:1px 0 0;
+  padding:3px 0; border:0; background:transparent; color:#36523b; font-weight:650;
+}
+#scoundrel-card-table .menu-history-link span { font:400 22px/1 Georgia,serif; }
+#scoundrel-card-table .menu-quit p { margin:3px 0 18px; }
+#scoundrel-card-table .menu-quit-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#scoundrel-card-table .menu-end-run { background:#fff6e6; border-color:#a38175; color:#7f3c3b; }
+#scoundrel-card-table .menu-end-run:hover { background:#f3e3d3; }
+#scoundrel-card-table .menu-guide p + p { margin-top:8px; }
+#scoundrel-card-table .menu-links { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+#scoundrel-card-table .menu-links button {
+  min-height:47px; display:flex; align-items:center; justify-content:space-between; gap:5px;
+  padding:9px 12px; border:1px solid #bfb297; border-radius:5px;
+  background:#f4e9d5; color:#403528; text-align:start; font:600 15px/1.25 Georgia,serif;
+}
+#scoundrel-card-table .menu-link span { color:#875e33; font:400 23px/1 Georgia,serif; }
+#scoundrel-card-table .menu-link:hover { background:#eee0c5; }
+#scoundrel-card-table .menu-section-heading {
+  margin:19px 0 2px; color:#675137; font:600 13px/1.2 "Segoe UI",Arial,sans-serif;
+}
+#scoundrel-card-table .menu-setting {
+  width:100%; min-height:60px; display:flex; justify-content:space-between; align-items:center;
+  gap:12px; padding:12px 1px; border:0; border-bottom:1px solid var(--menu-line);
+  border-radius:0; background:transparent; text-align:start; color:var(--menu-ink);
+}
+#scoundrel-card-table .menu-setting:last-child { border:0; padding-bottom:2px; }
+#scoundrel-card-table .menu-setting-copy { display:grid; gap:2px; }
+#scoundrel-card-table .menu-setting-copy strong { font:600 17px/1.22 Georgia,serif; }
+#scoundrel-card-table .menu-setting-copy small { color:var(--menu-muted); font:400 13px/1.38 "Segoe UI",Arial,sans-serif; }
+#scoundrel-card-table .menu-switch {
+  flex:none; display:flex; align-items:center; width:36px; height:21px; padding:2px;
+  border:1px solid #857b68; border-radius:20px; color:#5d594f; background:#dfd8ca;
+}
+#scoundrel-card-table .menu-switch::after {
+  content:""; width:15px; height:15px; background:currentColor; border-radius:50%;
+}
+#scoundrel-card-table .menu-setting[aria-pressed="true"] .menu-switch {
+  justify-content:flex-end; color:#fff7df; background:#315f43; border-color:#315f43;
+}
+#scoundrel-card-table .menu-setting:disabled { opacity:.55; }
+#scoundrel-card-table .menu-page button:focus-visible { outline:2px solid #794c20; outline-offset:1px; }
+#scoundrel-card-table .menu-guide p,#scoundrel-card-table .menu-guide dl { margin:0; }
+#scoundrel-card-table .guide-intro { color:#3c513d; font:500 20px/1.36 Georgia,serif; }
+#scoundrel-card-table .menu-guide h3 { margin:17px 0 5px; font:600 17px/1.25 Georgia,serif; }
+#scoundrel-card-table .guide-suits { margin-block:13px 4px; border-block:1px solid var(--menu-line); }
+#scoundrel-card-table .guide-suits > div { display:grid; grid-template-columns:6.3em 1fr; gap:8px; padding:11px 0; }
+#scoundrel-card-table .guide-suits > div + div { border-top:1px solid var(--menu-line); }
+#scoundrel-card-table .guide-suits dt { font:600 15px/1.4 Georgia,serif; }
+#scoundrel-card-table .guide-suits dd { margin:0; }
+#scoundrel-card-table .red-suit { color:#8c2930; }
+@media (max-width:400px) {
+  #scoundrel-card-table .menu-page { padding:12px 14px 16px; }
+  #scoundrel-card-table .menu-page-head { padding:9px 14px; gap:9px; }
+  #scoundrel-card-table .menu-links button { padding-inline:8px; gap:3px; font-size:14px; }
+  #scoundrel-card-table .guide-suits > div { grid-template-columns:1fr; gap:2px; }
+}
+@media (max-height:460px) {
+  #scoundrel-card-table .menu-page-head { padding-block:4px; }
+}
+@media (pointer:coarse) {
+  #scoundrel-card-table .game-menu-launch,
+  #scoundrel-card-table .menu-page-head button { min-height:44px; }
+  #scoundrel-card-table .menu-page-head .menu-close { width:44px; }
+}
+@media (forced-colors:active) {
+  #scoundrel-card-table .menu-switch { border:1px solid ButtonText; }
+  #scoundrel-card-table .menu-switch::after { background:ButtonText; forced-color-adjust:none; }
+  #scoundrel-card-table .game-menu-launch::before { forced-color-adjust:none; }
+  #scoundrel-card-table .game-menu-dialog { border:2px solid CanvasText; }
+}

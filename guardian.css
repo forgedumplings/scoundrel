@@ -1,0 +1,50 @@
+#scoundrel-card-table .stat[data-stat="power"] {
+  display:flex; flex-wrap:wrap; align-content:flex-start; align-items:baseline;
+  justify-content:space-between; gap:1px 4px;
+}
+#scoundrel-card-table .stat[data-stat="power"] .stat-values {
+  min-width:0; justify-content:flex-start;
+}
+#scoundrel-card-table .guardian-stage {
+  position:relative; isolation:isolate; display:block; width:min(100%,160px); height:58px;
+  margin:2px auto 0; flex:none; align-self:center; border-radius:3px;
+  background:radial-gradient(ellipse at 55% 96%,#79553b4d 0,transparent 73%);
+  pointer-events:none; overflow:hidden;
+}
+#scoundrel-card-table .guardian-backdrop { position:absolute; inset:0; width:100%; height:100%; }
+#scoundrel-card-table .guardian-player {
+  position:absolute; bottom:2%; right:37%; width:auto; height:94%; aspect-ratio:89/85;
+  overflow:visible; z-index:2;
+}
+#scoundrel-card-table .guardian-upper-arm { transform-origin:36px 32px; }
+#scoundrel-card-table .guardian-forearm { transform-origin:47px 48px; }
+#scoundrel-card-table .guardian-back-arm { transform-origin:23px 33px; }
+#scoundrel-card-table .guardian-torso { transform-origin:31px 52px; }
+#scoundrel-card-table .guardian-blade { transform-origin:66px 30px; }
+#scoundrel-card-table .guardian-fragments { opacity:0; }
+#scoundrel-card-table .guardian-opponent {
+  position:absolute; bottom:3.5%; right:5%; width:51%; height:94%; z-index:1; pointer-events:none;
+}
+#scoundrel-card-table .guardian-contact {
+  position:absolute; z-index:3; left:49%; top:36%; width:13%; height:24%; opacity:0;
+  background:#fff0a6; clip-path:polygon(47% 0,58% 36%,89% 22%,69% 47%,100% 61%,63% 61%,59% 100%,44% 68%,9% 87%,34% 55%,0 37%,38% 40%);
+}
+#scoundrel-card-table [data-defending="flinch"] .guardian-contact { background:#e38d71; }
+@container cardtable (min-width:820px) {
+  #scoundrel-card-table .stat[data-stat="power"] {
+    display:grid; grid-template-columns:minmax(4.4rem,.8fr) minmax(0,1.5fr);
+    grid-template-rows:auto auto; align-content:center; align-items:start; gap:2px 1px;
+  }
+  #scoundrel-card-table .stat[data-stat="power"] .stat-name { align-self:end; }
+  #scoundrel-card-table .guardian-stage {
+    grid-column:2; grid-row:1 / 3; width:100%; height:74px; margin:0;
+  }
+  #scoundrel-card-table .stat[data-stat="power"] .stat-values { grid-column:1; grid-row:2; }
+  #scoundrel-card-table .stat[data-stat="power"][data-unarmed] .stat-value { font-size:16px; }
+}
+@media (max-width:575px) and (max-height:760px), (max-height:485px) {
+  #scoundrel-card-table .guardian-stage { height:50px; }
+}
+@media (forced-colors:active) {
+  #scoundrel-card-table .guardian-player { forced-color-adjust:none; }
+}

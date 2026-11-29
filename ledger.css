@@ -1,0 +1,66 @@
+.run-ledger {
+  color: var(--menu-ink, #312c27);
+  font-variant-numeric: tabular-nums;
+}
+.run-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: clamp(12px, 2.5vw, 14px);
+}
+.run-ledger th, .run-ledger td {
+  border-bottom: 1px solid var(--menu-line, #c9beaa);
+  padding: 9px 4px;
+  vertical-align: middle;
+}
+.run-ledger thead th {
+  color: var(--menu-muted, #625b4f);
+  font-size: .9em;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.run-ledger th:first-child { text-align: left; padding-left: 0; }
+.run-ledger th:last-child, .run-ledger td:last-child { padding-right: 0; }
+.run-ledger .ledger-rank { margin-right: .42em; color: var(--menu-muted, #625b4f); font-size: .88em; }
+.run-ledger .ledger-result { white-space: nowrap; }
+.run-ledger time {
+  display: block;
+  margin-top: 2px;
+  color: var(--menu-muted, #625b4f);
+  font-size: .87em;
+  font-weight: 400;
+}
+.run-ledger .ledger-note {
+  color: var(--menu-muted, #625b4f);
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.run-ledger .ledger-empty { padding: 15px 0; text-align: left; }
+.run-recap .recap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.recap-head strong { color: var(--menu-ink); }
+.recap-head time, .recap-stats dt, .recap-plays span, .run-recap .ledger-note { color: var(--menu-muted); }
+.recap-head time, .recap-head .recap-date-unknown { font-size: 12px; color: var(--menu-muted); }
+.run-recap .recap-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  margin: 8px 0 5px;
+  text-align: start;
+}
+.recap-stats dt { font-size: 12px; }
+.recap-stats dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.run-recap .recap-plays { margin: 12px 0 0; padding-inline-start: 1.85rem; }
+.recap-plays li {
+  padding: 7px 0 6px 2px;
+  border-top: 1px solid var(--menu-line);
+  font-variant-numeric: tabular-nums;
+}
+.recap-plays li::marker { font-size: 12px; color: var(--menu-muted); }
+.recap-plays li strong { margin-inline-end: 7px; }
+.recap-plays li span, .run-recap .ledger-note { font-size: 12px; }

@@ -6,11 +6,11 @@ Survive a shuffled deck of 48 playing cards with 20 health. Each room deals four
 
 ## At the table
 
-Tap or click a card to play. Hold a card to see its effect beneath the card and beside your current stats. Release to clear both previews and leave the card on the table. Hold a stat to see how it works.
+Tap or click a card to play. With **Hold tips** enabled, hold a card to see its effect beneath the card and beside your current stats. Release to clear both previews and leave the card on the table. Hold a stat to see how it works.
 
-Choose **Simulate room** to try different plays from your current position. The simulation stops at the end of the room or if you run out of health. Turn it off to return to your original hand and play for real.
+Open **Menu** for the leaderboard, your last game, the guide and settings. Turn on **Simulate room** to try different plays from your current position. The simulation stops at the end of the room or if you run out of health. Turn it off to return to your original hand and play for real. **Motion** controls the animated card actions and occasional idle cues.
 
-Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Watch a fighter shift its weight between turns or use simulation to see its weapon in action. The printed rank determines enemy strength.
+Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Archers draw and release, and swordsmen wind up before they strike. On each fight the enemy faces your duelist in the Weapon power box for one second. Your duelist carries the diamond you equipped. The printed rank determines enemy strength.
 
 Diamonds range from a sewing needle to a two-handed greatsword. Hearts range from a single dewdrop to a crowned decanter. Each item has its own illustration, and the same item appears when you equip it or heal.
 
@@ -25,6 +25,14 @@ On a keyboard, Tab between cards. Enter or a quick Space press plays the focused
 **Weapon power** is how much damage your weapon can block. **Weapon limit** is the strongest enemy it can block next. For example, a power-6 weapon against an eight blocks six damage, costs two health and sets the limit to seven. Facing an eight or higher next breaks the weapon and deals the full hit. Equipping a new diamond resets the limit.
 
 **Skip room** shuffles an untouched room back into the deck and deals four replacements. You can skip before playing a card, with cards left in the deck, and once between played rooms. The deck counter counts only undrawn cards. When it reaches zero, the cards on the table still need to be played.
+
+## High scores
+
+Finishing a real run records the date, active play time, remaining cards on the table and in the deck, health, and equipped weapon power. Scores stay in this browser on this device. The clock pauses in the menu, during simulation, and while the game is in the background.
+
+**Quit run** ends a real run early. The main menu saves its result and card history, including skips recorded during play. Choose **View plays** to review your last game. Wins and losses enter the leaderboard.
+
+Clears rank first. Ties go to fewer remaining cards, higher health, higher weapon power, then a faster time. A run already in progress when timing was introduced shows a plus beside its recorded time.
 
 ## Run locally
 

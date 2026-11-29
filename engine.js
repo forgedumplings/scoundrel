@@ -120,12 +120,16 @@ const DeckGame = (() => {
     return { ...state, hand: pool.slice(0, 4), deck: pool.slice(4), room: state.room + 1, skippedLast: true };
   }
 
+  function quit(state) {
+    return state.status === 'playing' ? { ...state, status: 'quit' } : state;
+  }
+
   function restore(saved) {
     if (!saved || !Array.isArray(saved.hand) || saved.hand.length !== 4) return null;
     if (!Array.isArray(saved.deck) || !Array.isArray(saved.spent) || !saved.player) return null;
     if (!Number.isSafeInteger(saved.room) || saved.room <= 0) return null;
     if (!Number.isInteger(saved.picks) || saved.picks < 0 || saved.picks > 3) return null;
-    if (typeof saved.skippedLast !== 'boolean' || !['playing', 'won', 'lost'].includes(saved.status)) return null;
+    if (typeof saved.skippedLast !== 'boolean' || !['playing', 'won', 'lost', 'quit'].includes(saved.status)) return null;
 
     const visible = saved.hand.filter(id => id !== null);
     const ids = [...visible, ...saved.deck, ...saved.spent];
@@ -138,7 +142,7 @@ const DeckGame = (() => {
     const skips = saved.room - 1 - completedRooms;
     if (skips < Number(saved.skippedLast) || skips > completedRooms + Number(saved.skippedLast)) return null;
     if (saved.skippedLast && saved.deck.length === 0) return null;
-    if (saved.status === 'playing' && (visible.length === 0 || saved.picks === 3)) return null;
+    if (['playing','quit'].includes(saved.status) && (visible.length === 0 || saved.picks === 3)) return null;
 
     let player = initialPlayer();
     for (const id of saved.spent) {
@@ -146,7 +150,8 @@ const DeckGame = (() => {
       player = project(player, cards[id]).next;
     }
     if (!Object.keys(player).every(key => player[key] === saved.player[key])) return null;
-    const status = player.health === 0 ? 'lost' : saved.spent.length === allIds.length ? 'won' : 'playing';
+    const status = player.health === 0 ? 'lost' : saved.spent.length === allIds.length ? 'won' :
+      saved.status === 'quit' ? 'quit' : 'playing';
     if (status !== saved.status) return null;
     return {
       hand: saved.hand.slice(), deck: saved.deck.slice(), spent: saved.spent.slice(),
@@ -154,5 +159,5 @@ const DeckGame = (() => {
     };
   }
 
-  return { cards, start, play, skip, skipReason, project, restore };
+  return { cards, start, play, skip, quit, skipReason, project, restore };
 })();

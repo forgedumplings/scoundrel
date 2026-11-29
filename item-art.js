@@ -9,6 +9,8 @@ const ItemArt = (() => {
   };
   const items = new Map();
   const weapons = new Map();
+  // Centre each bubble in the painted liquid, relative to the scaled item square.
+  const liquid = [[50,66],[49,85],[49,73],[40,80],[60,80],[43,84],[51,74],[52,79],[63,68],[50,68]];
   for (const card of Object.values(DeckGame.cards)) {
     const series = names[card.suit];
     if (!series) continue;
@@ -39,7 +41,20 @@ const ItemArt = (() => {
     portrait.src = item.image;
     portrait.alt = '';
     portrait.draggable = false;
-    mount.append(portrait);
+    const cue = document.createElement('span');
+    cue.className = 'idle-item-cue';
+    const field = document.createElement('span');
+    field.className = 'idle-item-field';
+    if (card.suit === 'diamond') {
+      cue.style.setProperty('--item-silhouette', 'url("' + item.image + '")');
+    } else {
+      const [x,y] = liquid[card.rank - 2];
+      field.style.setProperty('--bubble-x', x + '%');
+      field.style.setProperty('--bubble-y', y + '%');
+      field.style.setProperty('--bubble-rise', card.rank === 3 ? '2.5%' : '4%');
+    }
+    field.append(cue);
+    mount.append(portrait,field);
     paper.append(mount);
   }
 

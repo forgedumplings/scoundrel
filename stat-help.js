@@ -31,10 +31,6 @@
     tip.append(title, detail);
     table.append(tip);
 
-    target.dataset.helpKey = key;
-    target.tabIndex = 0;
-    target.setAttribute('role', 'button');
-    target.setAttribute('aria-describedby', detail.id);
     targets.set(target, {key, tip, detail});
   }
 
@@ -96,9 +92,31 @@
   }
 
   function start(target, input) {
+    if (table.dataset.holdTips === 'off' || table.hasAttribute('data-menu-open')) return;
     dismiss();
     press = {target, ...input, timer: setTimeout(show, 400)};
   }
+
+  function applyTips() {
+    dismiss();
+    const enabled = table.dataset.holdTips !== 'off';
+    for (const [target, {key, detail}] of targets) {
+      if (enabled) {
+        target.dataset.helpKey = key;
+        target.tabIndex = 0;
+        target.setAttribute('role', 'button');
+        target.setAttribute('aria-describedby', detail.id);
+      } else {
+        target.removeAttribute('data-help-key');
+        target.removeAttribute('tabindex');
+        target.removeAttribute('role');
+        target.removeAttribute('aria-describedby');
+      }
+    }
+  }
+  applyTips();
+  table.addEventListener('scoundrel:tips',applyTips);
+  table.addEventListener('scoundrel:menu',dismiss);
 
   table.addEventListener('pointerdown', event => {
     const target = event.target.closest('[data-help-key]');
@@ -118,7 +136,7 @@
     if (event.target.closest('[data-help-key]')) event.preventDefault();
   });
   table.addEventListener('keydown', event => {
-    if (!targets.has(event.target) || ![' ', 'Enter'].includes(event.key)) return;
+    if (!event.target.hasAttribute('data-help-key') || ![' ', 'Enter'].includes(event.key)) return;
     event.preventDefault();
     if (!event.repeat) start(event.target, {key: event.key});
   });

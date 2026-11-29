@@ -9,55 +9,63 @@
   const heldKeys = new Set();
   let turn = 0;
   let current = null;
+  let pose = null;
   let hovered = null;
   let timer;
 
   function stop() {
     clearTimeout(timer);
+    const previous = pose;
+    pose = null;
     current?.removeAttribute('data-idling');
     current = null;
+    previous?.cancel();
   }
 
   function canAct() {
-    return !document.hidden && table.dataset.cardMotion === 'full' &&
+    return !document.hidden && !table.hasAttribute('data-menu-open') && table.dataset.cardMotion === 'full' &&
       !effects.childElementCount && !pressedPointers.size && !heldKeys.size;
   }
 
-  function schedule(delay = 720) {
+  function schedule(delay = 4300 + Math.random() * 3200) {
     stop();
     if (canAct()) timer = setTimeout(next, delay);
   }
 
   function next() {
     if (!canAct()) return;
-    const enemies = [...room.querySelectorAll('.playing-face[data-threat]:enabled')]
+    const cards = [...room.querySelectorAll('.playing-face:enabled')]
       .filter(face => face !== hovered);
-    if (!enemies.length) return;
+    if (!cards.length) return;
 
     // Give every face a turn before returning to one that has already moved.
-    const oldest = Math.min(...enemies.map(face => lastTurn.get(face) || 0));
-    const waiting = enemies.filter(face => (lastTurn.get(face) || 0) === oldest);
+    const oldest = Math.min(...cards.map(face => lastTurn.get(face) || 0));
+    const waiting = cards.filter(face => (lastTurn.get(face) || 0) === oldest);
     current = waiting[Math.floor(Math.random() * waiting.length)];
     lastTurn.set(current, ++turn);
     current.setAttribute('data-idling', '');
 
-    // Use the actual CSS animation's lifetime, including user style overrides.
-    const motion = current.querySelector('.intent-pip')?.getAnimations?.()
-      ?.find(animation => animation.animationName === 'scoundrel-enemy-readies');
     const face = current;
-    const rest = (enemies.length === 1 ? 3100 : 1000) + Math.random() * 1150;
+    const mount = face.querySelector('.enemy-art-window');
+    if (mount) {
+      pose = FighterRig.animate(mount,face.dataset.card,'idle',1100);
+    } else {
+      const cue = face.querySelector('.idle-item-cue');
+      pose = cue?.getAnimations()[0];
+    }
+    const rest = (cards.length === 1 ? 11500 : 7600) + Math.random() * 5300;
     function finish() {
       if (current === face) schedule(rest);
     }
-    if (motion) motion.finished.then(finish, finish);
-    else timer = setTimeout(finish, 1250);
+    if (pose) pose.finished.then(finish, finish);
+    else timer = setTimeout(finish, 1150);
   }
 
   // Every new action or room interrupts the idle pose before the browser paints.
   const observer = new MutationObserver(() => schedule());
   observer.observe(effects, {childList: true});
   observer.observe(room, {childList: true});
-  observer.observe(table, {attributes: true, attributeFilter: ['data-card-motion', 'data-simulating']});
+  observer.observe(table, {attributes: true, attributeFilter: ['data-card-motion', 'data-simulating', 'data-menu-open']});
 
   function hoveredCard(target) {
     return target instanceof Element ? target.closest('.playing-face') : null;
