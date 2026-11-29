@@ -1,0 +1,326 @@
+/* Standalone table and surrounding felt. */
+:root {
+  color-scheme: dark;
+  background: #1a1018;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  margin: 0;
+  padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 44%,#41202d 0%,#25151f 62%,#170e15 100%);
+}
+body > #scoundrel-card-table {
+  width: min(100%,72rem,max(37.75rem,calc(155svh - 13rem)));
+  margin: auto;
+}
+
+/* The card table. */
+#scoundrel-card-table {
+  --felt:#173e33; --gold:#e0c68e; --ivory:#fff8e8; --quiet:#d0dbca;
+  --edge:#92a68a52; --paper:#fbf4e6; --ink:#202923; --verm:#a8373e;
+  --gain:#adf2ba; --loss:#ffb0a5; --suit-print:url("./playing-card-suits.webp");
+  position:relative; isolation:isolate; container:cardtable / inline-size; color:var(--ivory);
+  background:radial-gradient(ellipse at 18% 0%,#879a6738,transparent 55%),
+    repeating-linear-gradient(112deg,transparent 0 3px,#e1efd003 3px 4px),var(--felt);
+  border-radius:17px; overflow:hidden; font:400 14px/1.35 "Segoe UI",Arial,sans-serif;
+  box-shadow:inset 0 0 0 1px #a4b09355; color-scheme:light;
+}
+#scoundrel-card-table * {box-sizing:border-box;}
+#scoundrel-card-table [hidden] {display:none!important;}
+#scoundrel-card-table button {font:inherit;cursor:pointer;}
+#scoundrel-card-table button:disabled {cursor:default;}
+#scoundrel-card-table button:focus-visible {outline:3px solid #ffe2a8;outline-offset:3px;}
+#scoundrel-card-table .sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+#scoundrel-card-table .table-content {padding:clamp(14px,3.5cqw,32px);}
+#scoundrel-card-table .mast,#scoundrel-card-table .room-tools,#scoundrel-card-table .table-foot {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#scoundrel-card-table .mast {padding-bottom:clamp(10px,2.2cqw,18px);border-bottom:1px solid var(--edge);}
+#scoundrel-card-table h1 {margin:0;color:var(--ivory);font:500 clamp(31px,6.6cqw,57px)/1 Georgia,serif;letter-spacing:-.065em;}
+#scoundrel-card-table .room-tools {min-height:57px;flex-wrap:wrap;gap:3px 12px;}
+#scoundrel-card-table .room-meta,#scoundrel-card-table .skip-group,#scoundrel-card-table .deck-read {display:inline-flex;align-items:center;}
+#scoundrel-card-table .room-meta {gap:11px;font:500 clamp(15px,2.65cqw,20px)/1.2 Georgia,serif;}
+#scoundrel-card-table .meta-dot {color:var(--gold);}
+#scoundrel-card-table .deck-read {gap:4px;font:400 13px/1.2 "Segoe UI",Arial,sans-serif;color:var(--quiet);}
+#scoundrel-card-table .deck-read strong {font-weight:650;color:var(--ivory);font-variant-numeric:tabular-nums;}
+#scoundrel-card-table .mini-deck {display:inline-block;width:11px;height:14px;transform:rotate(-9deg);margin-right:5px;border:1px solid var(--gold);border-radius:2px;box-shadow:2px 2px 0 #335345,3px 3px 0 #b3ae84;background:repeating-linear-gradient(45deg,#b7b38c40 0 1px,transparent 1px 3px);}
+#scoundrel-card-table .skip-group {gap:8px;}
+#scoundrel-card-table [data-skip-reason] {font-size:12px;color:var(--quiet);}
+#scoundrel-card-table .skip-room,#scoundrel-card-table .table-foot button {display:inline-flex;gap:7px;align-items:center;justify-content:center;border:1px solid #aaba934d;background:#ffffff09;color:var(--ivory);padding:6px 10px;border-radius:6px;font-size:12px;min-height:34px;}
+#scoundrel-card-table .skip-room:enabled {color:#ffebba;border-color:#ddc39185;}
+#scoundrel-card-table .skip-room:disabled {color:#ced1c2;background:transparent;border-style:dashed;}
+#scoundrel-card-table .stat-rail {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--edge);background:#102e251f;padding:9px 0 10px;margin:0 0 clamp(13px,2.4cqw,19px);}
+#scoundrel-card-table .stat {padding:0 10px;border-left:1px solid var(--edge);min-width:0;}
+#scoundrel-card-table .stat:first-child {border-left:0;padding-left:0;}
+#scoundrel-card-table .stat-name {display:block;color:var(--quiet);font-size:12px;}
+#scoundrel-card-table .stat-values {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;}
+#scoundrel-card-table .stat-value {font:500 clamp(18px,3.8cqw,29px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums;}
+#scoundrel-card-table .stat-value small {color:var(--quiet);font:400 12px/1 "Segoe UI",sans-serif;}
+#scoundrel-card-table .stat-delta {font-weight:650;font-size:13px;white-space:nowrap;}
+#scoundrel-card-table .gain {color:var(--gain);}
+#scoundrel-card-table .loss {color:var(--loss);}
+#scoundrel-card-table .steady {color:var(--quiet);}
+#scoundrel-card-table .room-cards {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,2cqw,22px);align-items:start;}
+#scoundrel-card-table .slot {min-width:0;}
+#scoundrel-card-table .playing-face,#scoundrel-card-table .empty-face {width:100%;aspect-ratio:5/7;display:block;position:relative;container-type:inline-size;border-radius:8px;}
+#scoundrel-card-table .playing-face {overflow:hidden;isolation:isolate;appearance:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0;border:1px solid #ddcea9;background:linear-gradient(120deg,#fffdf6,#fbf4e5);color:var(--ink);box-shadow:0 2px 0 #c6b896,0 4px 6px #07130c55;}
+#scoundrel-card-table .playing-face::before {content:"";position:absolute;inset:4px;border:1px solid #ded4bc;border-radius:4px;pointer-events:none;}
+#scoundrel-card-table .playing-face.red {color:var(--verm);}
+#scoundrel-card-table .playing-face.is-inspected {box-shadow:0 0 0 3px #e7c57e,0 4px 9px #07130c66;}
+#scoundrel-card-table .corner {position:absolute;left:6%;top:4%;display:flex;align-items:center;flex-direction:column;font:500 16.5cqw/.9 Georgia,serif;letter-spacing:-.07em;pointer-events:none;}
+#scoundrel-card-table .corner small {font:400 11cqw/.95 Georgia,serif;}
+#scoundrel-card-table .corner.flip {left:auto;top:auto;bottom:4%;right:6%;transform:rotate(180deg);}
+#scoundrel-card-table .pip {position:absolute;display:block;aspect-ratio:1;width:20%;transform:translate(-50%,-50%);background:var(--suit-print) var(--print-position) / 200% 200% no-repeat;pointer-events:none;}
+#scoundrel-card-table .pip.flip {transform:translate(-50%,-50%) rotate(180deg);}
+#scoundrel-card-table .club {--print-position:0% 0%;}
+#scoundrel-card-table .spade {--print-position:100% 0%;}
+#scoundrel-card-table .diamond {--print-position:0% 100%;}
+#scoundrel-card-table .heart {--print-position:100% 100%;}
+#scoundrel-card-table .joker {--print-position:0% 0%;}
+#scoundrel-card-table .court-frame {position:absolute;inset:16% 23%;border:1px solid #b9a770;background:repeating-linear-gradient(45deg,#a0895320 0 1px,transparent 1px 5px);border-radius:40% 40% 12% 12%;transform:rotate(3deg);}
+#scoundrel-card-table .court-rank {position:absolute;bottom:21%;left:20%;right:20%;font:500 9.5cqw Georgia,serif;letter-spacing:.025em;}
+#scoundrel-card-table .empty-face {display:grid;place-items:center;border:1px dashed var(--edge);color:#ced8c6;font:italic 15px Georgia,serif;background:#102e251c;}
+#scoundrel-card-table .caption {display:flex;justify-content:space-between;align-items:center;min-height:35px;gap:4px;color:var(--ivory);font-weight:600;font-size:13px;}
+#scoundrel-card-table .chip-row {display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-height:19px;font-size:12px;font-variant-numeric:tabular-nums;}
+#scoundrel-card-table .chip-row span {white-space:nowrap;}
+#scoundrel-card-table .table-foot {flex-wrap:wrap;justify-content:flex-start;font-size:12px;color:var(--quiet);padding-top:10px;margin-top:9px;border-top:1px solid var(--edge);}
+#scoundrel-card-table .table-foot [data-progress] {margin-left:auto;}
+#scoundrel-card-table .table-foot [data-new] {color:var(--gold);}
+#scoundrel-card-table .play-help span {margin-inline:3px;}
+#scoundrel-card-table .fx-layer {position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;}
+@container cardtable (max-width: 560px) {
+  #scoundrel-card-table .room-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 13px;}
+  #scoundrel-card-table .slot {width:min(100%,145px);justify-self:center;}
+  #scoundrel-card-table .playing-face,#scoundrel-card-table .empty-face {aspect-ratio:5/6;}
+  #scoundrel-card-table .stat-rail {grid-template-columns:1fr 1fr;row-gap:7px;}
+  #scoundrel-card-table .stat:nth-child(odd) {border:0;padding-left:0;}
+  #scoundrel-card-table .stat {display:flex;align-items:baseline;justify-content:space-between;gap:3px;}
+  #scoundrel-card-table .stat-values {justify-content:flex-end;gap:2px 4px;}
+  #scoundrel-card-table .room-tools {padding-block:5px;}
+  #scoundrel-card-table .skip-group {gap:4px;flex-direction:column-reverse;align-items:flex-end;}
+  #scoundrel-card-table [data-skip-reason] {font-size:11px;}
+  #scoundrel-card-table .stat-value {font-size:17px;}
+  #scoundrel-card-table .stat-delta {font-size:12px;}
+}
+@container cardtable (max-width: 370px) {
+  #scoundrel-card-table .table-content {padding:12px;}
+  #scoundrel-card-table .stat {align-items:flex-start;flex-direction:column;gap:0;}
+  #scoundrel-card-table .stat-values {justify-content:flex-start;}
+  #scoundrel-card-table .room-meta {gap:7px;}
+}
+@media (pointer:coarse) {
+  #scoundrel-card-table .skip-room,#scoundrel-card-table .table-foot button {min-height:44px;min-width:44px;}
+}
+@media(prefers-reduced-motion:reduce) {#scoundrel-card-table *,#scoundrel-card-table *::before {transition:none!important;}}
+@media(forced-colors:active) {#scoundrel-card-table .pip::before {content:attr(data-symbol);color:ButtonText;font:18cqw Georgia,serif;} #scoundrel-card-table .pip {background:none;}}
+
+/* Card resolution and deal motion. */
+.fx-layer { position:absolute; inset:0; pointer-events:none; z-index:12; overflow:hidden; border-radius:inherit; }
+.fx-layer .table-fx { position:absolute; inset:0; overflow:hidden; pointer-events:none; user-select:none; }
+.table-fx > * { position:absolute; left:0; top:0; opacity:0; transform-origin:center; box-sizing:border-box; }
+.table-fx .fx-paper { width:48px; height:64px; background:linear-gradient(135deg,#fcf5df,#e7d9b8); color:#263b32; border:1px solid #8e7950; border-radius:4px; font:700 12px/1 Georgia,serif; box-shadow:inset 0 0 0 2px #fcf6e8,0 4px 6px #08160e54; }
+.table-fx .fx-paper::after { content:""; position:absolute; inset:3px; border:1px solid #bbaa84; border-radius:1px; }
+.table-fx .fx-paper.is-red { color:#9c322e; }
+.table-fx .fx-corner { position:absolute; top:5px; left:5px; z-index:1; padding:0; white-space:nowrap; }
+.table-fx .fx-corner.flip { top:auto; left:auto; bottom:5px; right:5px; transform:rotate(180deg); }
+.table-fx .fx-print { display:block; width:100%; height:100%; background-image:var(--suit-print); background-size:200% 200%; background-position:var(--fx-cell); background-repeat:no-repeat; }
+.table-fx .fx-print[data-suit="club"] { --fx-cell:0% 0%; }
+.table-fx .fx-print[data-suit="spade"] { --fx-cell:100% 0%; }
+.table-fx .fx-print[data-suit="diamond"] { --fx-cell:0% 100%; }
+.table-fx .fx-print[data-suit="heart"] { --fx-cell:100% 100%; }
+.table-fx .fx-print[data-suit="joker"] { display:grid; place-items:center; background:none; color:#ffdf99; -webkit-text-stroke:.6px #362719; font:700 29px/1 Georgia,serif; }
+.table-fx .fx-paper .fx-print { position:absolute; width:29px; height:29px; top:17px; left:9px; }
+.table-fx .fx-actor { width:53px; height:53px; filter:drop-shadow(0 1px .6px #e6cf9b) drop-shadow(0 5px 4px #06150c80); }
+.table-fx .fx-seal { position:absolute; min-width:21px; bottom:-4px; right:-8px; padding:2px 4px; border-radius:3px; color:#2a302a; border:1px solid #9a855d; background:#f3e7c8; text-align:center; white-space:nowrap; font:700 11px/1 Georgia,serif; }
+.table-fx .fx-steel { width:50px; height:50px; filter:drop-shadow(0 2px 2px #172a22); }
+.table-fx .fx-cut-a .fx-print { clip-path:polygon(0 0,100% 0,100% 44%,64% 46%,53% 39%,39% 55%,0 52%); }
+.table-fx .fx-cut-b .fx-print { clip-path:polygon(0 52%,39% 55%,53% 39%,64% 46%,100% 44%,100% 100%,0 100%); }
+.table-fx .fx-trace { height:4px; border-radius:90% 12% 75% 12%; background:linear-gradient(to right,transparent,#e5c98b 52%,#fcf1ce); box-shadow:0 1px 0 #49372678; }
+.table-fx .fx-drop { width:7px; height:10px; border-radius:75% 25% 65% 40%; background:#d57878; border:1px solid #f4b5a0; }
+.table-fx .fx-bind { width:49px; height:20px; border:2px solid #e1be73; border-left-color:transparent; border-radius:50%; }
+.table-fx .fx-note { display:block; padding:4px 8px 5px; border:1px solid #9f8c60; border-radius:3px; color:#fff2d0; background:#253e32; box-shadow:0 2px 3px #0e231b55; font:600 12px/1.1 system-ui,sans-serif; letter-spacing:.01em; white-space:nowrap; }
+.table-fx .fx-note.fx-loss { color:#ffe9df; background:#723a37; border-color:#be8577; }
+.table-fx .fx-note.fx-gain { color:#f5f8de; background:#395b43; border-color:#acb784; }
+@media (forced-colors:active) { .fx-layer { display:none; } }
+
+/* The parlour artwork. */
+#scoundrel-card-table {
+  --cloth-print:url("./playing-card-tablecloth.webp"); --joker-print:url("./playing-card-joker.webp");
+  --felt:#341623; --ivory:#fff6e5; --gold:#eecb87; --quiet:#e3cfc2; --edge:#dfbd8459;
+  --gain:#bdf4c7; --loss:#ffb4a1;
+  border-radius:16px;
+  background:
+    linear-gradient(105deg,#1c111f70,#2a10172e 54%,#1b111c42),
+    var(--cloth-print) center / 100% 100% no-repeat,#341523;
+  box-shadow:inset 0 0 0 1px #dab77969;
+}
+#scoundrel-card-table .table-content {padding:clamp(17px,4.1cqw,42px);}
+#scoundrel-card-table .mast {border:0;padding:3px 0 clamp(10px,2cqw,17px);}
+#scoundrel-card-table .wordmark {display:flex;align-items:center;gap:clamp(9px,1.8cqw,18px);}
+#scoundrel-card-table h1 {font:500 clamp(33px,7.1cqw,68px)/.98 Georgia,serif;letter-spacing:-.065em;text-shadow:0 2px 3px #220d18;}
+#scoundrel-card-table .deck-seal {
+  display:grid;place-items:center;position:relative;isolation:isolate;transform:rotate(-8deg);
+  width:clamp(24px,4.2cqw,39px);aspect-ratio:.76;flex:none;color:#f6d796;
+  border:1px solid #dcba78;border-radius:3px;box-shadow:inset 0 0 0 2px #382026,inset 0 0 0 3px #b5965d,3px 2px #51303c,4px 3px #bc9d65;
+  background:repeating-linear-gradient(45deg,#d9ac6e14 0 1px,transparent 1px 3px),#482331;font:500 clamp(18px,3.7cqw,31px) Georgia,serif;
+}
+#scoundrel-card-table .room-tools {border-top:1px solid var(--edge);min-height:52px;}
+#scoundrel-card-table .room-number {font-variant:small-caps;letter-spacing:.035em;font-size:1.12em;}
+#scoundrel-card-table .deck-read {color:#f8e8d6;}
+#scoundrel-card-table .mini-deck {width:12px;height:16px;background:repeating-linear-gradient(45deg,#dfc78945 0 1px,transparent 1px 3px),#562f3d;box-shadow:2px 2px 0 #6e4351,3px 3px 0 #cab482;}
+#scoundrel-card-table .skip-room {border:1px solid #e5bd8299;background:#42212e;border-radius:100px;min-height:33px;padding:4px 13px;}
+#scoundrel-card-table .skip-room:enabled:hover,#scoundrel-card-table .table-foot button:hover {background:#654251;}
+#scoundrel-card-table .skip-room:disabled {color:#cfb9b4;border-color:#ab94905c;background:#21151d80;opacity:.75;}
+#scoundrel-card-table .stat-rail {
+  position:relative;grid-template-columns:1.05fr .96fr .96fr 1.22fr;
+  margin-bottom:clamp(15px,2.8cqw,27px);border:1px solid #ccac785c;border-radius:8px;
+  padding:12px 3px 12px 0;color:#fff4dc;
+  background:linear-gradient(145deg,#31222cfa,#221923f2 64%,#31212ce8);
+  box-shadow:inset 0 1px 0 #e2cba618,0 2px 6px #16081244;
+}
+#scoundrel-card-table .stat,#scoundrel-card-table .stat:first-child {padding:0 clamp(8px,1.8cqw,18px);}
+#scoundrel-card-table .stat-name {font-size:12px;letter-spacing:.025em;color:#ead5be;}
+#scoundrel-card-table .stat-value {font-weight:500;color:#fff4d8;}
+#scoundrel-card-table .stat-value small {color:#ddc7b2;}
+#scoundrel-card-table .stat-note {display:block;font:400 11px/1.25 "Segoe UI",Arial,sans-serif;color:#e0c9bd;margin-top:3px;}
+#scoundrel-card-table .health-meter {display:block;position:relative;width:min(100%,95px);height:4px;margin:5px 0 1px;border-radius:2px;background:#76616a80;overflow:hidden;}
+#scoundrel-card-table .health-meter i,#scoundrel-card-table .health-meter b {position:absolute;inset-block:0;}
+#scoundrel-card-table .health-meter i {left:0;width:var(--hp);background:linear-gradient(90deg,#d68083,#f5b694);}
+#scoundrel-card-table .health-meter b {left:var(--lower);width:var(--diff);background:repeating-linear-gradient(115deg,#7c303f 0 2px,#ffa99d 2px 4px);}
+#scoundrel-card-table .health-meter[data-direction="gain"] b {background:repeating-linear-gradient(115deg,#609c78 0 2px,#bdf4c7 2px 4px);}
+#scoundrel-card-table .playing-face {background:radial-gradient(ellipse at 40% 0%,#fffdf7,transparent 72%),linear-gradient(115deg,#f2e7ce,#fff6e6 30%,#f9eedb 90%);box-shadow:0 1px 0 #ded0b1,0 3px 0 #b8a581,0 6px 13px #160c1680;border-color:#e8d7b3;border-radius:9px;}
+#scoundrel-card-table .playing-face::before {inset:4px;border-color:#d4bd949c;box-shadow:inset 0 0 0 2px #fff8ec;}
+#scoundrel-card-table .playing-face::after {content:"";position:absolute;inset:8px;border-block:1px solid #b49c7144;pointer-events:none;}
+#scoundrel-card-table .playing-face.is-inspected {box-shadow:0 0 0 2px #f4cd84,0 0 0 4px #6f4436,0 6px 14px #180b1290;}
+#scoundrel-card-table .playing-face.joker {background:radial-gradient(ellipse at 53% 47%,#f4dbb3,#fff5e2 74%);}
+#scoundrel-card-table .joker-window {position:absolute;inset:9% 14% 14%;border:1px solid #ad895e70;outline:1px solid #d7b78d77;outline-offset:3px;border-radius:48% 48% 45% 45%;background:repeating-linear-gradient(45deg,transparent 0 5px,#c6a57c1b 5px 6px);}
+#scoundrel-card-table .joker-plate {display:block;position:absolute;inset:7% 11% 13%;background:var(--joker-print) center / contain no-repeat;transform-origin:50% 55%;pointer-events:none;}
+#scoundrel-card-table .joker-name {position:absolute;inset:auto 16% 4%;text-align:center;font:600 8cqw/1 Georgia,serif;font-variant:small-caps;letter-spacing:.11em;color:#562b30;}
+#scoundrel-card-table .empty-face {background:repeating-linear-gradient(45deg,#b68c7410 0 1px,transparent 1px 6px),#30122166;color:#d0b8ad;}
+#scoundrel-card-table .caption {margin-top:3px;}
+#scoundrel-card-table .role-label {font:500 15px/1.15 Georgia,serif;color:#fff1d9;}
+#scoundrel-card-table .table-foot {color:#f3dfca;border-color:#b6957166;}
+#scoundrel-card-table .table-foot button {border-radius:100px;background:#32212a;border-color:#b6957177;}
+#scoundrel-card-table .fx-print[data-suit="joker"] {background:var(--joker-print) center / contain no-repeat;color:transparent;-webkit-text-stroke:0;}
+#scoundrel-card-table .fx-actor:has(.fx-print[data-suit="joker"]) {height:69px;}
+@container cardtable (max-width:560px) {
+  #scoundrel-card-table .stat-rail {grid-template-columns:1fr 1fr;gap:9px 0;padding-block:10px;}
+  #scoundrel-card-table .stat,#scoundrel-card-table .stat:nth-child(odd) {padding:0 9px;display:block;}
+  #scoundrel-card-table .stat-values {justify-content:flex-start;}
+  #scoundrel-card-table .stat-note {max-width:150px;}
+  #scoundrel-card-table .health-meter {width:77px;}
+  #scoundrel-card-table .room-tools {min-height:46px;flex-wrap:nowrap;}
+  #scoundrel-card-table .wordmark {gap:10px;}
+}
+@container cardtable (max-width:340px) {
+  #scoundrel-card-table .table-content {padding:16px 13px;}
+  #scoundrel-card-table .deck-seal {width:21px;}
+  #scoundrel-card-table h1 {font-size:31px;}
+}
+@media(pointer:coarse) {#scoundrel-card-table .skip-room {min-height:44px;}}
+
+/* Enemy intent. */
+/* A small engraving opposite the upper rank stays on the paper after the actor settles. */
+#scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"]) .threat-cue {
+  --etch-ink:#736549;
+  position:absolute;
+  inset-block-start:5.5%;
+  inset-inline-end:6%;
+  display:grid;
+  place-items:center;
+  inline-size:clamp(12px,12cqw,18px);
+  block-size:clamp(12px,12cqw,18px);
+  color:var(--etch-ink);
+  pointer-events:none;
+  user-select:none;
+  z-index:1;
+}
+#scoundrel-card-table .playing-face[data-threat="break"] .threat-cue { --etch-ink:#815726; border-block-end:1px dashed currentColor; }
+#scoundrel-card-table .playing-face[data-threat="lethal"] .threat-cue { --etch-ink:#973c36; border-block-end:3px double currentColor; }
+#scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"]) .threat-cue svg { display:block; inline-size:100%; block-size:100%; }
+#scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"]) .threat-cue:empty:not(svg)::before {
+  content:"";
+  inline-size:100%;
+  block-size:100%;
+  background:currentColor;
+  clip-path:polygon(19% 79%, 32% 41%, 48% 16%, 40% 49%, 19% 79%, 42% 84%, 56% 38%, 73% 8%, 65% 48%, 42% 84%, 65% 82%, 76% 48%, 90% 29%, 84% 58%, 65% 82%, 42% 84%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"])[data-ambient-enter] {
+    --intent-delay:380ms;
+    --glance-delay:6900ms;
+    --lean:-3deg;
+    --nudge:-1px;
+  }
+  #scoundrel-card-table .playing-face[data-threat][data-ambient-enter][data-slot="1"] { --intent-delay:750ms; --glance-delay:9200ms; }
+  #scoundrel-card-table .playing-face[data-threat][data-ambient-enter][data-slot="2"] { --intent-delay:1140ms; --glance-delay:7950ms; }
+  #scoundrel-card-table .playing-face[data-threat][data-ambient-enter][data-slot="3"] { --intent-delay:1510ms; --glance-delay:10350ms; }
+  #scoundrel-card-table .playing-face.spade[data-threat][data-ambient-enter] { --lean:3.5deg; --nudge:1px; }
+  #scoundrel-card-table .playing-face.joker[data-threat][data-ambient-enter] { --lean:-4deg; --nudge:-1.5px; }
+  #scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"])[data-ambient-enter]:enabled .intent-pip {
+    animation:scoundrel-pip-listens 610ms ease-in-out var(--intent-delay) 1, scoundrel-pip-glances 770ms ease-in-out var(--glance-delay) 1;
+  }
+  @keyframes scoundrel-pip-listens {
+    0%,100% { translate:0 0; rotate:0deg; scale:1; }
+    40%,55% { translate:var(--nudge) -1px; rotate:var(--lean); scale:1.035; }
+  }
+  @keyframes scoundrel-pip-glances {
+    0%,100% { translate:0 0; rotate:0deg; }
+    38%,55% { translate:var(--nudge) 0; rotate:var(--lean); }
+  }
+}
+@media (forced-colors:active) {
+  #scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"]) .threat-cue { color:ButtonText; }
+  #scoundrel-card-table .playing-face[data-threat] .threat-cue:empty:not(svg)::before { background:ButtonText; forced-color-adjust:none; }
+}
+
+/* Keep the full hand and controls within reach on short screens. */
+@media (max-width: 599px) {
+  body { padding: max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left)); }
+}
+@media (max-width: 575px) and (max-height: 760px) {
+  #scoundrel-card-table .slot { width: 100%; }
+  #scoundrel-card-table .playing-face,#scoundrel-card-table .empty-face { width: min(100%,145px,max(84px,calc((100svh - 345px) / 2.7))); margin-inline: auto; }
+  #scoundrel-card-table .caption { min-height: 20px; justify-content: center; }
+  #scoundrel-card-table .chip-row { justify-content: center; column-gap: 5px; }
+  #scoundrel-card-table .stat-rail { padding-block: 7px; row-gap: 6px; margin-bottom: 10px; }
+  #scoundrel-card-table .room-tools { padding-block: 0; }
+  #scoundrel-card-table .room-cards { row-gap: 7px; }
+}
+@media (min-width: 600px) and (max-height: 610px) {
+  body { padding-block: max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom)); }
+  #scoundrel-card-table .table-content { padding: 12px 24px; }
+  #scoundrel-card-table .mast { padding: 0 0 6px; }
+  #scoundrel-card-table h1 { font-size: clamp(32px,4.8cqw,42px); }
+  #scoundrel-card-table .room-tools { min-height: 39px; }
+  #scoundrel-card-table .stat-rail { padding-block: 6px; margin-bottom: 10px; }
+  #scoundrel-card-table .caption { min-height: 24px; }
+  #scoundrel-card-table .table-foot { padding-top: 6px; margin-top: 5px; }
+}
+
+@media (min-width: 600px) and (max-height: 460px) {
+  body > #scoundrel-card-table { width: min(100%,64rem); }
+  #scoundrel-card-table .table-content { display: grid; grid-template-columns: minmax(145px,.75fr) minmax(0,1.25fr); grid-template-areas: "mast room" "stats stats" "cards cards" "footer footer"; padding: 10px 20px; }
+  #scoundrel-card-table .mast { grid-area: mast; padding: 0; }
+  #scoundrel-card-table .room-tools { grid-area: room; border: 0; }
+  #scoundrel-card-table .stat-rail { grid-area: stats; margin: 3px 0 7px; padding-block: 5px; }
+  #scoundrel-card-table .stat-value { font-size: 20px; }
+  #scoundrel-card-table .room-cards { grid-area: cards; }
+  #scoundrel-card-table .playing-face,#scoundrel-card-table .empty-face { width: min(100%,max(82px,calc((100svh - 212px) / 1.48))); aspect-ratio: 5/6; margin-inline: auto; }
+  #scoundrel-card-table .caption { justify-content: center; min-height: 19px; }
+  #scoundrel-card-table .chip-row { justify-content: center; }
+  #scoundrel-card-table .table-foot { grid-area: footer; }
+}
+
+@media (max-width: 575px) and (max-height: 700px) {
+  #scoundrel-card-table .table-content { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "mast skip" "meta meta" "stats stats" "cards cards" "footer footer"; }
+  #scoundrel-card-table .mast { grid-area: mast; padding-block: 0; }
+  #scoundrel-card-table .room-tools { display: contents; }
+  #scoundrel-card-table .room-meta { grid-area: meta; padding: 4px 0 7px; }
+  #scoundrel-card-table [data-skip] { grid-area: skip; justify-self: end; }
+  #scoundrel-card-table .stat-rail { grid-area: stats; }
+  #scoundrel-card-table .room-cards { grid-area: cards; }
+  #scoundrel-card-table .table-foot { grid-area: footer; }
+}

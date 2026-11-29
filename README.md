@@ -1,2 +1,29 @@
-# scoundrel
-An illustrated solo card dungeon. Play in your browser on desktop or mobile.
+# Scoundrel
+
+[Play Scoundrel in your browser](https://forgedumplings.github.io/scoundrel/)
+
+Survive a shuffled deck of 48 playing cards with 20 health. Each room deals four cards. Play three in any order and carry the fourth into the next room. Clear the last card alive to win. Your browser saves your run after each move.
+
+## At the table
+
+Tap or click a card to play. The signed figures beneath each card show what choosing it would change. Hold a card to see those changes beside your current stats. Release to clear the preview and leave the card on the table.
+
+On a keyboard, Tab between cards. Enter or a quick Space press plays the focused card. Hold Space to preview it.
+
+| Card | Effect |
+| --- | --- |
+| ♣ Clubs, ♠ spades and Jokers | Fight an enemy of the printed strength. Jacks are 11, queens 12, kings 13, aces 14 and Jokers 15. |
+| ♦ Diamonds | Equip a weapon of the printed power. It can block any enemy on its first fight. |
+| ♥ Hearts | Restore up to the printed amount, capped at 20 health. After a heart, play an enemy or a weapon before another heart can heal. |
+
+**Weapon power** is how much damage your weapon can block. **Weapon limit** is the strongest enemy it can block next. For example, a power-6 weapon against an eight blocks six damage, costs two health and sets the limit to seven. Facing an eight or higher next breaks the weapon and deals the full hit. Equipping a new diamond resets the limit.
+
+**Skip room** shuffles an untouched room back into the deck and deals four replacements. You can skip before playing a card, with cards left in the deck, and once between played rooms. The deck counter counts only undrawn cards. When it reaches zero, the cards on the table still need to be played.
+
+## Run locally
+
+From the project folder, run `python -m http.server 8000` and open [the local game](http://localhost:8000/). The game uses plain HTML, CSS and JavaScript with bundled artwork.
+
+## Credits
+
+The original solitaire dungeon game is by Zach Gage and Kurt Bieg. This edition follows the combat and deck variant in Alex Petcoglo’s *Battle of Cards* and features original illustrated playing cards and animations. [Original Scoundrel rules](https://www.stfj.net/art/2011/Scoundrel.pdf) · [Battle of Cards](https://rckt.cc/experiments/40)

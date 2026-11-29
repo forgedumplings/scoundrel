@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#28141e">
+  <meta name="description" content="Play Scoundrel, a solo dungeon card game. Equip weapons, manage health, and preview each card before you play.">
+  <title>Scoundrel — Dungeon Solitaire</title>
+  <link rel="icon" href="./playing-card-joker.webp" type="image/webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./engine.js" defer></script>
+  <script src="./motion.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+<main id="scoundrel-card-table" aria-label="Scoundrel card table">
+  <div class="table-content">
+    <header class="mast">
+      <div class="wordmark"><span class="deck-seal" aria-hidden="true">♠</span><h1>Scoundrel</h1></div>
+    </header>
+    <div class="room-tools">
+      <div class="room-meta">
+        <span class="room-number" data-room></span>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span class="deck-read"><i class="mini-deck" aria-hidden="true"></i><strong data-deck></strong> in deck</span>
+      </div>
+      <button type="button" class="skip-room" data-skip aria-describedby="scoundrel-skip-detail">Skip room <span aria-hidden="true">↷</span></button>
+      <span class="sr" id="scoundrel-skip-detail"></span>
+    </div>
+    <div class="stat-rail" role="group" aria-label="Player stats"></div>
+    <span id="scoundrel-card-keys" class="sr">Tap or press Enter to play. Hold the card or the Space key to preview until release.</span>
+    <div class="room-cards" role="group" aria-label="Room cards"></div>
+    <noscript>Enable JavaScript to deal the cards.</noscript>
+    <div class="table-foot">
+      <div class="play-help">Tap to play <span aria-hidden="true">·</span> Hold to preview</div>
+      <span data-progress></span>
+      <button data-new type="button" hidden>New run</button>
+    </div>
+    <span class="sr" data-live aria-live="polite" aria-atomic="true"></span>
+  </div>
+  <div class="fx-layer" aria-hidden="true"></div>
+</main>
+</body>
+</html>
