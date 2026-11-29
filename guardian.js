@@ -22,11 +22,12 @@ const Guardian = (() => {
           <clipPath id="${id}-tip" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.98L.53 .56 .49 .48 .45 .52 0 .11Z"/></clipPath>
         </defs>
         <ellipse cx="36" cy="80" rx="24" ry="2.6" fill="#110d16" opacity=".55"/>
-        <g stroke="#312326" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <g class="guardian-figure" stroke="#312326" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
           <g class="guardian-legs">
             <path d="M26 49 40 50 36 60 34 72 28 72 26 60 22 56Z" fill="#64554a"/>
             <path d="M26 64 36 64 33 74l3 2-1 3-13 .5-.5-2.5L26 73Z" fill="#563c32"/>
             <path d="m29 65 5 .4m-10 12 8-.5" fill="none" stroke="#ca9e65" stroke-width="1"/>
+            <path d="m25.6 67 4.2 2m-4.7.5 3.3 1.5m-.7-15.1 5.2 2.5m-4.5.3 3.2 1.6" fill="none" stroke="#382e2a" stroke-width=".65"/>
             <path d="M34 48q8-.8 13 4l-1 6-4 5 6 8-5 4-8-9-1-4 4-7-6 2Z" fill="#a68663"/>
             <path d="m39 67 6-4 5 8-2 2 1 2 6 .7 2.4 2.8q-4.4 1.9-13 .4l-2.1-4Z" fill="#6c4331"/>
             <path d="m41 68 5-3m-.5 9.8-.5 3m4.2-1.1 3.2.1" fill="none" stroke="#e4b77b" stroke-width="1"/>
@@ -34,6 +35,7 @@ const Guardian = (() => {
           <g class="guardian-torso">
             <path d="M24 29q-5 5-7 12L8 60l3 2 4-2 1 3q8-3 13-12l7-14-4-9Z" fill="#8f3442"/>
             <path d="M24 34q-3 12-11 23m11-14q-3 9-7 14" fill="none" stroke="#c57465" stroke-width=".9"/>
+            <path d="m16 54-3.5 6m6-9.4-3.4 8.1m4.9-6.5-2.5 6.2m3.7-5.7-1.4 3.8" fill="none" stroke="#64353b" stroke-width=".65"/>
             <g class="guardian-back-arm">
               <path d="M23 31q-6 2-5 9l2 6 4 1 4-3-3-8Z" fill="#a14a4b"/>
               <path d="m20 44 5-1 5 5 5-3 2 2-4 5-4 1-7-4Z" fill="#ddd0a4"/>
@@ -42,17 +44,21 @@ const Guardian = (() => {
             <path d="m27 30 6 5 2 10-3 5-5-1 2-10-5-7Z" fill="#b85b50" stroke="none"/>
             <path d="m26 30 7 5 4-6m-5 8 2 7m-8-7 1 7m-5 7q8-3 15-1" fill="none" stroke="#e3bd7f" stroke-width="1.1"/>
             <path d="m22 47 16-2 .8 4-17.3 3Z" fill="#51392c"/>
+            <path d="m24 40 1.1 3.4m-.8-1.2.8 2.1m9.7-8.2 1.2.8m-1.1 1 1.4.6m-1.2 1.2 1 .4m-9.9 11.8 4.5 1.4m-3 0 3.1 1.1" fill="none" stroke="#67383a" stroke-width=".55"/>
             <path d="m31 47 3.5-.6.5 2.2-3.5.7Z" fill="#d9b06e" stroke-width=".8"/>
             <path d="m27 28 2-6 7-2 1.3 7L34 31Z" fill="#c8a67a"/>
             <path d="M23 15q3-7 11-6l5 5-.2 3.8 3 3.5-2.9 1.1-1.5 4.2-3 .7-5-1.7-2.4-3.6-2.1-.7Z" fill="#eac797"/>
             <path d="M23 14q4-4 9-2l1 3-4 3-1 4-3-1-1.5 2.4q-3-3-1.6-5.5Z" fill="#64432d"/>
             <path d="m34.7 16.8 2.2.2m-1.1 5.6 2 .4m-8.2.6 1.4 2.3" stroke="#633f30" stroke-width=".95" fill="none"/>
+            <path d="m34.3 18.1 2 .1m-8.3.8 1.3-.6-.1 1.6m3.3 3.2 1.1 1m.3-1 .8.8" fill="none" stroke="#67513a" stroke-width=".52"/>
+            <circle cx="35.65" cy="18.23" r=".46" fill="#392d27" stroke="none"/>
             <path d="M21 14q-2-5 3-8l6-1 6 3 2 4-4 1.4-5-1.1-4 3.5Z" fill="#933d47"/>
             <path d="M19 15q7-5 20-4l3 1-1.2 2q-10-.8-16 3.5Z" fill="#ae7352"/>
             <path d="M25 10Q17 7 17 1c4.9-.3 9 2 11 7l-2.5.2 2.5 2.4Z" fill="#f2dfb1"/>
             <path d="M19 2.4q5 3 7.5 7" fill="none" stroke="#a58258" stroke-width=".8"/>
             <g class="guardian-upper-arm">
               <path d="M33 30q3-3.8 8-.9l2 4.6-2.7 3.6-5.8-.4-2.5-3Z" fill="#dab272"/>
+              <path d="M33.8 30.4q3-2.5 6-.8m-6.4 3.1q3.7 2.2 8.4 1.1m-7.2.6q2.5 1.3 5.4.9" fill="none" stroke="#8e653f" stroke-width=".68"/>
               <path d="M36 35q2.7-1 5-.8l7.3 8.7 2 3.5-2.2 4-5-1-6.2-6.7Z" fill="#aa454a"/>
               <path d="m38 37 5.8 6.7m-2.6-8 4.8 6.1" fill="none" stroke="#e6aa78" stroke-width=".95"/>
               <g class="guardian-forearm">
@@ -66,7 +72,7 @@ const Guardian = (() => {
                   </g>
                 </g>
                 <path d="m55.8 40.5 2.7-2.7 2.7-.1 1.1 1.2-1.2 1.5.8 1.6-1.6 2.1-2.4.2Z" fill="#c99e6a"/>
-                <path d="m58.7 39.6 1.5.8" fill="none" stroke="#6b4b36" stroke-width=".8"/>
+                <path d="m57.7 40 2.5 1.4m-1.3-2.7 2.2 1.4" fill="none" stroke="#6b4b36" stroke-width=".7"/>
               </g>
             </g>
           </g>
@@ -81,7 +87,7 @@ const Guardian = (() => {
       hilt:grab('hilt'),tip:grab('blade'),flash:grab('contact'),opponent:grab('opponent'),
       displayed:null,power:0,action:null});
   }
-  function state(root) { return states.get(root.querySelector('[data-stat="power"]')); }
+  function state(root) { return states.get(root) || states.get(root.querySelector('[data-stat="power"]')); }
   function equip(view,power) {
     if (view.displayed === power) return;
     view.displayed = power;
@@ -92,12 +98,13 @@ const Guardian = (() => {
       for (const image of [view.whole,view.hilt,view.tip]) image.removeAttribute('href');
       return;
     }
-    // The hilt is at the lower-left corner of each engraved diamond print.
+    // Coordinates are the centre of each painted grip in its fitted square.
+    const [gripX,gripY] = item.grip;
     const size = 19 + (item.scale - .46) * 47;
     view.weapon.dataset.weapon = item.name;
     for (const image of [view.whole,view.hilt,view.tip]) {
-      image.setAttribute('x',59.3 - size * .18);
-      image.setAttribute('y',40.3 - size * .82);
+      image.setAttribute('x',59.3 - size * gripX);
+      image.setAttribute('y',41.2 - size * gripY);
       image.setAttribute('width',size);
       image.setAttribute('height',size);
       image.setAttribute('href',item.image);

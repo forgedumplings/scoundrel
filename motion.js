@@ -36,11 +36,10 @@ const TableMotion = (() => {
   function move(node,frames,duration,delay=0) {
     return node.animate(frames,{duration:duration*pace,delay:delay*pace,easing:'linear',fill:'both'});
   }
-  function duel(root,source,card,enemy,before,result) {
+  function duel(root,source,card,enemy,before,result,duration) {
     const opponent=Guardian.opponent(root);
     const stage=opponent?.closest('.guardian-stage');
     if (!stage) return {cancel(){}};
-    const duration=1000;
     stage.dataset.dueling=card.id;
     const mount=create('duel-enemy',opponent);
     const sourceImage=source?.querySelector('.enemy-portrait');
@@ -53,7 +52,7 @@ const TableMotion = (() => {
     mount.append(print);
     const field=create('duel-field',stage);
     field.setAttribute('aria-hidden','true');
-    const fighter=FighterRig.animate(mount,card.id,'strike',duration);
+    const fighter=FighterRig.animate(mount,card.id,'strike',duration,result.next.health ? 'fallen' : 'victory');
     const guardian=Guardian.defend(root,before.power,result,duration);
     const animations=[];
     const mark=enemy.weapon.toLowerCase();
@@ -79,12 +78,12 @@ const TableMotion = (() => {
       const angle=Math.atan2(block.y-start.y,block.x-start.x)*180/Math.PI;
       animations.push(arrow.animate([pose(0,start,angle,.65,0),pose(.09,start,angle,.83),
         pose(.81,between(start,block,.83),angle),pose(.96,block,angle),pose(1,block,angle,.82,0)],
-        {duration:156,delay:468,fill:'both',easing:'linear'}));
+        {duration:duration*.156,delay:duration*.468,fill:'both',easing:'linear'}));
     }
     // Keep the two fighters and missile on the same clock on a cold draw,
     // when separating the original engraving may take a rendering frame.
     const startTime=performance.now();
-    for (const animation of stage.getAnimations({subtree:true})) animation.startTime=startTime;
+    for (const animation of [...animations,...stage.querySelector('.guardian-player').getAnimations({subtree:true})]) animation.startTime=startTime;
     let stopped=false;
     function cancel() {
       if (stopped) return;
@@ -138,6 +137,7 @@ const TableMotion = (() => {
       const on = !compactMotion();
       root.dataset.cardMotion = on ? 'full' : 'reduced';
       control?.setAttribute('aria-pressed',String(on));
+      root.querySelector('[data-focus-toggle]').disabled = !on;
     };
     control?.addEventListener('click',() => {
       motionPreference = compactMotion() ? 'on' : 'off';
@@ -153,7 +153,7 @@ const TableMotion = (() => {
     });
     setPreference();
   }
-  function play({root,source,sourceRect,card,before,result}) {
+  function play({root,source,sourceRect,card,before,result,status}) {
     const layer = root && root.querySelector('.fx-layer');
     if (!layer || !sourceRect || !card || !result) return;
     clear(root);
@@ -163,6 +163,23 @@ const TableMotion = (() => {
     scene.setAttribute('aria-hidden','true');
     const hold = {scene,timer:null};
     active.set(root,hold);
+    const full = !compactMotion() && Boolean(scene.animate);
+    const large = full && GameMenu.focusEnabled();
+    const terminal = status === 'won' || status === 'lost';
+    if (full && (large || card.kind === 'Enemy' || terminal)) {
+      hold.gesture = Encounter.play({root,scene,source,card,before,result,status,large,duel});
+      return hold.gesture.finished.then(() => {
+        if (active.get(root) === hold) {
+          scene.remove();
+          active.delete(root);
+        }
+      });
+    }
+    if (card.kind === 'Enemy' || (terminal && !full)) {
+      scene.remove();
+      active.delete(root);
+      return;
+    }
     hold.timer = setTimeout(()=>{scene.remove();if(active.get(root)===hold) active.delete(root);},2300);
     const inside = (p,padX=27,padY=27) => ({x:clamp(p.x,padX,bounds.width-padX),y:clamp(p.y,padY,bounds.height-padY)});
     const anchor = (name,fallback) => {
@@ -191,19 +208,6 @@ const TableMotion = (() => {
       move(node,[pose(0,at(target,0,6),0,.95,0),pose(.12,target),pose(.86,target),pose(1,at(target,0,-6),0,.98,0)],775,delay);
     }
     const power = result.next?.power ?? card.rank;
-    if (card.kind==='Enemy') {
-      if (!compactMotion() && scene.animate) {
-        const enemy=EnemyArt.get(card);
-        hold.gesture=duel(root,source,card,enemy,before,result);
-      }
-      clearTimeout(hold.timer);
-      hold.timer=setTimeout(()=>{
-        hold.gesture?.cancel();
-        scene.remove();
-        if (active.get(root)===hold) active.delete(root);
-      },1000);
-      return;
-    }
     if (compactMotion() || !scene.animate) {
       if (card.kind==='Potion') note(result.healed ? `+${result.healed} HP` : 'No healing',hp,0,'fx-gain');
       else note(`Power ${power}`,gear,0);

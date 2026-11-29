@@ -35,6 +35,9 @@ const GameMenu = (() => {
         <button type="button" class="menu-setting" data-motion-toggle aria-pressed="true" aria-labelledby="menu-motion-name" aria-describedby="menu-motion-detail">
           <span><strong id="menu-motion-name">Motion</strong><small id="menu-motion-detail">Animate duels, potions and card deals.</small></span><i class="menu-switch" aria-hidden="true"></i>
         </button>
+        <button type="button" class="menu-setting" data-focus-toggle aria-pressed="true" aria-labelledby="menu-focus-name" aria-describedby="menu-focus-detail">
+          <span><strong id="menu-focus-name">Combat focus</strong><small id="menu-focus-detail">Enlarge each play and show your stats at impact.</small></span><i class="menu-switch" aria-hidden="true"></i>
+        </button>
       </section>
       <section class="menu-page menu-guide" data-menu-page="guide" hidden>
         <article><h3>Play a room</h3><p>Survive all 48 cards. You start unarmed with 20 health. Play three of the four cards in any order. The fourth stays when three new cards are dealt.</p><p>Once the deck runs out, clear the table to win.</p></article>
@@ -99,6 +102,7 @@ const GameMenu = (() => {
     return () => enabled;
   }
   const tipsEnabled = preference('scoundrel-web.hold-tips.v1',find('[data-hold-tips]'),'tips');
+  const focusEnabled = preference('scoundrel-web.combat-focus.v1',find('[data-focus-toggle]'),'combat-focus');
   const simulationEnabled = preference('scoundrel-web.simulation-feature.v1',find('[data-sim-feature]'),'simulation-feature');
 
   function refresh(game,simulating,hasRun=Boolean(game)) {
@@ -223,5 +227,5 @@ const GameMenu = (() => {
     cancelAnimationFrame(deferredSize);
     deferredSize = requestAnimationFrame(paginate);
   });
-  return {tipsEnabled,simulationEnabled,refresh,home:() => open(),confirmQuit:() => { if (resumable) open('quit'); }};
+  return {tipsEnabled,simulationEnabled,focusEnabled,refresh,home:() => open(),confirmQuit:() => { if (resumable) open('quit'); }};
 })();

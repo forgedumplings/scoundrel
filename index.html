@@ -7,26 +7,28 @@
   <meta name="description" content="Play Scoundrel, a solo dungeon card game. Equip weapons, manage health, and preview each card before you play.">
   <title>Scoundrel — Dungeon Solitaire</title>
   <link rel="icon" href="./playing-card-joker.webp" type="image/webp">
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <link rel="stylesheet" href="./enemy-art.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./enemy-art.css?v=6">
   <link rel="stylesheet" href="./item-art.css?v=3">
   <link rel="stylesheet" href="./motion-fix.css?v=4">
   <link rel="stylesheet" href="./stat-help.css?v=4">
-  <link rel="stylesheet" href="./idle.css?v=4">
+  <link rel="stylesheet" href="./idle.css?v=6">
   <link rel="stylesheet" href="./guardian.css?v=4">
-  <link rel="stylesheet" href="./menu.css?v=5">
+  <link rel="stylesheet" href="./menu.css?v=6">
+  <link rel="stylesheet" href="./encounter.css?v=6">
   <link rel="stylesheet" href="./ledger.css?v=4">
   <script src="./engine.js?v=4" defer></script>
   <script src="./enemy-art.js?v=4" defer></script>
-  <script src="./item-art.js?v=4" defer></script>
-  <script src="./fighter-rig.js?v=4" defer></script>
-  <script src="./guardian.js?v=4" defer></script>
-  <script src="./motion.js?v=5" defer></script>
+  <script src="./item-art.js?v=6" defer></script>
+  <script src="./fighter-rig.js?v=6" defer></script>
+  <script src="./guardian.js?v=6" defer></script>
+  <script src="./encounter.js?v=6" defer></script>
+  <script src="./motion.js?v=6" defer></script>
   <script src="./ledger.js?v=4" defer></script>
-  <script src="./menu.js?v=5" defer></script>
-  <script src="./game.js?v=5" defer></script>
+  <script src="./menu.js?v=6" defer></script>
+  <script src="./game.js?v=6" defer></script>
   <script src="./stat-help.js?v=4" defer></script>
-  <script src="./idle.js?v=4" defer></script>
+  <script src="./idle.js?v=6" defer></script>
 </head>
 <body>
 <main id="scoundrel-card-table" aria-label="Scoundrel card table">
@@ -51,8 +53,8 @@
     <div class="room-cards" role="group" aria-label="Room cards"></div>
     <noscript>Enable JavaScript to deal the cards.</noscript>
     <span class="sr" data-progress></span>
-    <span class="sr" data-live aria-live="polite" aria-atomic="true"></span>
   </div>
+  <span class="sr" data-live aria-live="polite" aria-atomic="true"></span>
   <div class="fx-layer" aria-hidden="true"></div>
 </main>
 </body>

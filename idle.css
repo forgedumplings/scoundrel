@@ -15,7 +15,7 @@
 #scoundrel-card-table [data-item-kind="heart"] .idle-item-cue {
   top: var(--bubble-y);
   left: var(--bubble-x);
-  width: clamp(1.5px,3%,4px);
+  width: clamp(2px,4%,6px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid #ffd9b1;
@@ -43,6 +43,6 @@
 }
 @keyframes scoundrel-metal-glint {
   0% { opacity: 0; background-position: 100% center; }
-  36%, 68% { opacity: .62; }
+  36%, 68% { opacity: .88; }
   100% { opacity: 0; background-position: 0% center; }
 }

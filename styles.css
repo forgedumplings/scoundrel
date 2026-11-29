@@ -256,7 +256,7 @@ body > #scoundrel-card-table {
 #scoundrel-card-table[data-no-run] .table-content { visibility:hidden; }
 #scoundrel-card-table .room-tools {
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto auto auto;
+  grid-template-columns:minmax(max-content,1fr) auto auto auto;
   grid-template-areas:"room simulate skip menu";
   align-items:center;
   gap:8px;
@@ -397,6 +397,16 @@ body > #scoundrel-card-table {
   #scoundrel-card-table .room-tools .game-menu-launch { gap:5px; padding-inline:6px; font-size:13px; }
   #scoundrel-card-table .room-meta, #scoundrel-card-table .deck-read { white-space:nowrap; }
   #scoundrel-card-table .room-tools :is([data-simulate],[data-skip]) { padding-inline:7px; font-size:13px; }
+}
+@container cardtable (max-width:382px) {
+  #scoundrel-card-table .room-tools {
+    grid-template-areas:"room room menu" "simulate skip menu";
+    grid-template-columns:max-content max-content minmax(max-content,1fr);
+    justify-content:start; row-gap:4px; column-gap:7px;
+  }
+  #scoundrel-card-table .room-meta {flex-direction:row; align-items:center; gap:8px; white-space:nowrap;}
+  #scoundrel-card-table .room-meta .meta-dot {display:inline;}
+  #scoundrel-card-table .room-tools [data-open-menu] {justify-self:end;}
 }
 }
 @media (orientation:landscape) and (max-height:490px) {

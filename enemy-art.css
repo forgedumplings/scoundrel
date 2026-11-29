@@ -42,11 +42,20 @@
 #scoundrel-card-table .playing-face .corner small {
   font-size: 9.2cqw;
 }
-#scoundrel-card-table .corner .court-strength {
-  margin-block-start: 1px;
+#scoundrel-card-table .playing-face .court-strength {
+  position: absolute;
+  left: 6%;
+  bottom: 5%;
+  z-index: 2;
+  min-width: 2ch;
+  padding: .12em .28em;
+  border: 1px solid currentColor;
+  border-radius: .22em;
+  background: #fcf3df;
   color: var(--court-ink);
-  font: 600 clamp(9px, 7.4cqw, 19px)/1 Georgia, serif;
-  letter-spacing: 0;
+  font: 650 clamp(11px, 8.2cqw, 20px)/1.05 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
 }
 #scoundrel-card-table .suit-rail {
   position: absolute;
@@ -81,5 +90,5 @@
   #scoundrel-card-table .enemy-art-window { mix-blend-mode: normal; }
   #scoundrel-card-table .suit-rail,
   #scoundrel-card-table .playing-face .corner,
-  #scoundrel-card-table .corner .court-strength { color: ButtonText; }
+  #scoundrel-card-table .playing-face .court-strength { color: ButtonText; }
 }

@@ -1,0 +1,78 @@
+#scoundrel-card-table .encounter-scrim {
+  display:grid; place-items:center; container-type:size; pointer-events:auto; touch-action:none;
+  background:radial-gradient(ellipse at center,#24172089,#180e18c9);
+}
+.encounter-paper {
+  width:min(94cqw,690px,calc((100cqh - 148px)*2.12));
+  display:grid; grid-template-rows:auto auto auto auto; overflow:hidden; position:relative; isolation:isolate;
+  border:1px solid #dbc293; border-radius:9px; padding:5px;
+  background:linear-gradient(145deg,#f7ebcf,#e9d3a9 65%,#eedfc3); color:#382c29;
+  box-shadow:0 15px 55px #100812b3,inset 0 0 0 3px #ede0c2,inset 0 0 0 4px #a98a57;
+  animation:reveal-engraving .18s ease-out both;
+}
+@keyframes reveal-engraving { from {opacity:0; transform:translateY(5px) scale(.974)} to {opacity:1; transform:none} }
+.encounter-head {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  min-height:49px; padding:5px 12px 6px; border-bottom:1px solid #af90666e;
+}
+.encounter-index { justify-self:start; font:600 clamp(15px,3cqw,22px)/1 Georgia,serif; letter-spacing:.02em; }
+.encounter-paper:has([data-encounter="Potion"],[data-encounter="Weapon"]) .encounter-index { color:#953d41; }
+.encounter-title { display:grid; justify-items:center; }
+.encounter-name { font:600 clamp(19px,3.5cqw,29px)/1.15 Georgia,serif; }
+.encounter-kind { color:#66503e; font:500 12px/1.25 "Segoe UI",sans-serif; }
+.encounter-kind::first-letter { text-transform:uppercase; }
+.encounter-cast { position:relative; display:block; overflow:hidden; }
+#scoundrel-card-table .encounter-cast .guardian-stage {
+  width:100%; height:auto; aspect-ratio:2.12; margin:0; border-radius:0;
+  background:url("./assets/duel-gallery.svg") center bottom / 100% 100% no-repeat,
+    radial-gradient(ellipse at 47% 49%,#fff7e1aa,#d8c09b73);
+}
+.encounter-cast .guardian-backdrop { visibility:hidden; }
+#scoundrel-card-table .encounter-cast .guardian-player { bottom:8%; height:82%; right:44%; }
+#scoundrel-card-table .encounter-cast .guardian-opponent { bottom:9%; right:10%; width:45%; height:80%; }
+#scoundrel-card-table .encounter-cast .duel-enemy { filter:drop-shadow(0 2px 1px #60482e44); }
+.encounter-cast .duel-missile { width:9%; height:2.3%; }
+.encounter-cast .duel-stone { width:2.1%; height:4%; }
+.encounter-cast .duel-spell { width:7%; height:6%; }
+.encounter-caption {
+  display:grid; align-content:center; height:31px; text-align:center; border-top:1px solid #aa8b624d;
+  color:#6c3235; font:600 clamp(14px,2.8cqw,18px)/1 Georgia,serif;
+}
+.encounter-paper:has([data-phase="won"]) .encounter-caption {color:#336444;}
+.encounter-stats {
+  display:grid; grid-template-columns:1.18fr 1fr 1fr; gap:1px; padding:7px 3px 9px; border-radius:0 0 4px 4px;
+  color:#fff0ce; background:linear-gradient(110deg,#45232c,#302028); border-top:2px solid #b79357;
+}
+.encounter-stat { position:relative; display:block; text-align:center; padding-bottom:2px; }
+.encounter-stat+.encounter-stat { border-inline-start:1px solid #b5a07a65; }
+.encounter-stat-name { display:block; color:#e6cfaa; font:500 12px/1.2 "Segoe UI",sans-serif; }
+.encounter-value {font:600 clamp(18px,3cqw,24px)/1.12 Georgia,serif; font-variant-numeric:tabular-nums;}
+.encounter-max {font:400 12px/1 Georgia,serif; color:#d4c0a3;}
+.encounter-health-bar {position:absolute; bottom:-3px; left:18%; width:64%; height:3px; background:#756063;}
+.encounter-health-bar::after {content:""; display:block; width:var(--life); height:100%; background:#e6aa84; transition:width .45s ease-out;}
+.encounter-stat[data-change="gain"] .encounter-value {color:#aff2bc;}
+.encounter-stat[data-change="loss"] .encounter-value {color:#ffada2;}
+.guardian-figure {transform-origin:36px 78px;}
+.guardian-opponent {transform-origin:50% 50%;}
+.encounter-effects {position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden; container-type:inline-size;}
+.encounter-burst {position:absolute; font-size:2.6cqw; color:#b08237;}
+.encounter-burst.ember {color:#aa4841;}
+.encounter-burst.mint {color:#398057;}
+.encounter-burst.dust {color:#99805f;}
+.encounter-fleck {position:absolute; width:1.15em; height:.29em; opacity:0; background:currentColor;
+  clip-path:polygon(0 48%,85% 0,100% 55%,67% 100%); transform-origin:left;}
+.encounter-burst.dust .encounter-fleck {width:.6em; height:.45em; border-radius:50%; clip-path:none;}
+.encounter-cut {position:absolute; left:44%; top:19%; width:31%; height:50%; opacity:0;
+  border-radius:50%; border-bottom:max(1px,.9cqw) solid #a95b45; border-right:1px solid #f0bd71;
+  transform-origin:22% 66%;}
+.encounter-drop {position:absolute; width:2.2%; aspect-ratio:.68; border-radius:80% 10% 65% 55%; opacity:0;
+  border:1px solid #c6d29b; background:#558e67;}
+.encounter-relic {position:absolute; display:grid; place-items:center; inset:0;}
+.encounter-relic img {width:var(--relic-size); height:var(--relic-size); object-fit:contain; filter:drop-shadow(0 2px 2px #61452e44);}
+@container (max-height:350px) and (min-aspect-ratio:1.45) {
+  .encounter-paper { width:min(89cqw,690px,calc((100cqh - 52px)*2.72)); grid-template-columns:minmax(0,1fr) 94px; }
+  .encounter-head {grid-column:1/-1; min-height:40px; padding-block:2px;}
+  .encounter-caption {grid-column:1/-1; grid-row:3; height:26px;}
+  .encounter-stats {grid-column:2; grid-row:2; grid-template:repeat(3,1fr)/1fr; align-items:center; border:0; border-radius:0;}
+  .encounter-stat+.encounter-stat {border:0;}
+}

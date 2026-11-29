@@ -12,7 +12,7 @@ Choose **New Game** to deal a fresh hand, or **Resume** to return to a saved gam
 
 Press **Simulate** on the table to try the current room. Press it again to restore your real hand and stats. Simulation stops at the end of the room or if you run out of health. The simulation setting controls whether this button appears on the table. Simulation access, hold tips and motion start enabled. Your browser remembers your choices.
 
-Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Archers draw and release, and swordsmen wind up before they strike. On each fight the enemy faces your duelist in the Weapon power box for one second. Your duelist carries the diamond you equipped. The printed rank determines enemy strength.
+Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. With **Combat focus** on, each play opens a large illustrated scene. Your duelist carries the diamond you equipped, and health, power and weapon limit update at impact. A surviving duelist counters the enemy. A lethal hit or dungeon clear plays through its final pose before the menu opens. Combat focus starts enabled. Switch it off in Settings for miniature duels in the Weapon power box.
 
 Diamonds range from a sewing needle to a two-handed greatsword. Hearts range from a single dewdrop to a crowned decanter. Each item has its own illustration, and the same item appears when you equip it or heal.
 
@@ -30,7 +30,7 @@ On a keyboard, Tab between cards. Enter or a quick Space press plays the focused
 
 ## High scores
 
-Finishing a real run records the date, active play time, remaining cards on the table and in the deck, health, and equipped weapon power. Scores stay in this browser on this device. The clock pauses in the menu, during simulation, and while the game is in the background.
+Finishing a real run records the date, active play time, remaining cards on the table and in the deck, health, and equipped weapon power. Scores stay in this browser on this device. The clock pauses in the menu, during simulation, while an animation holds the table, and while the game is in the background.
 
 You can end a run from the menu. Its result and card history, including room skips, remain available to review. Starting a new game during a run also saves the previous run as a quit after confirmation. Wins and losses enter the leaderboard.
 

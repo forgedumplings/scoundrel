@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" fill="none">
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="m-1 2 3-3m-2 6 6-6m-2 7 3-3" stroke="#7a6142" stroke-width=".65" opacity=".43"/>
+    </pattern>
+    <g id="arch" stroke="currentColor">
+      <path d="M5 229V126Q5 67 65 33q60 34 60 93v103h-8V127q0-51-52-84-52 33-52 84v102Z" fill="url(#hatch)"/>
+      <path d="M19 226V128q0-47 46-78 46 31 46 78v98M8 119l9 1m-6-20 9 3m0-23 7 4m4-21 6 6m9-18 5 7m14-21v8m19 4-4 8m19 7-6 6m17 10-7 4m12 16-9 3m12 17-8 2"/>
+      <path d="M1 231h18v5H1zm-1-7h21v5H0zm112 7h18v5h-18zm-2-7h22v5h-22zM29 137q2-40 36-64 35 25 36 64ZM65 78v55m-26 0 26-37 27 37" opacity=".6"/>
+      <path d="m62 152 3-8 3 8-3 5Z" fill="currentColor"/>
+    </g>
+  </defs>
+  <g color="#9e7c54" stroke-width="1.3" opacity=".58">
+    <use href="#arch" x="-35"/><use href="#arch" x="100"/><use href="#arch" x="235"/><use href="#arch" x="370"/><use href="#arch" x="505"/>
+  </g>
+  <g stroke="#997b56" opacity=".49" stroke-width="1">
+    <path d="M0 236q300-4 600 0M0 242q304-3 600 0M0 253h600M0 274h600M70 237l-65 43m157-43-38 43m115-43-18 43m134-43 19 43m61-43 46 43m57-43 60 43"/>
+    <path d="m53 262 28-1m71 5 24 1m230-22 28 1m95 15 29-1m-299 13 33-1m-83-23 23 .5"/>
+  </g>
+</svg>

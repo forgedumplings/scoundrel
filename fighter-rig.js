@@ -302,10 +302,10 @@ const FighterRig = (() => {
     return [pivot[0]+Math.cos(angle)*dx-Math.sin(angle)*dy,
       pivot[1]+Math.sin(angle)*dx+Math.cos(angle)*dy];
   }
-  function paint(parts,c,t,idle) {
+  function paint(parts,c,t,idle,reaction) {
     const {rig,w,h}=parts;
     const pos=([x,y])=>[x*w/100,y*h/100];
-    const wind=idle ? .15*Math.sin(Math.PI*t)**2 : amount(t,windKeys);
+    const wind=idle ? .31*Math.sin(Math.PI*t)**2 : amount(t,windKeys) + reaction;
     const hit=idle ? 0 : amount(t,strikeKeys);
     function turn(part,tuning,angle) {
       const p=pos(tuning.pivot);
@@ -342,6 +342,10 @@ const FighterRig = (() => {
       const extension=(crossbow?.007:.025)*w*draw;
       const tipFlex=(crossbow?.013:.044)*w*draw;
       const rearGrip=pos(rig.rear.grip);
+      c.save();
+      c.translate(...front);
+      c.rotate(reaction*.28);
+      c.translate(-front[0],-front[1]);
       // A bending stave is a continuous engraving. Each horizontal strip
       // bends by its distance from the bow hand, leaving the grip rigid.
       const strip=3;
@@ -384,7 +388,8 @@ const FighterRig = (() => {
         c.closePath(); c.fill();
         c.restore();
       }
-      reach(parts.rear,rig.rear,rearGrip,[rearGrip[0]+handOffset,rearGrip[1]-draw*h*.012]);
+      c.restore();
+      reach(parts.rear,rig.rear,rearGrip,[rearGrip[0]+handOffset,rearGrip[1]-(draw*.012+reaction*.065)*h]);
       return;
     }
     const rad=Math.PI/180;
@@ -410,11 +415,11 @@ const FighterRig = (() => {
 
   const active=new WeakMap();
   const padding=.27;
-  function animate(mount,id,mode,duration=900) {
+  function animate(mount,id,mode,duration=900,ending=null) {
     active.get(mount)?.cancel();
     const img=mount?.querySelector('img');
     if (!img || !rigs[id]) return {finished:Promise.resolve(), cancel(){}};
-    let frame, surface, done=false, complete;
+    let frame, surface, observer, done=false, complete;
     const finished=new Promise(resolve=>{complete=resolve;});
     const animation={finished,cancel};
     active.set(mount,animation);
@@ -422,6 +427,7 @@ const FighterRig = (() => {
       if (done) return;
       done=true;
       cancelAnimationFrame(frame);
+      observer?.disconnect();
       surface?.remove();
       img.classList.remove('rig-underprint');
       active.delete(mount);
@@ -432,14 +438,19 @@ const FighterRig = (() => {
       const parts=prepare(img,id);
       const {w,h}=parts;
       const extraX=Math.ceil(w*padding), extraY=Math.ceil(h*padding);
-      const fit=Math.min(mount.clientWidth/w,mount.clientHeight/h);
       surface=canvas(w+extraX*2,h+extraY*2);
       surface.className='rig-surface';
       surface.dataset.figure=id;
       surface.dataset.gesture=mode;
       surface.setAttribute('aria-hidden','true');
-      surface.style.width=surface.width*fit+'px';
-      surface.style.height=surface.height*fit+'px';
+      function fitPrint() {
+        const fit=Math.min(mount.clientWidth/w,mount.clientHeight/h);
+        surface.style.width=surface.width*fit+'px';
+        surface.style.height=surface.height*fit+'px';
+      }
+      fitPrint();
+      observer=new ResizeObserver(fitPrint);
+      observer.observe(mount);
       const c=surface.getContext('2d');
       c.translate(extraX,extraY);
       mount.append(surface);
@@ -447,10 +458,14 @@ const FighterRig = (() => {
       const start=performance.now();
       function draw(now) {
         if (done || !mount.isConnected) { cancel(); return; }
-        const t=inRange((now-start)/duration,0,1);
+        const elapsed=now-start;
+        const t=inRange(elapsed/duration,0,1);
+        const aftermath=ending ? inRange((elapsed-duration-160)/520,0,1) : 0;
+        const reaction=(ending==='victory' ? .78 : -.72)*aftermath*aftermath*(3-2*aftermath);
         c.clearRect(-extraX,-extraY,surface.width,surface.height);
-        paint(parts,c,t,mode==='idle');
-        if (t<1) frame=requestAnimationFrame(draw);
+        paint(parts,c,t,mode==='idle',reaction);
+        if (t<1 || (ending && aftermath<1)) frame=requestAnimationFrame(draw);
+        else if (ending) complete();
         else cancel();
       }
       draw(start);

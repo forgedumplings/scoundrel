@@ -11,6 +11,8 @@ const ItemArt = (() => {
   const weapons = new Map();
   // Centre each bubble in the painted liquid, relative to the scaled item square.
   const liquid = [[50,66],[49,85],[49,73],[40,80],[60,80],[43,84],[51,74],[52,79],[63,68],[50,68]];
+  const grips = [[.18,.81],[.27,.68],[.22,.76],[.24,.73],[.19,.79],
+    [.16,.82],[.17,.81],[.21,.76],[.18,.78],[.22,.76]];
   for (const card of Object.values(DeckGame.cards)) {
     const series = names[card.suit];
     if (!series) continue;
@@ -21,7 +23,10 @@ const ItemArt = (() => {
       scale: (46 + 6 * step) / 100
     };
     items.set(card.id, item);
-    if (card.kind === 'Weapon') weapons.set(card.rank, item);
+    if (card.kind === 'Weapon') {
+      item.grip = grips[step];
+      weapons.set(card.rank, item);
+    }
   }
 
   function get(card) {
@@ -51,7 +56,7 @@ const ItemArt = (() => {
       const [x,y] = liquid[card.rank - 2];
       field.style.setProperty('--bubble-x', x + '%');
       field.style.setProperty('--bubble-y', y + '%');
-      field.style.setProperty('--bubble-rise', card.rank === 3 ? '2.5%' : '4%');
+      field.style.setProperty('--bubble-rise', card.rank === 3 ? '6%' : '9%');
     }
     field.append(cue);
     mount.append(portrait,field);

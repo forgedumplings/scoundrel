@@ -132,9 +132,9 @@
     for (const className of ["corner","corner flip"]) {
       const index = node("span",className,c.suit === "joker" ? "Jk" : c.face);
       index.append(node("small","",c.symbol));
-      if (c.rank > 10) index.append(node("span","court-strength",c.rank));
       body.append(index);
     }
+    if (c.rank > 10) body.append(node("span","court-strength",c.rank));
     if (c.kind === "Enemy") {
       EnemyArt.paint(face,body,art);
       body.append(node("span","threat-cue"));
@@ -306,14 +306,6 @@
   function focusNext() {
     (find(".playing-face:enabled") || find(realRoom ? "[data-simulate]" : "[data-open-menu]")).focus({preventScroll:true});
   }
-  function showResultAfterAction(card) {
-    if (realRoom || game.status === "playing") return;
-    const finished = game;
-    const delay = root.dataset.cardMotion === "full" ? (card.kind === "Enemy" ? 1020 : 1550) : 0;
-    setTimeout(() => {
-      if (game === finished && !root.hasAttribute("data-menu-open")) GameMenu.home();
-    },delay);
-  }
   function play(id,keyboard) {
     if (!available(id)) return;
     const previous = game, c = DeckGame.cards[id], source = faces.get(id).face;
@@ -321,15 +313,24 @@
     const result = DeckGame.project(game.player,c);
     const description = changes(game.player,c).map(m => m.chip).join(", ");
     cancel(); game = DeckGame.play(previous,id,{dealNextRoom: realRoom === null}); render(); save();
-    if (keyboard) focusNext();
     const action = realRoom ? "Simulated " : "Played ";
     const nextStep = realRoom && game.status !== "playing" ? ". Turn off Simulate room to play for real." : "";
     announce(action + cardName(c) + ". " + description + ". " + find("[data-progress]").textContent + nextStep);
-    TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result});
-    showResultAfterAction(c);
+    const played = game;
+    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,status:played.status});
+    const afterAction = () => {
+      if (game !== played || root.hasAttribute("data-menu-open")) return;
+      if (!realRoom && played.status !== "playing") GameMenu.home();
+      else if (keyboard) focusNext();
+    };
+    Promise.resolve(finished).then(afterAction);
     if (game.room !== previous.room) {
       recentDeal = {slot,until:performance.now()+240};
-      TableMotion.deal({root,faces:newFaces(previous.hand),skipped:false});
+      Promise.resolve(finished).then(() => {
+        if (game === played && !root.hasAttribute("data-menu-open")) {
+          TableMotion.deal({root,faces:newFaces(previous.hand),skipped:false});
+        }
+      });
     }
   }
   function skip() {

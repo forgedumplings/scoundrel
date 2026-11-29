@@ -96,6 +96,7 @@
   color:var(--menu-ink);
 }
 #scoundrel-card-table .menu-setting:last-child { border-bottom:0; }
+#scoundrel-card-table .menu-setting:disabled { opacity:.58; }
 #scoundrel-card-table .menu-setting strong { display:block; font:500 18px/1.2 Georgia,serif; }
 #scoundrel-card-table .menu-setting small { display:block; margin-top:3px; color:var(--menu-muted); font:400 13px/1.35 "Segoe UI",Arial,sans-serif; }
 #scoundrel-card-table .menu-switch {
