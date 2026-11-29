@@ -7,17 +7,6 @@
   const stats = new Map();
   const labels = {health:"Health",power:"Weapon power",limit:"Weapon limit",potion:"Healing"};
   const court = {11:"Jack",12:"Queen",13:"King",14:"Ace",15:"Joker"};
-  const layouts = {
-    2:[[50,23],[50,77]],
-    3:[[50,19],[50,50],[50,81]],
-    4:[[32,23],[68,23],[32,77],[68,77]],
-    5:[[32,23],[68,23],[50,50],[32,77],[68,77]],
-    6:[[32,20],[68,20],[32,50],[68,50],[32,80],[68,80]],
-    7:[[32,20],[68,20],[50,35],[32,50],[68,50],[32,80],[68,80]],
-    8:[[32,20],[68,20],[50,35],[32,50],[68,50],[50,65],[32,80],[68,80]],
-    9:[[32,18],[68,18],[32,39],[68,39],[50,50],[32,61],[68,61],[32,82],[68,82]],
-    10:[[32,18],[68,18],[50,29],[32,39],[68,39],[32,61],[68,61],[50,71],[32,82],[68,82]]
-  };
   const saveKey = "scoundrel-web.run.v1";
   const recovered = load();
   let game = recovered ?? DeckGame.start();
@@ -136,28 +125,28 @@
       if (!cardMarks.length) view.chips.append(node("span","steady","±0"));
     }
   }
-  function paintFace(face,c) {
+  function paintFace(face,c,art) {
     const body = node("span"); body.setAttribute("aria-hidden","true");
     for (const className of ["corner","corner flip"]) {
-      const index = node("span",className,c.suit === "joker" ? "★" : c.face);
-      index.append(node("small","",c.suit === "joker" ? "15" : c.symbol)); body.append(index);
+      const index = node("span",className,c.suit === "joker" ? "Jk" : c.face);
+      index.append(node("small","",c.symbol));
+      if (c.rank > 10) index.append(node("span","court-strength",c.rank));
+      body.append(index);
     }
-    if (c.kind === "Enemy") body.append(node("span","threat-cue"));
-    if (c.suit === "joker") {
-      body.append(node("span","joker-window"),node("span","joker-plate intent-pip"),node("span","joker-name","Joker"));
-      face.append(body); return;
+    if (c.kind === "Enemy") {
+      EnemyArt.paint(face,body,art);
+      body.append(node("span","threat-cue"));
+    } else {
+      ItemArt.paint(face,body,c,art);
     }
-    const positions = layouts[c.rank] || [[50,44]];
-    const activePip = positions.findIndex(([x,y]) => x === 50 && y <= 50);
-    if (c.rank > 10) body.append(node("span","court-frame"));
-    for (const [index,[x,y]] of positions.entries()) {
-      const actor = c.kind === "Enemy" && index === Math.max(0,activePip);
-      const pip = node("span","pip " + c.suit + (y > 50 ? " flip" : "") + (actor ? " intent-pip" : ""));
-      pip.dataset.symbol = c.symbol; pip.style.left = x + "%"; pip.style.top = y + "%";
-      if (c.rank > 10) pip.style.width = "43%";
-      body.append(pip);
+    if (c.rank <= 10) {
+      for (const [side,count] of [["left",Math.ceil(c.rank / 2)],["right",Math.floor(c.rank / 2)]]) {
+        const rail = node("span","suit-rail " + side);
+        if (c.kind === "Enemy") rail.classList.add("enemy-suit-rail");
+        for (let i = 0; i < count; i++) rail.append(node("span","",c.symbol));
+        body.append(rail);
+      }
     }
-    if (c.rank > 10) body.append(node("span","court-rank",court[c.rank] + " · " + c.rank));
     face.append(body);
   }
   function buildCard(id,slot) {
@@ -167,10 +156,20 @@
     face.dataset.card = id; face.dataset.slot = slot;
     face.disabled = game.status !== "playing";
     const role = c.kind === "Potion" ? "Healing" : c.kind;
-    face.setAttribute("aria-label","Play " + cardName(c) + ", " + role + " " + c.rank);
-    paintFace(face,c);
-    const caption = node("div","caption");
-    caption.append(node("span","role-label",role));
+    const fighter = EnemyArt.get(c);
+    const art = fighter || ItemArt.get(c);
+    const identity = art.name + (fighter ? ", " + fighter.weapon : "");
+    face.setAttribute("aria-label","Play " + cardName(c) + ", " + role + " " + c.rank + ", " + identity);
+    paintFace(face,c,art);
+    const caption = node("div","caption art-caption");
+    caption.append(node("span","role-label",art.name));
+    if (fighter) {
+      caption.classList.add("enemy-caption");
+      const strength = c.rank > 10 ? " " + c.rank : "";
+      caption.append(node("span","art-detail enemy-weapon","Enemy" + strength + " · " + fighter.weapon));
+    } else {
+      caption.append(node("span","art-detail",role + " " + c.rank));
+    }
     const chips = node("div","chip-row"); chips.id = "scoundrel-changes-" + id; chips.hidden = true;
     place.append(face,caption,chips); faces.set(id,{face,chips});
     face.addEventListener("pointerdown",event => begin(event,id,face));
@@ -190,7 +189,6 @@
       if (gesture?.pointer === null && gesture.face === face) release(event,false);
     });
     face.addEventListener("blur",() => { if (gesture?.pointer === null && gesture.face === face) cancel(); });
-    if (c.kind === "Enemy") {face.dataset.ambientEnter = ""; face.dataset.threat = "enemy";}
     return place;
   }
   function progressLabel() {
@@ -259,7 +257,6 @@
     startPress({id,face,x:event.clientX,y:event.clientY,pointer:event.pointerId,time:event.timeStamp});
   }
   function startPress(g) {
-    g.face.removeAttribute("data-ambient-enter");
     g.held = false;
     gesture = g;
     g.timer = setTimeout(() => {
@@ -311,9 +308,6 @@
     TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result});
     if (game.room !== previous.room) {
       recentDeal = {slot,until:performance.now()+240};
-      for (const [index,id] of game.hand.entries()) {
-        if (id && id === previous.hand[index]) faces.get(id).face.removeAttribute("data-ambient-enter");
-      }
       TableMotion.deal({root,faces:newFaces(previous.hand),skipped:false});
     }
   }

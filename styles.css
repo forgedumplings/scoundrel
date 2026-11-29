@@ -247,30 +247,6 @@ body > #scoundrel-card-table {
   background:currentColor;
   clip-path:polygon(19% 79%, 32% 41%, 48% 16%, 40% 49%, 19% 79%, 42% 84%, 56% 38%, 73% 8%, 65% 48%, 42% 84%, 65% 82%, 76% 48%, 90% 29%, 84% 58%, 65% 82%, 42% 84%);
 }
-@media (prefers-reduced-motion:no-preference) {
-  #scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"])[data-ambient-enter] {
-    --intent-delay:380ms;
-    --glance-delay:6900ms;
-    --lean:-3deg;
-    --nudge:-1px;
-  }
-  #scoundrel-card-table .playing-face[data-threat][data-ambient-enter][data-slot="1"] { --intent-delay:750ms; --glance-delay:9200ms; }
-  #scoundrel-card-table .playing-face[data-threat][data-ambient-enter][data-slot="2"] { --intent-delay:1140ms; --glance-delay:7950ms; }
-  #scoundrel-card-table .playing-face[data-threat][data-ambient-enter][data-slot="3"] { --intent-delay:1510ms; --glance-delay:10350ms; }
-  #scoundrel-card-table .playing-face.spade[data-threat][data-ambient-enter] { --lean:3.5deg; --nudge:1px; }
-  #scoundrel-card-table .playing-face.joker[data-threat][data-ambient-enter] { --lean:-4deg; --nudge:-1.5px; }
-  #scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"])[data-ambient-enter]:enabled .intent-pip {
-    animation:scoundrel-pip-listens 610ms ease-in-out var(--intent-delay) 1, scoundrel-pip-glances 770ms ease-in-out var(--glance-delay) 1;
-  }
-  @keyframes scoundrel-pip-listens {
-    0%,100% { translate:0 0; rotate:0deg; scale:1; }
-    40%,55% { translate:var(--nudge) -1px; rotate:var(--lean); scale:1.035; }
-  }
-  @keyframes scoundrel-pip-glances {
-    0%,100% { translate:0 0; rotate:0deg; }
-    38%,55% { translate:var(--nudge) 0; rotate:var(--lean); }
-  }
-}
 @media (forced-colors:active) {
   #scoundrel-card-table .playing-face:is([data-threat="enemy"],[data-threat="break"],[data-threat="lethal"]) .threat-cue { color:ButtonText; }
   #scoundrel-card-table .playing-face[data-threat] .threat-cue:empty:not(svg)::before { background:ButtonText; forced-color-adjust:none; }

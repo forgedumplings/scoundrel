@@ -10,6 +10,10 @@ Tap or click a card to play. Hold a card to see its effect beneath the card and 
 
 Choose **Simulate room** to try different plays from your current position. The simulation stops at the end of the room or if you run out of health. Turn it off to return to your original hand and play for real.
 
+Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Watch a fighter shift its weight between turns or use simulation to see its weapon in action. The printed rank determines enemy strength.
+
+Diamonds range from a sewing needle to a two-handed greatsword. Hearts range from a single dewdrop to a crowned decanter. Each item has its own illustration, and the same item appears when you equip it or heal.
+
 On a keyboard, Tab between cards. Enter or a quick Space press plays the focused card. Hold Space to preview it.
 
 | Card | Effect |

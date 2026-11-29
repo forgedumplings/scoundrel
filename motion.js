@@ -25,11 +25,163 @@ const TableMotion = (() => {
     const ink = create('fx-print',parent,suit === 'joker' ? mark || symbols.joker : '');
     ink.dataset.suit = suit;
   }
+  function printItem(parent,item) {
+    parent.style.setProperty('--fx-item-scale',item.scale);
+    const image=document.createElement('img');
+    image.className='fx-item-print';
+    image.alt='';
+    image.src=item.image;
+    parent.append(image);
+  }
   function pose(offset,point,angle=0,scale=1,opacity=1) {
     return {offset,opacity,transform:`translate(${point.x}px,${point.y}px) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`};
   }
   function move(node,frames,duration,delay=0) {
     return node.animate(frames,{duration:duration*pace,delay:delay*pace,easing:'linear',fill:'both'});
+  }
+  // All attacks meet the guard or health readout on this beat. The guard,
+  // broken blade and result labels belong to the same exchange as the fighter.
+  const strikeBeat = 660;
+  function attackEnemy({actor,scene,card,enemy,origin,target,inside}) {
+    const style = enemy?.style || 'blade';
+    const weapon = (enemy?.weapon || '').toLowerCase();
+    const weight = (card.rank - 2) / 13;
+    const direction = target.x < origin.x ? -1 : 1;
+    const contact = inside(at(target,-direction*18,10));
+    const stance = inside(at(origin,0,-22));
+    const back = inside(at(stance,-direction*(15+weight*14),8));
+    const approach = between(stance,contact,.63);
+    const high = inside(at(approach,0,-40-weight*16));
+    const dash = inside(at(contact,-direction*48,9));
+    const size = .94 + weight*.18;
+    const emergence = pose(0,origin,0,.68,0);
+    const ready = pose(.14,stance,-direction*5,size);
+    const recoil = pose(1,inside(at(contact,-direction*22,12)),direction*-12,.86,0);
+    const ranged = style==='bow' || style==='magic' || weapon.includes('throwing');
+    scene.dataset.attackStyle = style;
+    scene.dataset.suit = card.suit;
+
+    let poses;
+    if (ranged) {
+      const firing = inside(at(stance,direction*5,-4));
+      const brace = inside(at(back,-direction*4,style==='magic'?-14:5));
+      const angle = Math.atan2(target.y-stance.y,Math.abs(target.x-stance.x))*180/Math.PI;
+      const aim = direction*clamp(angle,-28,22);
+      poses=[emergence,ready,pose(.34,brace,aim-direction*6,1.05*size),
+        pose(.44,brace,aim-direction*8,1.07*size),pose(.50,firing,aim,1.12*size),
+        pose(.58,inside(at(firing,-direction*10,3)),aim-direction*9,.98*size),
+        pose(.77,firing,aim,size),pose(1,stance,0,.86,0)];
+    } else if (style==='axe' || style==='impact') {
+      const crouch = inside(at(back,0,14));
+      const apex = inside(at(contact,-direction*(38+weight*15),-57-weight*15));
+      const tilt = style==='axe' ? 35 : 15;
+      poses=[emergence,ready,pose(.25,crouch,-direction*tilt,1.10*size),
+        pose(.43,high,-direction*tilt,1.13*size),pose(.56,apex,-direction*(tilt+6),1.15*size),
+        pose(.60,apex,-direction*(tilt+6),1.15*size),pose(.66,contact,direction*tilt,1.14*size),
+        pose(.73,contact,direction*tilt,1.14*size),recoil];
+    } else if (style==='dagger') {
+      const sideStep = inside(at(dash, direction*12,-28));
+      poses=[emergence,ready,pose(.33,back,-direction*20,.93*size),
+        pose(.41,back,-direction*23,.93*size),pose(.51,contact,direction*18,size),
+        pose(.57,sideStep,-direction*14,1.05*size),pose(.66,contact,direction*24,1.10*size),
+        pose(.70,contact,direction*22,1.10*size),recoil];
+    } else if (style==='polearm') {
+      const lowered = inside(at(back,-direction*10,9));
+      poses=[emergence,ready,pose(.34,lowered,-direction*19,1.08*size),
+        pose(.48,lowered,-direction*21,1.10*size),pose(.58,approach,direction*8,1.07*size),
+        pose(.66,contact,direction*18,1.12*size),pose(.75,contact,direction*16,1.11*size),recoil];
+    } else {
+      const slashStart = inside(at(approach,-direction*15,-32));
+      poses=[emergence,ready,pose(.31,back,-direction*20,1.06*size),
+        pose(.47,slashStart,-direction*31,1.16*size),pose(.56,slashStart,-direction*34,1.16*size),
+        pose(.66,contact,direction*30,1.14*size),pose(.73,contact,direction*27,1.12*size),recoil];
+    }
+    move(actor,poses,1000);
+    const figure = actor.querySelector('.fx-fighter-print');
+    if (figure) {
+      // The deck's fighters are illustrated facing left. Reflect only the art
+      // when the target is on the right; the rank seal stays readable.
+      if (direction>0) figure.style.scale='-1 1';
+      // Keeping the feet planted inside the moving figure makes the draw,
+      // crouch or thrust visible even if the stat sits close to the card.
+      const heavy = style==='impact' || style==='axe';
+      const load = ranged ? 'scale(.90,1.05)' : heavy ? 'scale(1.14,.81)' : 'scale(1.08,.91)';
+      const spring = ranged ? 'scale(1.11,.96)' : heavy ? 'scale(.89,1.15)' : 'scale(1.14,.92)';
+      figure.animate([
+        {offset:0,transform:'none'}, {offset:.19,transform:'none'},
+        {offset:.39,transform:load}, {offset:.44,transform:load},
+        {offset:ranged ? .5 : .56,transform:spring},
+        {offset:.67,transform:heavy ? 'scale(1.16,.83)' : 'none'},
+        {offset:.79,transform:'none'}, {offset:1,transform:'none'}
+      ],{duration:1000*pace,fill:'both',easing:'linear'});
+    }
+
+    function pathMark(className,from,to,width,delay,duration) {
+      const mark = create(className,scene);
+      mark.style.width = width+'px';
+      const angle = Math.atan2(to.y-from.y,to.x-from.x)*180/Math.PI;
+      move(mark,[pose(0,from,angle,.55,0),pose(.14,between(from,to,.11),angle,.87),
+        pose(.78,between(from,to,.86),angle,1.07),pose(.93,to,angle,1.02),
+        pose(1,to,angle,.88,0)],duration,delay);
+    }
+    function sweep(point,angle,width,delay,short=false) {
+      const stroke = create('fx-sweep'+(short?' fx-short-sweep':''),scene);
+      stroke.style.width = width+'px';
+      move(stroke,[pose(0,point,angle-direction*48,.48,0),
+        pose(.22,point,angle-direction*23,.82,.9),pose(.55,point,angle,1.08),
+        pose(1,at(point,direction*7,4),angle+direction*13,1.16,0)],235,delay);
+    }
+    const swingWidth = clamp(90+weight*35,84,125);
+    if (ranged) {
+      const launch = inside(at(stance,direction*actor.offsetWidth*.3,-actor.offsetHeight*.13));
+      let projectile = 'arrow';
+      if (weapon.includes('sling')) projectile='stone';
+      else if (weapon.includes('crossbow')) projectile='bolt';
+      else if (style==='magic') projectile='spell';
+      else if (style==='dagger') projectile='knife';
+      const length = {arrow:78,bolt:59,stone:23,spell:51,knife:49}[projectile];
+      pathMark('fx-missile fx-'+projectile,launch,target,length,470,193);
+      if (projectile==='knife') {
+        pathMark('fx-missile fx-knife',inside(at(launch,0,10)),inside(at(target,4,5)),40,538,176);
+      }
+      if (projectile==='spell') {
+        const spell = create('fx-sigil',scene);
+        move(spell,[pose(0,launch,-50,.24,0),pose(.4,launch,-20,.8,.85),
+          pose(.82,launch,35,1.12),pose(1,launch,50,1.29,0)],360,140);
+      }
+    } else if (style==='blade' || style==='axe') {
+      sweep(target,direction*(style==='axe' ? -62 : -26),swingWidth,strikeBeat-100);
+      if (weapon.includes('twin')) sweep(at(target,0,-7),direction*143,swingWidth*.83,strikeBeat+24,true);
+      if (weapon.includes('rapier')) pathMark('fx-thrust',dash,target,70,strikeBeat-125,145);
+    } else if (style==='dagger') {
+      sweep(target,direction*-43,65,465,true);
+      sweep(at(target,direction*8,-3),direction*132,82,strikeBeat-45,true);
+    } else if (style==='polearm') {
+      pathMark('fx-thrust',dash,target,91+weight*22,strikeBeat-150,178);
+      if (weapon.includes('glaive')) sweep(target,direction*32,swingWidth*.90,strikeBeat+18,true);
+    } else {
+      if (weapon.includes('flail')) {
+        const chain=create('fx-flail-chain',scene);
+        move(chain,[pose(0,high,-direction*95,.7,0),pose(.15,high,-direction*80,.86),
+          pose(.48,high,direction*62,1.05),pose(.74,target,direction*119,1.12),
+          pose(1,target,direction*128,.8,0)],420,strikeBeat-310);
+      }
+      const shock = create('fx-ground-wave',scene);
+      move(shock,[pose(0,target,0,.2,0),pose(.19,target,0,.58,.95),pose(.61,target,0,1.04),
+        pose(1,at(target,0,4),0,1.45,0)],310,strikeBeat-6);
+    }
+    // Ink splinters fly away from the contact. Their angles are deterministic
+    // for a card, so testing the same move feels like the ensuing real fight.
+    const sparks = style==='impact' || style==='axe' ? 8 : 5;
+    for (let i=0;i<sparks;i++) {
+      const spark = create('fx-spark',scene);
+      const angle = (360*i/sparks + card.rank*9 + (card.suit==='club'?20:0))*Math.PI/180;
+      const radius = 29 + weight*15 + (i%3)*5;
+      const end = at(target,Math.cos(angle)*radius,Math.sin(angle)*radius);
+      const rotation = angle*180/Math.PI;
+      move(spark,[pose(0,target,rotation,.16,0),pose(.17,between(target,end,.31),rotation,.86),
+        pose(.57,between(target,end,.8),rotation,1.06),pose(1,end,rotation,.4,0)],255,strikeBeat);
+    }
   }
   function cardCopy(source) {
     const copy = source.cloneNode(true);
@@ -95,6 +247,10 @@ const TableMotion = (() => {
     const scene = create('table-fx',layer);
     scene.setAttribute('aria-hidden','true');
     const hold = {scene,timer:null};
+    if (card.kind==='Enemy' && source) {
+      hold.attackSlot=source.dataset.slot;
+      hold.slotReadyAt=performance.now()+1000*pace;
+    }
     active.set(root,hold);
     hold.timer = setTimeout(()=>{scene.remove();if(active.get(root)===hold) active.delete(root);},2300);
     const inside = (p,padX=27,padY=27) => ({x:clamp(p.x,padX,bounds.width-padX),y:clamp(p.y,padY,bounds.height-padY)});
@@ -147,92 +303,128 @@ const TableMotion = (() => {
     }
     const center = {x:sourceRect.left-bounds.left+sourceRect.width/2,y:sourceRect.top-bounds.top+sourceRect.height/2};
     move(paper,[pose(0,center),pose(.22,at(center,-2,-11),-4,1.045),pose(.53,at(center,-4,-15),-7,.93,.9),pose(1,at(center,0,-21),-11,.68,0)],520);
-    const actor=create('fx-actor',scene);print(actor,card.suit,mark);create('fx-seal',actor,strengthStamp);
+    const enemy = card.kind==='Enemy' && typeof EnemyArt!=='undefined' ? EnemyArt.get(card) : null;
+    const item = typeof ItemArt!=='undefined' ? ItemArt.get(card) : null;
+    const actor=create('fx-actor',scene);
+    if (enemy?.image) {
+      actor.classList.add('fx-fighter');
+      const figure=document.createElement('img');
+      figure.className='fx-fighter-print';
+      figure.alt='';
+      figure.src=enemy.image;
+      actor.append(figure);
+    } else if (item) {
+      actor.classList.add('fx-item');
+      printItem(actor,item);
+    } else {
+      print(actor,card.suit,mark);
+    }
+    create('fx-seal',actor,strengthStamp);
     const effect = (cls) => create(cls,scene);
-    function steel(cls) {const token=effect('fx-steel '+cls);print(token,'diamond');return token;}
+    function steel(cls,weapon) {
+      const token=effect('fx-steel '+cls);
+      if (weapon) {
+        token.classList.add('fx-equipped-weapon');
+        printItem(token,weapon);
+      } else print(token,'diamond');
+      return token;
+    }
     function trace(place,angle,width,delay) {
       const line=effect('fx-trace');line.style.width=width+'px';
       move(line,[pose(0,place,angle,.18,0),pose(.22,place,angle,.86,.85),pose(1,at(place,4,2),angle,1.1,0)],160,delay);
     }
-    function impact(place,kind,delay) {
+    function impact(place,kind,delay,size=1) {
       const ring = effect('fx-impact '+kind);
-      move(ring,[pose(0,place,0,.34,0),pose(.17,place,0,.68,.98),pose(.48,place,0,1.05,.92),pose(1,place,0,1.48,0)],335,delay);
+      move(ring,[pose(0,place,0,.34*size,0),pose(.17,place,0,.68*size,.98),pose(.48,place,0,1.05*size,.92),pose(1,place,0,1.48*size,0)],335,delay);
     }
     if (card.kind==='Enemy') {
       const guard = Boolean(result.breaks || result.blocked>0);
       const meet = guard ? gear : hp;
-      const direction = meet.x < raised.x ? -1 : 1;
-      const weight = clamp((card.rank-2)/13,0,1);
-      const reach = 1 + .29*weight;
-      const start = pose(0,origin,0,.52,0);
-      const recoil = pose(1,inside(at(meet,-direction*(15+weight*11),12)),-direction*18,.65,0);
-      // Each pose reaches the same collision beat so the weapon and health cues stay in sync.
-      let attack;
-      if (card.suit==='club') {
-        const dodge=inside(at(raised,-direction*(18+18*weight),6));
-        const spring=inside(at(dodge,-direction*5,6));
-        const thrust=inside(at(between(dodge,meet,.69),direction*12,2));
-        attack=[start,pose(.13,raised,-direction*9,.94),pose(.25,dodge,-direction*21,reach),pose(.43,spring,-direction*25,reach),pose(.57,thrust,direction*12,.98*reach),pose(.70,at(meet,-direction*5,2),direction*23,.9*reach),pose(.73,meet,direction*24,.92*reach),recoil];
-      } else if (card.suit==='spade') {
-        const shoulder=inside(at(between(raised,meet,.31),-direction*(7+15*weight),-23));
-        const crest=inside(at(meet,-direction*(18+18*weight),-30-17*weight));
-        attack=[start,pose(.18,raised,-direction*5,1.01),pose(.37,shoulder,-direction*23,reach),pose(.53,crest,-direction*37,1.05*reach),pose(.60,at(crest,0,-2),-direction*40,1.05*reach),pose(.73,meet,direction*29,.98*reach),pose(.8,inside(at(meet,4,5)),direction*34,.92*reach),recoil];
-      } else {
-        const fold=inside(at(raised,-direction*34,4));
-        const apex=inside(at(between(raised,meet,.57),direction*39,-48));
-        attack=[start,pose(.17,fold,-direction*30,1.16),pose(.34,at(fold,0,-5),-direction*43,1.33),pose(.53,apex,direction*24,1.42),pose(.63,at(apex,0,-3),direction*35,1.36),pose(.73,meet,-direction*15,1.24),recoil];
-      }
-      move(actor,attack,685,42);
-      impact(meet,guard && !result.breaks ? 'fx-parry' : 'fx-hit',500);
-      if (guard && hpLost) impact(hp,'fx-hit',765);
+      attackEnemy({actor,scene,card,enemy,origin,target:meet,inside});
+      impact(meet,guard && !result.breaks ? 'fx-parry' : 'fx-hit',strikeBeat);
+      if (guard && hpLost) impact(hp,'fx-hit',strikeBeat+220);
       if (guard) {
-        const blade=steel('');
+        const weapon=typeof ItemArt!=='undefined' ? ItemArt.weapon(before.power) : null;
+        const blade=steel('',weapon);
         const parry = result.breaks
           ? [pose(0,at(gear,8,15),-47,.68,0),pose(.38,at(gear,5,2),-28,.94),pose(.72,gear,24,1.04),pose(1,at(gear,2,2),12,.99,0)]
           : [pose(0,at(gear,8,15),-47,.68,0),pose(.28,at(gear,5,2),-28,.94),pose(.52,gear,24,1.04),pose(.71,at(gear,2,2),12,.99,.76),pose(1,at(gear,7,9),-11,.72,0)];
-        move(blade,parry,result.breaks?320:470,278);
+        move(blade,parry,result.breaks?320:470,strikeBeat-215);
         // The parrying blade is replaced by two complementary pieces at impact.
         if (result.breaks) {
           for (const [cls,dx,dy,angle] of [['fx-cut-a',-20,-13,-42],['fx-cut-b',22,17,49]]) {
-            const shard=steel(cls);
-            move(shard,[pose(0,gear,15,1),pose(.58,inside(at(gear,dx,dy)),angle,.88),pose(1,inside(at(gear,dx*1.45,dy+19)),angle*1.4,.73,0)],340,548);
+            const shard=steel(cls,weapon);
+            move(shard,[pose(0,gear,15,1,0),pose(.02,gear,15),pose(.58,inside(at(gear,dx,dy)),angle,.88),pose(1,inside(at(gear,dx*1.45,dy+19)),angle*1.4,.73,0)],340,strikeBeat+28);
           }
-          note('Weapon broke',gear,480,'fx-loss');
+          note('Weapon broke',gear,strikeBeat+32,'fx-loss');
         } else {
-          note(`Blocked ${result.blocked}`,gear,480);
+          note(`Blocked ${result.blocked}`,gear,strikeBeat+32);
         }
-        trace(at(gear,2,-6),-25,34,485);
+        trace(at(gear,2,-6),-25,48,strikeBeat-12);
       }
       if (result.damage>0 && guard) {
         const path=bounds.width < 500 && Math.abs(hp.x-gear.x)<30 ? -7 : 1;
         const span=effect('fx-trace');span.style.width='24px';
         const mid=inside(at(between(gear,hp,.52),path*3,-12));
         const angle=Math.atan2(hp.y-gear.y,hp.x-gear.x)*180/Math.PI;
-        move(span,[pose(0,gear,angle,.35,0),pose(.18,between(gear,mid,.35),angle,.77),pose(.55,mid,angle,1),pose(.88,hp,angle,.62),pose(1,hp,angle,.25,0)],252,553);
+        move(span,[pose(0,gear,angle,.35,0),pose(.18,between(gear,mid,.35),angle,.77),pose(.55,mid,angle,1),pose(.88,hp,angle,.62),pose(1,hp,angle,.25,0)],240,strikeBeat+34);
       }
-      if (result.damage>0) note(damageNote,hp,guard?770:508,'fx-loss');
-      else if (!guard) note('No damage',hp,508);
+      if (result.damage>0) note(damageNote,hp,strikeBeat+(guard?238:38),'fx-loss');
+      else if (!guard) note('No damage',hp,strikeBeat+38);
     } else if (card.kind==='Potion') {
-      const pour=inside(at(hp,38,-20)), middle=inside(at(between(raised,pour,.57),0,-18));
-      move(actor,[pose(0,origin,0,.52,0),pose(.16,raised,8,.99),pose(.41,middle,-6,1.01),pose(.55,pour,-20,1),pose(.69,pour,-68,1.02),pose(.84,pour,-64,1.02),pose(1,at(pour,3,-4),-17,.75,0)],827,35);
-      if (result.healed>0) {
-        const spout=inside(at(pour,-15,-3),6,6);
-        for(let i=0;i<3;i++) {
-          const drop=effect('fx-drop'),middle=between(spout,hp,.53);
-          move(drop,[pose(0,spout,-35,.4,0),pose(.2,between(spout,middle,.5),-28,.8),pose(.62,middle,-10,1),pose(1,hp,0,.55,0)],200,554+49*i);
-        }
-        impact(hp,'fx-mend',705);
+      if (!result.healed) {
+        actor.classList.add('fx-dry');
+        const stop=inside(at(between(raised,hp,.70),0,-8));
+        move(actor,[pose(0,origin,0,.58,0),pose(.22,raised,3,.98),pose(.54,stop,-12),
+          pose(.74,stop,-6,.93,.66),pose(1,at(stop,0,6),0,.80,0)],620,25);
+        note('No healing',hp,360);
+        return;
       }
-      note(result.healed>0 ? `+${result.healed} HP` : 'No healing',hp,705,'fx-gain');
+      const life=result.healed/11;
+      let healingBeat;
+      if (card.rank===2) {
+        const crest=inside(at(between(raised,hp,.61),0,-35));
+        move(actor,[pose(0,origin,0,.6,0),pose(.2,raised,0,1),pose(.54,crest,4,.94),
+          pose(.77,hp,0,.82),pose(.84,hp,0,1.08,.76),pose(1,hp,0,.35,0)],575,28);
+        healingBeat=465;
+      } else {
+        const duration=720+(card.rank-3)*23;
+        const size=actor.offsetHeight;
+        const pour=inside(at(hp,size*.43+8,-30));
+        const crest=inside(at(between(raised,pour,.56),0,-22));
+        move(actor,[pose(0,origin,0,.55,0),pose(.16,raised,8,.99),pose(.40,crest,-6,1.01),
+          pose(.53,pour,-16),pose(.64,pour,-74,1.02),pose(.84,pour,-72,1.02),pose(1,at(pour,3,-4),-17,.8,0)],duration,28);
+        const spout=inside(at(pour,-size*.38,-size*.11),6,6);
+        const drops=Math.ceil(result.healed/2);
+        for (let i=0;i<drops;i++) {
+          const drop=effect('fx-drop');
+          const curve=between(spout,hp,.47);
+          const dropSize=.66+life*.48;
+          move(drop,[pose(0,spout,-26,.3,0),pose(.22,between(spout,curve,.6),-18,.8*dropSize),
+            pose(.64,curve,-8,dropSize),pose(1,hp,0,.5,0)],155,28+duration*.61+i*31);
+        }
+        healingBeat=28+duration*.61+145;
+      }
+      impact(hp,'fx-mend',healingBeat,.52+life*.83);
+      note(`+${result.healed} HP`,hp,healingBeat+16,'fx-gain');
     } else {
-      const arc=inside(at(between(raised,gear,.6),16,-21));
-      move(actor,[pose(0,origin,-40,.5,0),pose(.19,raised,-29,.98),pose(.38,at(raised,3,-4),-12,1.07),pose(.59,arc,17,1.05),pose(.76,gear,0,1.02),pose(.9,gear,0,.96),pose(1,gear,0,.82,0)],790,30);
+      const weight=(card.rank-2)/12;
+      const duration=550+weight*375;
+      const lift=inside(at(raised,0,-weight*20));
+      const arc=inside(at(between(lift,gear,.58),12+weight*25,-14-weight*23));
+      const socket=inside(at(gear,0,4+weight*6));
+      move(actor,[pose(0,origin,-18-42*weight,.6,0),pose(.19,lift,-12-27*weight,.97),
+        pose(.34,lift,-6-35*weight,1.04),pose(.57,arc,13+weight*22,1.08),
+        pose(.74,socket,2+weight*7,1.03),pose(.84,gear,-4*weight,1),pose(.90,gear,0,.98),
+        pose(1,gear,0,.85,0)],duration,25);
+      const equipBeat=25+duration*.74;
       for(const tilt of [-18,18]) {
         const band=effect('fx-bind');
-        move(band,[pose(0,at(gear,0,5),tilt,1.28,0),pose(.35,at(gear,0,4),tilt,.95,.92),pose(.65,at(gear,0,2),tilt,.78,.8),pose(1,gear,tilt,.58,0)],252,554);
+        band.style.width=(28+weight*43)+'px';
+        move(band,[pose(0,at(gear,0,5),tilt,1.28,0),pose(.35,at(gear,0,4),tilt,.95,.92),pose(.65,at(gear,0,2),tilt,.78,.8),pose(1,gear,tilt,.58,0)],252,equipBeat-44);
       }
-      impact(gear,'fx-parry',612);
-      note(`Power ${power}`,gear,650);
+      impact(gear,'fx-parry',equipBeat,.47+weight*.93);
+      note(`Power ${power}`,gear,equipBeat+32);
     }
   }
   function deal({root,faces,skipped=false}) {
@@ -246,26 +438,48 @@ const TableMotion = (() => {
     const start = deck ? {x:deck.left+deck.width/2-bounds.left,y:deck.top+deck.height/2-bounds.top} : {x:bounds.width*.25,y:bounds.height*.2};
     const pending = new Set();
     deals.set(root,pending);
+    const previousAttack = active.get(root);
     let i=0;
     for (const face of faces) {
       if (!face || !face.animate || !root.contains(face)) continue;
       const box=face.getBoundingClientRect();
       const end={x:box.left+box.width/2-bounds.left,y:box.top+box.height/2-bounds.top};
-      // Move a print of the card so fingers and keyboard focus always find
-      // the live button at its final position, even halfway through a deal.
+      const slot=face.parentElement;
+      const waiting=previousAttack?.attackSlot===face.dataset.slot;
+      const delay=waiting ? Math.max(0,previousAttack.slotReadyAt-performance.now()) : i++*65;
+      let revealTimer;
+      function uncoverSlot() {
+        if (!waiting) return;
+        clearTimeout(revealTimer);
+        slot.inert=false;
+        slot.classList.remove('fx-awaiting-strike');
+      }
+      if (waiting) {
+        // An archer can still be firing from this slot during the refill.
+        // Keep its replacement out of both the scene and the tab order.
+        if (document.activeElement===face) {
+          const next=[...root.querySelectorAll('.room-cards .playing-face:enabled')].find(other=>other!==face);
+          next?.focus({preventScroll:true});
+        }
+        slot.inert=true;
+        slot.classList.add('fx-awaiting-strike');
+        revealTimer=setTimeout(uncoverSlot,delay);
+      }
+      // The other choices stay legible at their destinations during the deal.
       const shell=create('fx-deal-shell',layer);
       shell.style.width=box.width+'px';
       shell.style.height=box.height+'px';
       const copy=cardCopy(face);
       copy.removeAttribute('data-threat');
       shell.append(copy);
-      const options={duration:520,delay:i++*65,easing:ease,fill:'both'};
+      const options={duration:520,delay,easing:ease,fill:'both'};
       const motion=shell.animate([
         pose(0,start,-13,.12,0),pose(.25,between(start,end,.33),-9,.4),
         pose(.82,at(end,0,2),1.5,1.015),pose(1,end)
       ],options);
-      const reveal=face.animate([{opacity:0},{offset:.9,opacity:0},{opacity:1}],options);
+      const reveal=face.animate([{opacity:.60},{offset:.82,opacity:.64},{opacity:1}],options);
       const finish=()=>{
+        uncoverSlot();
         motion.onfinish=null;
         motion.cancel();
         reveal.cancel();

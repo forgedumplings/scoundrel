@@ -1,0 +1,27 @@
+/* A common display area lets relative item size read across the hand. */
+#scoundrel-card-table .playing-face[data-item-kind] {
+  --court-ink: #963a39;
+}
+#scoundrel-card-table .item-art-window {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 76%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+#scoundrel-card-table .item-portrait {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  width: calc(100% * var(--item-scale));
+  height: calc(100% * var(--item-scale));
+  object-fit: contain;
+}
+@media (forced-colors:active) {
+  #scoundrel-card-table .item-art-window { mix-blend-mode: normal; }
+}

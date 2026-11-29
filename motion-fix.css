@@ -15,6 +15,9 @@
   pointer-events: none;
   transform-origin: center;
 }
+/* A refill can start on the third play. Keep that play in the foreground. */
+.fx-layer .table-fx { z-index: 1; }
+#scoundrel-card-table .slot.fx-awaiting-strike { visibility: hidden; }
 .table-fx .fx-actor {
   width: clamp(66px, 8cqw, 94px);
   height: clamp(66px, 8cqw, 94px);
@@ -53,17 +56,115 @@
   border-color: #c8ab74;
 }
 
-/* A player can choose full animation for this game while keeping a system
-   preference for reduced motion everywhere else. */
-@media (prefers-reduced-motion: reduce) {
-  #scoundrel-card-table[data-card-motion="full"] .playing-face[data-threat][data-ambient-enter]:enabled .intent-pip {
-    animation: scoundrel-watchful-pip 760ms ease-in-out 450ms 1,
-               scoundrel-watchful-pip 760ms ease-in-out 8s 1;
-  }
-  @keyframes scoundrel-watchful-pip {
-    0%, 100% { rotate: 0deg; translate: 0 0; }
-    48%, 58% { rotate: -5deg; translate: -1px -2px; }
-  }
+.table-fx[data-attack-style] { --edge-light: #ffe1a3; --edge-shadow: #99501e; }
+.table-fx[data-suit="spade"] { --edge-light: #e4efff; --edge-shadow: #486887; }
+.table-fx[data-suit="joker"] { --edge-light: #f7ddff; --edge-shadow: #7a4193; }
+.table-fx .fx-fighter {
+  width: clamp(90px, 13cqw, 153px);
+  height: clamp(104px, 14cqw, 164px);
+  filter: drop-shadow(1px 0 0 #fff0c6) drop-shadow(-1px 0 0 #ffdfa9)
+          drop-shadow(0 4px 3px #29131fc2);
+}
+.table-fx .fx-fighter-print {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 84%;
+}
+.table-fx .fx-fighter .fx-seal { right: 4%; bottom: 4%; }
+.table-fx .fx-item,
+.table-fx .fx-equipped-weapon {
+  --fx-item-unit: clamp(102px, 14cqw, 148px);
+  width: calc(var(--fx-item-unit) * var(--fx-item-scale));
+  height: calc(var(--fx-item-unit) * var(--fx-item-scale));
+  filter: drop-shadow(1px 0 0 #fff2ce) drop-shadow(-1px 0 0 #ffe0a4)
+          drop-shadow(0 4px 3px #361d2ab3);
+}
+.table-fx .fx-equipped-weapon { --fx-item-unit: clamp(90px, 12cqw, 128px); }
+.table-fx .fx-item-print { display: block; width: 100%; height: 100%; object-fit: contain; }
+.table-fx .fx-dry { filter: saturate(.38) drop-shadow(0 2px 2px #341f28a8); }
+.table-fx .fx-cut-a .fx-item-print {
+  clip-path: polygon(0 0,100% 0,100% 44%,64% 46%,53% 39%,39% 55%,0 52%);
+}
+.table-fx .fx-cut-b .fx-item-print {
+  clip-path: polygon(0 52%,39% 55%,53% 39%,64% 46%,100% 44%,100% 100%,0 100%);
+}
+.table-fx .fx-sweep {
+  height: clamp(37px, 6cqw, 65px);
+  color: var(--edge-light);
+  border: solid currentColor;
+  border-width: 0 0 5px 1px;
+  border-radius: 50%;
+  box-shadow: 0 2px 0 var(--edge-shadow), 0 4px 7px #2b142177;
+}
+.table-fx .fx-short-sweep { height: 28px; border-bottom-width: 3px; }
+.table-fx .fx-thrust,
+.table-fx .fx-arrow,
+.table-fx .fx-bolt,
+.table-fx .fx-knife {
+  height: 15px;
+  background: linear-gradient(180deg,#fff9e7 28%,var(--edge-light) 44%,var(--edge-shadow) 72%);
+  clip-path: polygon(0 5%,13% 8%,20% 38%,78% 38%,73% 4%,100% 50%,73% 98%,78% 62%,20% 62%,13% 94%,0 98%,6% 50%);
+}
+.table-fx .fx-thrust {
+  height: 13px;
+  clip-path: polygon(0 47%,65% 35%,61% 9%,100% 50%,61% 91%,65% 65%,0 54%);
+}
+.table-fx .fx-bolt { height: 18px; }
+.table-fx .fx-knife {
+  height: 17px;
+  clip-path: polygon(0 35%,25% 37%,27% 12%,33% 12%,37% 29%,100% 49%,63% 75%,36% 71%,33% 88%,27% 88%,25% 62%,0 64%);
+}
+.table-fx .fx-stone {
+  height: 18px;
+  border: 2px solid #655340;
+  border-radius: 48% 36% 46% 37%;
+  background: radial-gradient(at 64% 22%,#fff1c4,#ac9168 48%,#584d42);
+  box-shadow: -6px 0 0 -4px var(--edge-light), -12px 0 0 -6px var(--edge-light);
+}
+.table-fx .fx-spell {
+  height: 24px;
+  clip-path: polygon(0 51%,35% 39%,12% 3%,58% 34%,71% 7%,74% 33%,100% 50%,77% 68%,71% 93%,59% 68%,14% 95%,32% 59%);
+  background: radial-gradient(at 70% 50%,#fffdf6 10%,var(--edge-light) 35%,var(--edge-shadow) 75%);
+}
+.table-fx .fx-sigil {
+  width: 48px;
+  height: 48px;
+  border: 3px double var(--edge-light);
+  border-radius: 14%;
+  box-shadow: inset 0 0 10px var(--edge-light),0 0 10px var(--edge-shadow);
+}
+.table-fx .fx-ground-wave {
+  width: 90px;
+  height: 26px;
+  border: 4px double var(--edge-light);
+  border-radius: 50%;
+  box-shadow: 0 1px 5px var(--edge-shadow);
+}
+.table-fx .fx-flail-chain {
+  width: 64px;
+  height: 19px;
+  border-bottom: 3px dotted var(--edge-light);
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 1px var(--edge-shadow));
+}
+.table-fx .fx-flail-chain::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 0;
+  width: 19px;
+  height: 19px;
+  background: radial-gradient(at 35% 28%,#fff5d6,#8b9aa6 54%,#3a4453);
+  clip-path: polygon(50% 0,62% 19%,87% 7%,84% 35%,100% 50%,81% 62%,89% 89%,62% 83%,50% 100%,35% 80%,9% 88%,17% 62%,0 50%,18% 37%,8% 12%,35% 19%);
+}
+.table-fx .fx-spark {
+  width: 16px;
+  height: 3px;
+  border-radius: 100% 0 100% 0;
+  background: var(--edge-light);
+  box-shadow: 0 1px 0 var(--edge-shadow);
 }
 @media (forced-colors: active) {
   #scoundrel-card-table .fx-layer { display: block; }
@@ -71,6 +172,9 @@
   #scoundrel-card-table[data-card-motion="reduced"] .intent-pip { animation: none; }
   #scoundrel-card-table[data-card-motion="full"] .fx-actor .fx-print,
   #scoundrel-card-table[data-card-motion="full"] .fx-steel .fx-print {
+    forced-color-adjust: none;
+  }
+  #scoundrel-card-table[data-card-motion="full"] .table-fx[data-attack-style] {
     forced-color-adjust: none;
   }
 }

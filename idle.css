@@ -1,0 +1,59 @@
+/* Only the figure takes a stance. Ranks, suit indices and tap targets stay still. */
+#scoundrel-card-table[data-card-motion="full"] .room-cards .playing-face[data-idling]:enabled .intent-pip {
+  --ready-shift: -2px -1px;
+  --ready-angle: -3deg;
+  --guard-shift: 1px -2px;
+  --guard-angle: 2.5deg;
+  --beat: 860ms;
+  transform-origin: 50% 74%;
+  animation: scoundrel-enemy-readies var(--beat) ease-in-out 1;
+}
+#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="bow"]:enabled .intent-pip {
+  --ready-shift: -2px 1px;
+  --ready-angle: -4deg;
+  --guard-shift: -3px -2px;
+  --guard-angle: -2deg;
+  --beat: 1040ms;
+  transform-origin: 60% 76%;
+}
+#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="dagger"]:enabled .intent-pip {
+  --ready-shift: 1px 2px;
+  --ready-angle: 3deg;
+  --guard-shift: -3px 1px;
+  --guard-angle: -4deg;
+  --beat: 720ms;
+}
+#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="axe"]:enabled .intent-pip {
+  --ready-shift: -2px 2px;
+  --ready-angle: -2deg;
+  --guard-shift: 1px -3px;
+  --guard-angle: 4deg;
+  --beat: 1080ms;
+}
+#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="impact"]:enabled .intent-pip {
+  --ready-shift: 0 3px;
+  --ready-angle: -2deg;
+  --guard-shift: 2px 1px;
+  --guard-angle: 2deg;
+  --beat: 1150ms;
+}
+#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="polearm"]:enabled .intent-pip {
+  --ready-shift: 1px -2px;
+  --ready-angle: 1deg;
+  --guard-shift: -2px -2px;
+  --guard-angle: -3deg;
+  --beat: 970ms;
+}
+#scoundrel-card-table .room-cards .playing-face[data-idling][data-attack-style="magic"]:enabled .intent-pip {
+  --ready-shift: 0 -3px;
+  --ready-angle: -3deg;
+  --guard-shift: 1px -4px;
+  --guard-angle: 3deg;
+  --beat: 1180ms;
+  transform-origin: 50% 58%;
+}
+@keyframes scoundrel-enemy-readies {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  30% { translate: var(--ready-shift); rotate: var(--ready-angle); }
+  57%, 68% { translate: var(--guard-shift); rotate: var(--guard-angle); }
+}
