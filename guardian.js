@@ -2,6 +2,28 @@
 const Guardian = (() => {
   const states = new WeakMap();
   let sequence = 0;
+  const ready = [17.5,10.8,-91];
+  const rotation = angle => 'rotate(' + angle + 'deg)';
+  const joints = view => [view.upper,view.forearm,view.wrist];
+  // Poses specify the wrist relative to the shoulder and the glove's bearing.
+  // Solve the two fixed-length bones on the elbow-down side of the target.
+  function angles([x,y,bearing]) {
+    const upper=15.1, lower=12.1, degrees=180/Math.PI;
+    const d=Math.min(upper+lower-.08,Math.max(upper-lower+.08,Math.hypot(x,y)));
+    const shoulder=(Math.atan2(y,x)+Math.acos((upper*upper+d*d-lower*lower)/(2*upper*d)))*degrees-90;
+    const elbow=-Math.acos((d*d-upper*upper-lower*lower)/(2*upper*lower))*degrees;
+    const wrist=Math.min(36,Math.max(-36,bearing-shoulder-elbow));
+    return [shoulder,elbow,wrist];
+  }
+  function arm(root,poses,duration,delay=0,start=document.timeline.currentTime) {
+    const keys=poses.map(([offset,...point])=>({offset,angles:angles(point)}));
+    return joints(state(root)).map((joint,i)=>{
+      const frames=keys.map(key=>({offset:key.offset,transform:rotation(key.angles[i])}));
+      const track=joint.animate(frames,{duration,delay,fill:'forwards',easing:'linear'});
+      if (start!==null) track.startTime=start;
+      return track;
+    });
+  }
   function mount(cell) {
     if (states.has(cell)) return;
     const id = 'scoundrel-guardian-' + (++sequence);
@@ -21,58 +43,32 @@ const Guardian = (() => {
           <clipPath id="${id}-hilt" clipPathUnits="objectBoundingBox"><path d="M0 0.11 .45 .52 .49 .48 .53 .56 1 .98V1H0Z"/></clipPath>
           <clipPath id="${id}-tip" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.98L.53 .56 .49 .48 .45 .52 0 .11Z"/></clipPath>
         </defs>
-        <ellipse cx="36" cy="80" rx="24" ry="2.6" fill="#110d16" opacity=".55"/>
-        <g class="guardian-figure" stroke="#312326" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <g class="guardian-legs">
-            <path d="M26 49 40 50 36 60 34 72 28 72 26 60 22 56Z" fill="#64554a"/>
-            <path d="M26 64 36 64 33 74l3 2-1 3-13 .5-.5-2.5L26 73Z" fill="#563c32"/>
-            <path d="m29 65 5 .4m-10 12 8-.5" fill="none" stroke="#ca9e65" stroke-width="1"/>
-            <path d="m25.6 67 4.2 2m-4.7.5 3.3 1.5m-.7-15.1 5.2 2.5m-4.5.3 3.2 1.6" fill="none" stroke="#382e2a" stroke-width=".65"/>
-            <path d="M34 48q8-.8 13 4l-1 6-4 5 6 8-5 4-8-9-1-4 4-7-6 2Z" fill="#a68663"/>
-            <path d="m39 67 6-4 5 8-2 2 1 2 6 .7 2.4 2.8q-4.4 1.9-13 .4l-2.1-4Z" fill="#6c4331"/>
-            <path d="m41 68 5-3m-.5 9.8-.5 3m4.2-1.1 3.2.1" fill="none" stroke="#e4b77b" stroke-width="1"/>
-          </g>
+        <ellipse cx="37" cy="79" rx="26" ry="1.7" fill="#493829" opacity=".22"/>
+        <g class="guardian-figure">
+          <image class="guardian-rear-leg" href="./assets/duelist/rear-boot.webp" x="8.84" y="38.46" width="28.49" height="41.20"/>
+          <image class="guardian-lead-leg" href="./assets/duelist/lead-boot.webp" x="36.1" y="37.84" width="32.11" height="40.04"/>
           <g class="guardian-torso">
-            <path d="M24 29q-5 5-7 12L8 60l3 2 4-2 1 3q8-3 13-12l7-14-4-9Z" fill="#8f3442"/>
-            <path d="M24 34q-3 12-11 23m11-14q-3 9-7 14" fill="none" stroke="#c57465" stroke-width=".9"/>
-            <path d="m16 54-3.5 6m6-9.4-3.4 8.1m4.9-6.5-2.5 6.2m3.7-5.7-1.4 3.8" fill="none" stroke="#64353b" stroke-width=".65"/>
-            <g class="guardian-back-arm">
-              <path d="M23 31q-6 2-5 9l2 6 4 1 4-3-3-8Z" fill="#a14a4b"/>
-              <path d="m20 44 5-1 5 5 5-3 2 2-4 5-4 1-7-4Z" fill="#ddd0a4"/>
-            </g>
-            <path d="M24 29q5-4 12-1l6 8-4 8 2 9-4 3-8-3-7 1 2-12-2-7Z" fill="#a33e44"/>
-            <path d="m27 30 6 5 2 10-3 5-5-1 2-10-5-7Z" fill="#b85b50" stroke="none"/>
-            <path d="m26 30 7 5 4-6m-5 8 2 7m-8-7 1 7m-5 7q8-3 15-1" fill="none" stroke="#e3bd7f" stroke-width="1.1"/>
-            <path d="m22 47 16-2 .8 4-17.3 3Z" fill="#51392c"/>
-            <path d="m24 40 1.1 3.4m-.8-1.2.8 2.1m9.7-8.2 1.2.8m-1.1 1 1.4.6m-1.2 1.2 1 .4m-9.9 11.8 4.5 1.4m-3 0 3.1 1.1" fill="none" stroke="#67383a" stroke-width=".55"/>
-            <path d="m31 47 3.5-.6.5 2.2-3.5.7Z" fill="#d9b06e" stroke-width=".8"/>
-            <path d="m27 28 2-6 7-2 1.3 7L34 31Z" fill="#c8a67a"/>
-            <path d="M23 15q3-7 11-6l5 5-.2 3.8 3 3.5-2.9 1.1-1.5 4.2-3 .7-5-1.7-2.4-3.6-2.1-.7Z" fill="#eac797"/>
-            <path d="M23 14q4-4 9-2l1 3-4 3-1 4-3-1-1.5 2.4q-3-3-1.6-5.5Z" fill="#64432d"/>
-            <path d="m34.7 16.8 2.2.2m-1.1 5.6 2 .4m-8.2.6 1.4 2.3" stroke="#633f30" stroke-width=".95" fill="none"/>
-            <path d="m34.3 18.1 2 .1m-8.3.8 1.3-.6-.1 1.6m3.3 3.2 1.1 1m.3-1 .8.8" fill="none" stroke="#67513a" stroke-width=".52"/>
-            <circle cx="35.65" cy="18.23" r=".46" fill="#392d27" stroke="none"/>
-            <path d="M21 14q-2-5 3-8l6-1 6 3 2 4-4 1.4-5-1.1-4 3.5Z" fill="#933d47"/>
-            <path d="M19 15q7-5 20-4l3 1-1.2 2q-10-.8-16 3.5Z" fill="#ae7352"/>
-            <path d="M25 10Q17 7 17 1c4.9-.3 9 2 11 7l-2.5.2 2.5 2.4Z" fill="#f2dfb1"/>
-            <path d="M19 2.4q5 3 7.5 7" fill="none" stroke="#a58258" stroke-width=".8"/>
-            <g class="guardian-upper-arm">
-              <path d="M33 30q3-3.8 8-.9l2 4.6-2.7 3.6-5.8-.4-2.5-3Z" fill="#dab272"/>
-              <path d="M33.8 30.4q3-2.5 6-.8m-6.4 3.1q3.7 2.2 8.4 1.1m-7.2.6q2.5 1.3 5.4.9" fill="none" stroke="#8e653f" stroke-width=".68"/>
-              <path d="M36 35q2.7-1 5-.8l7.3 8.7 2 3.5-2.2 4-5-1-6.2-6.7Z" fill="#aa454a"/>
-              <path d="m38 37 5.8 6.7m-2.6-8 4.8 6.1" fill="none" stroke="#e6aa78" stroke-width=".95"/>
-              <g class="guardian-forearm">
-                <path d="m44 46.5 5 1.4 8.5-7.5 3.6 3.6-9.5 9-3.5.4-3.4-2.3Z" fill="#e4c997"/>
-                <path d="m49 48.2 3.2 2.5m0-5.3 3.4 2.6" fill="none" stroke="#866a4b" stroke-width=".9"/>
-                <g class="guardian-weapon">
-                  <image class="guardian-whole" preserveAspectRatio="xMidYMid meet"/>
-                  <g class="guardian-fragments">
-                    <image class="guardian-hilt" clip-path="url(#${id}-hilt)" preserveAspectRatio="xMidYMid meet"/>
-                    <image class="guardian-blade" clip-path="url(#${id}-tip)" preserveAspectRatio="xMidYMid meet"/>
-                  </g>
-                </g>
-                <path d="m55.8 40.5 2.7-2.7 2.7-.1 1.1 1.2-1.2 1.5.8 1.6-1.6 2.1-2.4.2Z" fill="#c99e6a"/>
-                <path d="m57.7 40 2.5 1.4m-1.3-2.7 2.2 1.4" fill="none" stroke="#6b4b36" stroke-width=".7"/>
+            <image class="guardian-cloak" href="./assets/duelist/cloak.webp" x="3.45" y="18.67" width="24.64" height="22.71"/>
+            <image class="guardian-offhand" href="./assets/duelist/offhand.webp" x="45.49" y="19.13" width="11.94" height="16.17"/>
+            <image href="./assets/duelist/coat.webp" x="3.30" y="1.96" width="54.29" height="41.81"/>
+            <g transform="translate(31.7 24.9)">
+              <g class="guardian-upper-arm">
+                <image href="./assets/duelist/sleeve.webp" x="-5.85" y="-3.8" width="12.45" height="19.49"/>
+                <g transform="translate(0 15.1)"><g class="guardian-forearm">
+                  <image href="./assets/duelist/bracer.webp" x="-4.04" y="-2.1" width="8.12" height="14.88"/>
+                  <g transform="translate(0 12.1)"><g class="guardian-wrist">
+                    <g transform="translate(.55 3.75) rotate(99)">
+                      <g class="guardian-weapon">
+                        <image class="guardian-whole" preserveAspectRatio="xMidYMid meet"/>
+                        <g class="guardian-fragments">
+                          <image class="guardian-hilt" clip-path="url(#${id}-hilt)" preserveAspectRatio="xMidYMid meet"/>
+                          <image class="guardian-blade" clip-path="url(#${id}-tip)" preserveAspectRatio="xMidYMid meet"/>
+                        </g>
+                      </g>
+                    </g>
+                    <image href="./assets/duelist/glove.webp" x="-2.55" y="-1.35" width="5.32" height="7.38"/>
+                  </g></g>
+                </g></g>
               </g>
             </g>
           </g>
@@ -82,10 +78,13 @@ const Guardian = (() => {
       <span class="guardian-contact"></span>`;
     cell.append(stage);
     const grab = name => stage.querySelector('.guardian-' + name);
-    states.set(cell,{stage,upper:grab('upper-arm'),forearm:grab('forearm'),rear:grab('back-arm'),
+    const view = {stage,upper:grab('upper-arm'),forearm:grab('forearm'),wrist:grab('wrist'),
+      lead:grab('lead-leg'),offhand:grab('offhand'),cloak:grab('cloak'),
       torso:grab('torso'),weapon:grab('weapon'),whole:grab('whole'),pieces:grab('fragments'),
       hilt:grab('hilt'),tip:grab('blade'),flash:grab('contact'),opponent:grab('opponent'),
-      displayed:null,power:0,action:null});
+      displayed:null,power:0,action:null};
+    states.set(cell,view);
+    angles(ready).forEach((a,i) => joints(view)[i].style.transform = rotation(a));
   }
   function state(root) { return states.get(root) || states.get(root.querySelector('[data-stat="power"]')); }
   function equip(view,power) {
@@ -103,8 +102,8 @@ const Guardian = (() => {
     const size = 19 + (item.scale - .46) * 47;
     view.weapon.dataset.weapon = item.name;
     for (const image of [view.whole,view.hilt,view.tip]) {
-      image.setAttribute('x',59.3 - size * gripX);
-      image.setAttribute('y',41.2 - size * gripY);
+      image.setAttribute('x',-size * gripX);
+      image.setAttribute('y',-size * gripY);
       image.setAttribute('width',size);
       image.setAttribute('height',size);
       image.setAttribute('href',item.image);
@@ -138,13 +137,16 @@ const Guardian = (() => {
     function rotate(node,angles) {
       play(node,angles.map((angle,i) => ({offset:positions[i],transform:'rotate('+angle+'deg)'})));
     }
-    // A fighter with empty hands brings both forearms up to protect the face.
     const armed = kind !== 'flinch';
-    rotate(view.upper,armed ? [0,5,-18,6,9,-14,-8,0] : [0,3,-7,-18,-23,-38,-13,0]);
-    rotate(view.forearm,armed ? [0,-5,-27,-9,-7,-24,-11,0] : [0,-1,-15,-46,-58,-44,-14,0]);
-    rotate(view.rear,armed ? [0,-5,8,20,22,5,-2,0] : [0,-4,-14,-35,-46,-32,-12,0]);
-    const recoil = kind === 'parry' && !result.damage ? 3 : 8;
-    rotate(view.torso,[0,-1,1.5,2.5,2.5,-recoil,-recoil*.45,0]);
+    const guard = armed
+      ? [ready,[16,11,-100],[13,4,-117],[18,1,-116],[20,0,-119],[14,4,-112],[16,8,-104],ready]
+      : [ready,[16,11,-99],[13,8,-112],[11,4,-122],[10,2,-128],[9,3,-128],[13,7,-110],ready];
+    anims.push(...arm(root,guard.map((point,i)=>[positions[i],...point]),duration,0,start));
+    const recoil = kind==='parry' && !result.damage ? 3 : 8;
+    rotate(view.torso,[0,-2,-4,1,2,-recoil,-recoil*.45,0]);
+    rotate(view.offhand,armed ? [0,-1,-3,-6,-8,-5,-2,0] : [0,-4,-9,-15,-19,-12,-4,0]);
+    rotate(view.cloak,[0,1,2,1,-2,4,2,0]);
+    play(view.lead,positions.map((offset,i)=>({offset,transform:'scaleY('+[1,.99,.97,.96,.95,.96,.985,1][i]+')'})));
     play(view.flash,[
       {offset:0,opacity:0,transform:'scale(.4)'},{offset:.59,opacity:0,transform:'scale(.4)'},
       {offset:.625,opacity:.95,transform:'scale(1)'},{offset:.69,opacity:.47,transform:'scale(.8)'},
@@ -171,5 +173,5 @@ const Guardian = (() => {
     }
     return action;
   }
-  return {mount,update,opponent,defend};
+  return {mount,update,opponent,defend,arm,ready};
 })();

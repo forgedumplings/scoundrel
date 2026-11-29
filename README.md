@@ -12,7 +12,7 @@ Choose **New Game** to deal a fresh hand, or **Resume** to return to a saved gam
 
 Press **Simulate** on the table to try the current room. Press it again to restore your real hand and stats. Simulation stops at the end of the room or if you run out of health. The simulation setting controls whether this button appears on the table. Simulation access, hold tips and motion start enabled. Your browser remembers your choices.
 
-Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. With **Combat focus** on, each play opens a large illustrated scene. Your duelist carries the diamond you equipped, and health, power and weapon limit update at impact. A surviving duelist counters the enemy. A lethal hit or dungeon clear plays through its final pose before the menu opens. Combat focus starts enabled. Switch it off in Settings for miniature duels in the Weapon power box.
+Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Your duelist stands in the gallery above your hand, carrying the diamond you equipped. Fights, healing and equipment changes play out there. Health, power and weapon limit update at impact. A surviving duelist counters the enemy. A lethal hit or dungeon clear plays through its final pose before the menu opens. The **Combat stage** setting starts enabled. Switch it off for miniature duels in the Weapon power box.
 
 Diamonds range from a sewing needle to a two-handed greatsword. Hearts range from a single dewdrop to a crowned decanter. Each item has its own illustration, and the same item appears when you equip it or heal.
 

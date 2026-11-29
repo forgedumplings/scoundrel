@@ -16,11 +16,26 @@
   position:absolute; bottom:2%; right:37%; width:auto; height:94%; aspect-ratio:89/85;
   overflow:visible; z-index:2;
 }
-#scoundrel-card-table .guardian-upper-arm { transform-origin:36px 32px; }
-#scoundrel-card-table .guardian-forearm { transform-origin:47px 48px; }
-#scoundrel-card-table .guardian-back-arm { transform-origin:23px 33px; }
-#scoundrel-card-table .guardian-torso { transform-origin:31px 52px; }
-#scoundrel-card-table .guardian-blade { transform-origin:66px 30px; }
+#scoundrel-card-table :is(.guardian-upper-arm,.guardian-forearm,.guardian-wrist,.guardian-blade) { transform-origin:0 0; }
+#scoundrel-card-table .guardian-torso { transform-origin:37px 40px; }
+#scoundrel-card-table .guardian-cloak {transform-origin:25px 21px;}
+#scoundrel-card-table .guardian-offhand {transform-origin:46.4px 23.5px;}
+#scoundrel-card-table .guardian-lead-leg { transform-origin:58px 78px; }
+#scoundrel-card-table .guardian-rear-leg { transform-origin:12px 79px; }
+#scoundrel-card-table [data-falling] .guardian-figure {transform-origin:37px 42px;}
+#scoundrel-card-table [data-falling] .guardian-lead-leg {transform-origin:42px 40px;}
+#scoundrel-card-table [data-falling] .guardian-rear-leg {transform-origin:35px 40px;}
+#scoundrel-card-table[data-card-motion="full"] .encounter-cast .guardian-stage:not([data-encounter]) .guardian-torso {
+  animation:duelist-breathe 4.6s ease-in-out infinite;
+}
+@keyframes duelist-breathe {
+  0%,100% {transform:rotate(.15deg);}
+  46% {transform:translateY(-.32px) rotate(-.7deg);}
+}
+#scoundrel-card-table[data-card-motion="full"] .encounter-cast .guardian-stage:not([data-encounter]) .guardian-cloak {
+  animation:duelist-cloak 6.2s ease-in-out infinite;
+}
+@keyframes duelist-cloak {0%,65%,100% {transform:none;} 36% {transform:rotate(1.7deg) skewX(-.7deg);}}
 #scoundrel-card-table .guardian-fragments { opacity:0; }
 #scoundrel-card-table .guardian-opponent {
   position:absolute; bottom:3.5%; right:5%; width:51%; height:94%; z-index:1; pointer-events:none;

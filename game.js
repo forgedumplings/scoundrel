@@ -89,25 +89,25 @@
       find(".stat-rail").append(cell); stats.set(key,{number,delta,note,meter});
     }
   }
-  function preview() {
+  function preview(player = game.player) {
     const selected = GameMenu.tipsEnabled() && gesture?.held && available(gesture.id) ? gesture.id : null;
     const marks = selected ? changes(game.player,DeckGame.cards[selected]) : [];
-    const forecast = selected ? DeckGame.project(game.player,DeckGame.cards[selected]).next : game.player;
+    const forecast = selected ? DeckGame.project(player,DeckGame.cards[selected]).next : player;
     for (const [key,view] of stats) {
-      view.number.textContent = value(game.player,key);
+      view.number.textContent = value(player,key);
       if (key === "health") view.number.append(node("small",""," /20"));
       const mark = marks.find(m => m.key === key);
       view.delta.className = "stat-delta " + (mark?.tone || "");
       view.delta.textContent = mark?.text || "";
       view.delta.hidden = !mark;
       if (key === "health") {
-        view.meter.style.setProperty("--hp", game.player.health * 5 + "%");
-        view.meter.style.setProperty("--lower", Math.min(game.player.health,forecast.health) * 5 + "%");
-        view.meter.style.setProperty("--diff", Math.abs(game.player.health-forecast.health) * 5 + "%");
-        view.meter.dataset.direction = forecast.health > game.player.health ? "gain" : "loss";
+        view.meter.style.setProperty("--hp", player.health * 5 + "%");
+        view.meter.style.setProperty("--lower", Math.min(player.health,forecast.health) * 5 + "%");
+        view.meter.style.setProperty("--diff", Math.abs(player.health-forecast.health) * 5 + "%");
+        view.meter.dataset.direction = forecast.health > player.health ? "gain" : "loss";
       }
       if (key === "potion") {
-        const hint = game.player.health === 20 ? "Health is full" : !game.player.potion ? "Play an enemy or weapon first" : "";
+        const hint = player.health === 20 ? "Health is full" : !player.potion ? "Play an enemy or weapon first" : "";
         if (view.note.textContent !== hint) view.note.textContent = hint;
         view.note.hidden = !hint;
       }
@@ -130,11 +130,11 @@
   function paintFace(face,c,art) {
     const body = node("span"); body.setAttribute("aria-hidden","true");
     for (const className of ["corner","corner flip"]) {
-      const index = node("span",className,c.suit === "joker" ? "Jk" : c.face);
-      index.append(node("small","",c.symbol));
+      const index = node("span",className);
+      index.append(node("span","card-rank",c.suit === "joker" ? "Jk" : c.face),node("small","corner-suit",c.symbol));
+      if (c.rank > 10) index.append(node("span","court-strength",c.rank));
       body.append(index);
     }
-    if (c.rank > 10) body.append(node("span","court-strength",c.rank));
     if (c.kind === "Enemy") {
       EnemyArt.paint(face,body,art);
       body.append(node("span","threat-cue"));
@@ -207,6 +207,7 @@
     GameMenu.refresh(game,simulating,Boolean(game));
     if (!game) return;
     Guardian.update(root,game.player.power);
+    Guardian.update(find(".encounter-cast"),game.player.power);
     find("[data-room]").textContent = "Room " + game.room;
     find("[data-deck]").textContent = game.deck.length;
     root.toggleAttribute("data-simulating",simulating);
@@ -317,7 +318,8 @@
     const nextStep = realRoom && game.status !== "playing" ? ". Turn off Simulate room to play for real." : "";
     announce(action + cardName(c) + ". " + description + ". " + find("[data-progress]").textContent + nextStep);
     const played = game;
-    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,status:played.status});
+    const read = player => { if (game === played) preview(player); };
+    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,status:played.status,read});
     const afterAction = () => {
       if (game !== played || root.hasAttribute("data-menu-open")) return;
       if (!realRoom && played.status !== "playing") GameMenu.home();
@@ -399,6 +401,7 @@
   }
   root.addEventListener("scoundrel:new-run",newRun);
   TableMotion.prepare(root);
+  Guardian.mount(find(".encounter-cast"));
   buildStats();
   render();
   if (recovered && recovered.runId !== RunLedger.id() && game.status === "playing") save();

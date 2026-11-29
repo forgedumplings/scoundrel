@@ -36,7 +36,7 @@ const GameMenu = (() => {
           <span><strong id="menu-motion-name">Motion</strong><small id="menu-motion-detail">Animate duels, potions and card deals.</small></span><i class="menu-switch" aria-hidden="true"></i>
         </button>
         <button type="button" class="menu-setting" data-focus-toggle aria-pressed="true" aria-labelledby="menu-focus-name" aria-describedby="menu-focus-detail">
-          <span><strong id="menu-focus-name">Combat focus</strong><small id="menu-focus-detail">Enlarge each play and show your stats at impact.</small></span><i class="menu-switch" aria-hidden="true"></i>
+          <span><strong id="menu-focus-name">Combat stage</strong><small id="menu-focus-detail">Keep the duelist on stage above your cards.</small></span><i class="menu-switch" aria-hidden="true"></i>
         </button>
       </section>
       <section class="menu-page menu-guide" data-menu-page="guide" hidden>

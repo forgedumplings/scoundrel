@@ -61,10 +61,11 @@
   background:repeating-linear-gradient(45deg,transparent 0 3px,#c4a05e22 3px 4px),#4c2936;
 }
 #scoundrel-card-table .menu-body {
-  flex:1; min-width:0; min-height:0; padding-block:15px 6px; overflow:clip;
+  flex:1; min-width:0; min-height:0; padding:15px 5px 6px; overflow:clip;
 }
 #scoundrel-card-table .menu-page { height:100%; min-height:0; }
 #scoundrel-card-table .game-menu-dialog button:focus-visible { outline:2px solid #ffdf98; outline-offset:2px; }
+#scoundrel-card-table .game-menu-launch:focus-visible {outline:2px solid #ffdf98; outline-offset:-4px;}
 #scoundrel-card-table .menu-home { display:flex; flex-direction:column; justify-content:center; gap:14px; }
 #scoundrel-card-table .menu-starts,#scoundrel-card-table .menu-links,#scoundrel-card-table .menu-question > div {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;

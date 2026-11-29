@@ -26,52 +26,20 @@ const Encounter = (() => {
     return 'translate(' + x + '%,' + y + '%) rotate(' + angle + 'deg) scale(.88,.84)';
   }
 
-  function panel(scene, card, art) {
-    scene.classList.add('encounter-scrim');
-    const paper = element(scene,'encounter-paper');
-    const header = element(paper,'encounter-head');
-    element(header,'encounter-index',(card.suit === 'joker' ? 'Jk' : card.face) + card.symbol);
-    const title = element(header,'encounter-title');
-    element(title,'encounter-name',art.name);
-    element(title,'encounter-kind',art.weapon || (card.kind === 'Potion' ? 'Healing' : 'Weapon'));
-    const host = element(paper,'encounter-cast');
-    Guardian.mount(host);
-    const caption = element(paper,'encounter-caption');
-    const stats = element(paper,'encounter-stats');
-    const values = {};
-    for (const [key,label] of [['health','Health'],['power','Power'],['limit','Limit']]) {
-      const cell = element(stats,'encounter-stat');
-      element(cell,'encounter-stat-name',label);
-      values[key] = element(cell,'encounter-value');
-      values[key].dataset.reading = key;
-      if (key === 'health') {
-        element(cell,'encounter-max',' / 20');
-        element(cell,'encounter-health-bar');
-      }
-    }
-    function read(player, previous) {
-      const readings = {health:player.health,power:player.power,limit:player.power ? player.limit ?? 'Any' : '—'};
-      for (const [key, value] of Object.entries(readings)) {
-        const el = values[key];
-        if (previous && el.textContent !== String(value)) {
-          const gain = key === 'limit' ? value === 'Any' : player[key] > previous[key];
-          el.parentElement.dataset.change = gain ? 'gain' : 'loss';
-        }
-        el.textContent = value;
-      }
-      stats.style.setProperty('--life',player.health * 5 + '%');
-    }
-    return {host,caption,read};
-  }
-
-  function play({root,scene,source,card,before,result,status,large,duel}) {
+  function play({root,source,card,before,result,status,large,duel,read}) {
     const enemy = EnemyArt.get(card);
     const item = ItemArt.get(card);
     const lost = status === 'lost', won = status === 'won';
-    const display = large ? panel(scene,card,enemy || item) : null;
-    const host = display?.host || root.querySelector('.stat[data-stat="power"]');
+    const board = large ? root.querySelector('.encounter-board') : null;
+    const host = board?.querySelector('.encounter-cast') || root.querySelector('.stat[data-stat="power"]');
+    const caption = board?.querySelector('.encounter-caption');
+    if (board) {
+      const name = (enemy || item).name;
+      board.querySelector('.encounter-name').textContent = card.face + ' ' + card.symbol + '   ' + name;
+      board.dataset.playing = card.suit;
+    }
     const stage = host.querySelector('.guardian-stage');
-    const surface = root.querySelector('.table-content');
+    const surface = root.querySelector(lost || won ? '.table-content' : '.room-cards');
     const lock = large || lost || won;
     if (lock) {
       surface.inert = true;
@@ -84,11 +52,13 @@ const Encounter = (() => {
     const timers = [];
     const field = element(stage,'encounter-effects');
     stage.dataset.encounter = card.kind;
-    display?.read(before);
-    if (display) Guardian.update(host,enemy ? result.next.power : before.power);
+    if (board) read(before);
+    if (board) Guardian.update(host,enemy ? result.next.power : before.power);
     const fight = enemy ? duel(host,source,card,enemy,before,result,strike) : null;
-    const front = stage.querySelector('.guardian-upper-arm');
-    const forearm = stage.querySelector('.guardian-forearm');
+    const lead = stage.querySelector('.guardian-lead-leg');
+    const rear = stage.querySelector('.guardian-rear-leg');
+    const cloak = stage.querySelector('.guardian-cloak');
+    const offhand = stage.querySelector('.guardian-offhand');
     const figure = stage.querySelector('.guardian-figure');
     const torso = stage.querySelector('.guardian-torso');
     const opponent = stage.querySelector('.guardian-opponent');
@@ -104,6 +74,9 @@ const Encounter = (() => {
       return motion(node,angles.map(angle => ({transform:'rotate(' + angle + 'deg)'})),length,delay);
     }
     function cue(time, fn) { timers.push(setTimeout(fn,time)); }
+    function arm(poses,length,delay) {
+      animations.push(...Guardian.arm(host,poses,length,delay,start));
+    }
     // Draw the ink and dust in stage-relative units so miniature and focus match.
     function burst(x,y,kind,delay) {
       const cloud = element(field,'encounter-burst ' + kind);
@@ -127,10 +100,19 @@ const Encounter = (() => {
       burst(49,47,result.damage ? 'ember' : 'brass',contact);
       if (!lost) {
         // After the first exchange the defender steps in and finishes the duel.
-        rotate(front,[0,-39,-50,23,16,0],570,strike);
-        rotate(forearm,[0,-26,-19,12,5,0],570,strike);
-        motion(figure,[{transform:'none'},{offset:.35,transform:'translateX(-2px) rotate(-5deg)'},
-          {offset:.62,transform:'translateX(7px) rotate(9deg)'},{transform:'none'}],620,strike);
+        const armed=result.next.power>0;
+        const ready=Guardian.ready;
+        arm(armed ? [[0,...ready],[.25,12,2,-142],[.42,13,-2,-151],
+          [.56,23,-2,-107],[.69,26,4,-74],[.83,23,11,-68],[1,...ready]] :
+          [[0,...ready],[.22,10,9,-106],[.38,10,8,-107],[.54,26,3,-86],
+          [.64,26.5,3,-80],[.78,17,6,-98],[1,...ready]],640,strike);
+        motion(torso,[{transform:'none'},{offset:.32,transform:'translate(-1px,1px) rotate(-7deg)'},
+          {offset:.63,transform:'translate(2px,1px) rotate(10deg)'},{transform:'none'}],650,strike);
+        motion(lead,[{transform:'none'},{offset:.32,transform:'scaleY(.97)'},
+          {offset:.62,transform:'translateX(3px) rotate(-3deg)'},{transform:'none'}],680,strike);
+        motion(rear,[{transform:'none'},{offset:.54,transform:'skewX(-5deg) scaleY(.97)'},{transform:'none'}],600,strike);
+        rotate(cloak,[0,-2,-1,5,2,-1,0],760,strike);
+        rotate(offhand,[0,-9,-7,6,2,0],660,strike);
         const cut = element(field,'encounter-cut');
         motion(cut,[{opacity:0,transform:'rotate(-56deg) scale(.55)'},
           {offset:.35,opacity:.95},{opacity:0,transform:'rotate(28deg) scale(1.15)'}],260,1490);
@@ -156,6 +138,10 @@ const Encounter = (() => {
         reading = result.healed ? '+' + result.healed + ' HP' : before.health === 20 ? 'Health full' : 'Healing blocked';
         motion(print,[{transform:'none'},{offset:.55,transform:'rotate(-63deg)'},{transform:'rotate(-49deg)'}],750,230);
         if (result.healed) {
+          rotate(offhand,[0,-5,-17,-12,0],800,560);
+          arm([[0,...Guardian.ready],[.28,18,15,-79],[.56,13,10,-100],[.8,14,8,-104],[1,...Guardian.ready]],1150,440);
+          motion(torso,[{transform:'none'},{offset:.38,transform:'translateY(1px) rotate(3deg)'},
+            {offset:.69,transform:'translateY(-.6px) rotate(-4deg)'},{transform:'none'}],1050,490);
           for (let i=0;i<5;i++) {
             const drop = element(field,'encounter-drop');
             motion(drop,[{opacity:0,left:'63%',top:'38%'},{offset:.2,opacity:1},
@@ -165,7 +151,7 @@ const Encounter = (() => {
         }
       } else {
         reading = item.name + ' equipped';
-        rotate(front,[0,-27,-12,0],990,390);
+        arm([[0,...Guardian.ready],[.3,21,9,-90],[.58,20,4,-113],[.78,15,4,-126],[1,...Guardian.ready]],990,390);
         motion(print,[{transform:'none'},{offset:.56,transform:'rotate(-18deg) scale(1.05)'},
           {transform:'rotate(8deg) scale(.66)',opacity:0}],600,360);
         burst(49,51,'brass',contact);
@@ -175,30 +161,43 @@ const Encounter = (() => {
 
     cue(contact,() => {
       stage.dataset.phase = 'impact';
-      if (display || !enemy) Guardian.update(host,result.next.power);
-      display?.read(result.next,before);
-      if (display) display.caption.textContent = reading;
+      if (board || !enemy) Guardian.update(host,result.next.power);
+      if (board) {
+        read(result.next);
+        for (const key of ['health','power','limit']) {
+          if (result.next[key]===before[key]) continue;
+          const el=root.querySelector('[data-stat="'+key+'"] .stat-value');
+          const gain=key==='limit' ? result.next.power && result.next.limit===null : result.next[key]>before[key];
+          motion(el,[{color:gain ? '#b5f0b6' : '#ffab9c'},{offset:.7,color:gain ? '#b5f0b6' : '#ffab9c'},
+            {color:getComputedStyle(el).color}],620,contact);
+        }
+      }
+      if (caption) caption.textContent = reading;
     });
     if (lost) {
-      rotate(front,[0,16,34,39],780,strike);
-      rotate(forearm,[0,9,18,28],780,strike);
-      rotate(torso,[0,-11,-19,-24],680,strike);
-      motion(figure,[{transform:'none'},{offset:.23,transform:'translate(1px,5px) rotate(-11deg)'},
-        {offset:.48,transform:'translate(3px,10px) rotate(-17deg) scale(1,.88)'},
-        {offset:.82,transform:'translate(12px,-2px) rotate(-66deg) scale(1,.87)'},
-        {transform:'translate(11px,-1px) rotate(-61deg) scale(1,.87)'}],920,strike);
-      burst(22,90,'dust',1990);
+      stage.setAttribute('data-falling','');
+      arm([[0,...Guardian.ready],[.24,11,8,-112],[.54,17,17,-65],[.77,22,12,-67],[1,15,12,-79]],860,strike);
+      rotate(torso,[0,-6,5,13,15],840,strike);
+      rotate(offhand,[0,-12,-14,-6],770,strike);
+      rotate(cloak,[0,3,-8,-5,1],920,strike);
+      rotate(lead,[0,6,17,24,26],820,strike);
+      rotate(rear,[0,-4,-10,-20,-23],860,strike);
+      motion(figure,[{transform:'none'},{offset:.22,transform:'translate(-1px,4px) rotate(-7deg)'},
+        {offset:.49,transform:'translate(1px,11px) rotate(23deg) scale(1,.94)'},
+        {offset:.82,transform:'translate(4px,23px) rotate(80deg) scale(1,.88)'},
+        {offset:.89,transform:'translate(4px,21px) rotate(75deg) scale(1,.91)'},
+        {transform:'translate(5px,23px) rotate(78deg) scale(1,.88)'}],920,strike);
+      burst(39,91,'dust',1990);
     } else if (won) {
-      rotate(front,[0,-19,-56,-50],650,1840);
-      rotate(forearm,[0,26,65,59],650,1840);
+      arm([[0,...Guardian.ready],[.32,18,4,-108],[.76,18,-7,-114],[1,18,-5,-106]],650,1840);
       rotate(torso,[0,-2,-4],600,1840);
       burst(36,24,'brass',2190);
     }
     if (lost || won) cue(2010,() => {
       stage.dataset.phase = status;
-      if (display) display.caption.textContent = lost ? 'Defeated' : 'Dungeon cleared';
+      if (caption) caption.textContent = lost ? 'Defeated' : 'Dungeon cleared';
     });
-    const end = motion(display ? scene : field,[{opacity:1},{offset:1-155/duration,opacity:1},{opacity:0}],duration,0,'linear');
+    const end = motion(field,[{opacity:1},{offset:1-155/duration,opacity:1},{opacity:0}],duration,0,'linear');
     const finished = end.finished.then(cancel,cancel);
     let stopped = false;
     function cancel() {
@@ -209,8 +208,15 @@ const Encounter = (() => {
       for (const animation of animations) animation.cancel();
       opponent.querySelector('.encounter-relic')?.remove();
       field.remove();
+      if (board) {
+        delete board.dataset.playing;
+        board.querySelector('.encounter-name').textContent = '';
+        caption.textContent = '';
+        read(result.next);
+      }
       delete stage.dataset.encounter;
       delete stage.dataset.phase;
+      stage.removeAttribute('data-falling');
       if (lock) {
         surface.inert = false;
         RunLedger.pause('encounter',false);

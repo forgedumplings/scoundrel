@@ -20,8 +20,8 @@ const FighterRig = (() => {
       arm([29,41], '27,37 32,40 27,46 25,50 24,54 14,61 0,68 1,60 16,48 18,46 22,46', 23,-38), null,
       arm([75,38],'70,34 76,33 80,42 79,46 82,50 79,55 72,66 64,74 64,65 70,52 69,49 69,44', -17,42)),
     '8c': blade('37,21 54,15 76,23 81,44 77,67 39,73 36,54',
-      arm([42,43],'0,17 30,17 31,38 36,41 37,40 44,41 44,48 83,58 84,68 41,52 36,52 31,50 31,47 0,53', 33,-39),
-      support([76,40],[60,56],'70,37 80,36 81,45 75,51 67,57 64,61 56,61 53,57 55,51 63,48')),
+      arm([42,43],'0,19 31,19 31,38 34,40 37,39 40,40 44,43 44,46 56,50.8 59,49.2 62,49 67,52 68,55 67,57 79,61 81,62 80,66 78,68 65,61.5 63,63.2 58,62.4 54,60.4 54,56 43,51.7 41,53.2 37,52.7 33,51 31,47.8 29,47 26,47 23,51.3 0,53', 27,-30),
+      support([75,37],[65,51],'73,34 78,33 82,35 83,38 82,40 80,43 78,45 75,48 72,50 69,52.7 67,54.2 61.2,49.7 63,47 65,44.5 67,43 68,40')),
     tc: blade('38,21 64,13 79,24 81,54 77,72 42,69 34,53',
       arm([41,48],'0,33 23,32 28,40 34,41 37,39 43,41 44,45 99,58 100,63 41,49 37,52 33,49 32,46 0,45', 18,-17),
       support([85,39],[84,56],'82,37 89,36 89,50 89,57 87,61 80,61 79,57 81,51')),
@@ -46,7 +46,7 @@ const FighterRig = (() => {
     '7s': blade(leftBody,
       arm([47,36],'0,28 28,31 28,25 35,24 38,27 39,29 45,28 48,32 49,38 44,41 39,40 38,44 33,44 30,43 28,38 0,34', 21,-19)),
     '8s': blade('36,16 56,11 77,19 82,42 78,70 39,72 30,55 34,39',
-      arm([32,44],'0,65 9,62 10,49 15,41 22,40 25,41 27,40 31,38 36,40 35,47 32,51 26,52 22,48 18,48 15,52 14,60 17,66 25,71 26,79 17,91 7,93 0,88', 46,-41)),
+      arm([36,36],'30,35 33,34.5 37.8,35.6 40.5,38 41,40.6 39.2,44.6 36.2,47 35.7,50.2 34.2,52.6 30.5,53.5 27.7,52.2 25.1,51.2 23.4,49 23.7,46 25.2,44.3 24.7,42 27.4,40.6 29.5,41.4 30,39', -29,37)),
     ts: blade('36,19 58,13 78,22 82,53 72,69 35,67 38,46',
       arm([36,38],'0,0 34,0 32,15 22,21 34,30 38,28 42,31 40,36 94,67 94,72 39,39 38,42 33,44 30,42 30,35 19,25 18,28 23,37 22,40 0,40', 32,-39),
       support([79,37],[68,53],'74,32 84,34 86,40 81,45 73,52 72,57 66,59 62,54 65,50 71,45')),
@@ -269,6 +269,17 @@ const FighterRig = (() => {
     const parts={rig,w,h};
     const names=['main','second','other','rear','knives'].filter(name=>rig[name]);
     const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
+    // The Chain Keeper holds one continuous chain in two hands. Separate its
+    // free weight and erase both printed spans before posing the gripping arm.
+    let clearOutside;
+    if (id==='8s') {
+      clearOutside=matte(w,h,'0,39 23.4,39 24.4,42.4 24.4,45 23.5,48 24.1,50.3 22,54 17,61 17,65.3 20.2,66.3 22.6,69.4 24,73 25.6,74.2 25.7,76.8 23.2,78 21.3,84 21,87 0,88');
+      const weight=matte(w,h,'0,66 9.8,66 10.6,64.6 13.7,64.5 14.7,66 21.9,66 22,71.5 25.3,73.7 25.3,76.3 21.6,78.4 22.3,85 15.4,84.8 13.9,88 10.7,87.6 9.8,84.4 2.4,85 2.2,79.2 0,78');
+      parts.weight=layer(src,weight);
+      const belt=matte(w,h,'34.1,47.1 38,47.2 42,48.8 47,48.6 51,49.5 55.5,49.2 61,49 67.7,47.8 68.9,48.6 67.1,52.7 61,54.6 53.4,55.5 47.4,55.2 40,54.4 34.2,51.4');
+      mc.drawImage(clearOutside,0,0);
+      mc.drawImage(belt,0,0);
+    }
     finishOutlines(src,bits);
     for (const [i,name] of names.entries()) {
       const bit=bits[i];
@@ -276,6 +287,16 @@ const FighterRig = (() => {
       mc.drawImage(bit,0,0);
     }
     parts.body=underneath(src,masks,body);
+    // Keep the underpainting inside the stationary silhouette. The pale print
+    // edge around a chain or maul must travel with it, too.
+    const exposed = id==='8s' ? '0,32 28,32 30,34 30.6,36 33.6,38.2 36.6,39.1 39.7,37.8 41.1,37 43.5,40.3 45.1,43.5 44.3,48.2 42.5,51.8 38,54.8 34.1,58 31.3,62.1 29.3,67 27.6,72.5 25.8,77 24.8,81.5 23.5,85.4 22,88 0,88' :
+      id==='8c' ? '0,18 29,18 30.5,32 33,37.8 36.4,40 41,41.4 42.8,43.4 45,47 44.7,51.4 42.4,53.3 38.5,54 34.5,56 31.5,58.3 0,58.3' : null;
+    if (exposed) {
+      const clean=parts.body.getContext('2d');
+      clean.globalCompositeOperation='destination-out';
+      clean.drawImage(matte(w,h,exposed),0,0);
+      clean.globalCompositeOperation='source-over';
+    }
     cache.set(key,parts);
     if (cache.size>8) cache.delete(cache.keys().next().value);
     return parts;
@@ -301,6 +322,26 @@ const FighterRig = (() => {
     const dx=point[0]-pivot[0], dy=point[1]-pivot[1];
     return [pivot[0]+Math.cos(angle)*dx-Math.sin(angle)*dy,
       pivot[1]+Math.sin(angle)*dx+Math.cos(angle)*dy];
+  }
+  function chainSpan(c,w,from,control,to,count) {
+    function point(t) {
+      const u=1-t;
+      return [u*u*from[0]+2*t*u*control[0]+t*t*to[0],
+        u*u*from[1]+2*t*u*control[1]+t*t*to[1]];
+    }
+    for (let i=0;i<count;i++) {
+      const a=point(i/count),b=point((i+1)/count);
+      const radius=Math.hypot(b[0]-a[0],b[1]-a[1])*.62;
+      const depth=w*(i%2 ? .008 : .018);
+      c.save();
+      c.translate((a[0]+b[0])/2,(a[1]+b[1])/2);
+      c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+      c.beginPath(); c.ellipse(0,0,radius,depth,0,0,Math.PI*2);
+      c.strokeStyle='#282423'; c.lineWidth=w*.014; c.stroke();
+      c.beginPath(); c.ellipse(0,-w*.002,radius,depth,0,Math.PI,Math.PI*1.86);
+      c.strokeStyle='#c1b69d'; c.lineWidth=w*.0048; c.stroke();
+      c.restore();
+    }
   }
   function paint(parts,c,t,idle,reaction) {
     const {rig,w,h}=parts;
@@ -394,6 +435,23 @@ const FighterRig = (() => {
     }
     const rad=Math.PI/180;
     const angle=(rig.main.wind*wind+rig.main.strike*hit)*rad;
+    if (parts.weight) {
+      const pivot=pos(rig.main.pivot);
+      const grip=rotate(pos([25.2,45.2]),pivot,angle);
+      const inner=rotate(pos([34.6,49.4]),pivot,angle);
+      const fixed=pos([68.7,50.3]);
+      chainSpan(c,w,inner,[(inner[0]+fixed[0])/2,Math.max(inner[1],fixed[1])+h*.048],fixed,8);
+      const swing=idle ? -.40*wind : amount(t,[[0,0],[.28,-.15],[.48,-.50],[.59,-.16],[.72,1.04],[.80,1.08],[.92,.33],[1,0]])-reaction*.15;
+      const bearing=-.41-swing;
+      const delta=[Math.sin(bearing)*w*.33,Math.cos(bearing)*h*.33];
+      const ball=[grip[0]+delta[0],grip[1]+delta[1]];
+      const weightAngle=swing*.82;
+      const neck=rotate([ball[0]-w*.003,ball[1]-h*.087],ball,weightAngle);
+      const sag=idle ? .058 : .058*(1-Math.min(1,Math.abs(swing)));
+      chainSpan(c,w,grip,[(grip[0]+neck[0])/2-w*sag,(grip[1]+neck[1])/2-h*.037],neck,6);
+      c.save();c.translate(...ball);c.rotate(weightAngle);
+      c.translate(-w*.132,-h*.748);c.drawImage(parts.weight,0,0);c.restore();
+    }
     if (parts.other) {
       const grip=pos(rig.other.grip);
       reach(parts.other,rig.other,grip,rotate(grip,pos(rig.main.pivot),angle));

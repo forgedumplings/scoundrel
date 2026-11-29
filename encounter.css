@@ -1,57 +1,97 @@
-#scoundrel-card-table .encounter-scrim {
-  display:grid; place-items:center; container-type:size; pointer-events:auto; touch-action:none;
-  background:radial-gradient(ellipse at center,#24172089,#180e18c9);
+.encounter-board {display:none;}
+#scoundrel-card-table[data-stage-layout] .table-content {
+  --stage-height:clamp(110px,31svh,290px);
+  display:grid; grid-template-columns:minmax(0,1.85fr) minmax(180px,1fr);
+  grid-template-rows:auto var(--stage-height) minmax(0,1fr);
+  grid-template-areas:"tools tools" "arena stats" "cards cards";
+  gap:clamp(5px,1.4cqw,15px);
 }
-.encounter-paper {
-  width:min(94cqw,690px,calc((100cqh - 148px)*2.12));
-  display:grid; grid-template-rows:auto auto auto auto; overflow:hidden; position:relative; isolation:isolate;
-  border:1px solid #dbc293; border-radius:9px; padding:5px;
-  background:linear-gradient(145deg,#f7ebcf,#e9d3a9 65%,#eedfc3); color:#382c29;
-  box-shadow:0 15px 55px #100812b3,inset 0 0 0 3px #ede0c2,inset 0 0 0 4px #a98a57;
-  animation:reveal-engraving .18s ease-out both;
+#scoundrel-card-table[data-stage-layout] .room-tools {grid-area:tools; padding:0;}
+#scoundrel-card-table[data-stage-layout] .room-cards {grid-area:cards; min-height:0;}
+#scoundrel-card-table[data-stage-layout] .encounter-board {
+  grid-area:arena; position:relative; display:grid; place-items:center; min-width:0; min-height:0;
+  isolation:isolate; container-type:size; overflow:hidden; border:1px solid #b59764; border-radius:7px;
+  background:url("./assets/duel-gallery.svg") center bottom / auto 100% repeat-x,
+    radial-gradient(ellipse at 48% 35%,#fff2d5,#e7ce9f 74%,#c6a575);
+  box-shadow:inset 0 0 0 3px #ead7b4,inset 0 0 0 4px #a27e4f80;
 }
-@keyframes reveal-engraving { from {opacity:0; transform:translateY(5px) scale(.974)} to {opacity:1; transform:none} }
-.encounter-head {
-  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
-  min-height:49px; padding:5px 12px 6px; border-bottom:1px solid #af90666e;
-}
-.encounter-index { justify-self:start; font:600 clamp(15px,3cqw,22px)/1 Georgia,serif; letter-spacing:.02em; }
-.encounter-paper:has([data-encounter="Potion"],[data-encounter="Weapon"]) .encounter-index { color:#953d41; }
-.encounter-title { display:grid; justify-items:center; }
-.encounter-name { font:600 clamp(19px,3.5cqw,29px)/1.15 Georgia,serif; }
-.encounter-kind { color:#66503e; font:500 12px/1.25 "Segoe UI",sans-serif; }
-.encounter-kind::first-letter { text-transform:uppercase; }
-.encounter-cast { position:relative; display:block; overflow:hidden; }
+.encounter-cast {position:relative; display:block; width:min(100%,220cqh); height:100%;}
 #scoundrel-card-table .encounter-cast .guardian-stage {
-  width:100%; height:auto; aspect-ratio:2.12; margin:0; border-radius:0;
-  background:url("./assets/duel-gallery.svg") center bottom / 100% 100% no-repeat,
-    radial-gradient(ellipse at 47% 49%,#fff7e1aa,#d8c09b73);
+  width:100%; height:100%; margin:0; border:0; border-radius:0; background:none;
 }
-.encounter-cast .guardian-backdrop { visibility:hidden; }
-#scoundrel-card-table .encounter-cast .guardian-player { bottom:8%; height:82%; right:44%; }
-#scoundrel-card-table .encounter-cast .guardian-opponent { bottom:9%; right:10%; width:45%; height:80%; }
-#scoundrel-card-table .encounter-cast .duel-enemy { filter:drop-shadow(0 2px 1px #60482e44); }
-.encounter-cast .duel-missile { width:9%; height:2.3%; }
-.encounter-cast .duel-stone { width:2.1%; height:4%; }
-.encounter-cast .duel-spell { width:7%; height:6%; }
-.encounter-caption {
-  display:grid; align-content:center; height:31px; text-align:center; border-top:1px solid #aa8b624d;
-  color:#6c3235; font:600 clamp(14px,2.8cqw,18px)/1 Georgia,serif;
+.encounter-cast .guardian-backdrop {visibility:hidden;}
+#scoundrel-card-table .encounter-cast .guardian-player {bottom:6%; height:79%; right:44%;}
+#scoundrel-card-table .encounter-cast .guardian-opponent {bottom:7%; right:8%; width:45%; height:79%;}
+#scoundrel-card-table .encounter-cast .duel-enemy {filter:drop-shadow(0 2px 1px #60482e44);}
+.encounter-cast .duel-missile {width:9%;height:2.3%;}
+.encounter-cast .duel-stone {width:2.1%;height:4%;}
+.encounter-cast .duel-spell {width:7%;height:6%;}
+.encounter-board .encounter-name,.encounter-board .encounter-caption {
+  position:absolute; z-index:4; top:5px; padding:2px 6px;
+  color:#492d2c; background:#f6e6c7ef; border-radius:3px;
+  font:600 clamp(11px,3.3cqw,17px)/1.15 Georgia,serif; pointer-events:none;
 }
-.encounter-paper:has([data-phase="won"]) .encounter-caption {color:#336444;}
-.encounter-stats {
-  display:grid; grid-template-columns:1.18fr 1fr 1fr; gap:1px; padding:7px 3px 9px; border-radius:0 0 4px 4px;
-  color:#fff0ce; background:linear-gradient(110deg,#45232c,#302028); border-top:2px solid #b79357;
+.encounter-board .encounter-name {left:6px;}
+.encounter-board .encounter-caption {right:6px;color:#71393a;}
+.encounter-board :is(.encounter-name,.encounter-caption):empty {display:none;}
+#scoundrel-card-table[data-stage-layout] .stat-rail {
+  grid-area:stats; display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  grid-template-areas:"health power" "limit heal"; align-items:stretch;
+  min-height:0; height:auto; padding:4px; margin:0; gap:0;
+  border:1px solid #a8876059; border-radius:6px; background:linear-gradient(145deg,#35232c,#261922);
 }
-.encounter-stat { position:relative; display:block; text-align:center; padding-bottom:2px; }
-.encounter-stat+.encounter-stat { border-inline-start:1px solid #b5a07a65; }
-.encounter-stat-name { display:block; color:#e6cfaa; font:500 12px/1.2 "Segoe UI",sans-serif; }
-.encounter-value {font:600 clamp(18px,3cqw,24px)/1.12 Georgia,serif; font-variant-numeric:tabular-nums;}
-.encounter-max {font:400 12px/1 Georgia,serif; color:#d4c0a3;}
-.encounter-health-bar {position:absolute; bottom:-3px; left:18%; width:64%; height:3px; background:#756063;}
-.encounter-health-bar::after {content:""; display:block; width:var(--life); height:100%; background:#e6aa84; transition:width .45s ease-out;}
-.encounter-stat[data-change="gain"] .encounter-value {color:#aff2bc;}
-.encounter-stat[data-change="loss"] .encounter-value {color:#ffada2;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .stat {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  min-height:0; min-width:0; padding:4px clamp(6px,1.6cqw,18px); gap:3px; border:0;
+}
+#scoundrel-card-table[data-stage-layout] .stat-rail [data-stat="health"] {grid-area:health;}
+#scoundrel-card-table[data-stage-layout] .stat-rail [data-stat="power"] {grid-area:power;}
+#scoundrel-card-table[data-stage-layout] .stat-rail [data-stat="limit"] {grid-area:limit;}
+#scoundrel-card-table[data-stage-layout] .stat-rail [data-stat="potion"] {grid-area:heal;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .stat:nth-child(even) {border-left:1px solid #997b5d45;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .stat:nth-child(n+3) {border-top:1px solid #997b5d45;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .guardian-stage {display:none;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .health-meter {position:relative;inset:auto;width:75%;height:4px;flex:none;margin:1px 0 0;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .stat-values {display:block;}
+#scoundrel-card-table[data-stage-layout] .stat-rail .stat-note {display:none;}
+@media (min-width:981px) and (min-height:491px) {
+  #scoundrel-card-table[data-stage-layout] .table-content {
+    height:min(840px,calc(100svh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)) - 4px));
+    padding:clamp(14px,2vw,28px);
+  }
+  #scoundrel-card-table[data-stage-layout] .room-cards {align-items:stretch;grid-template-rows:minmax(0,1fr);}
+  #scoundrel-card-table[data-stage-layout] .room-cards .slot {
+    container-type:size;min-height:0;width:100%;display:grid;justify-items:center;
+    grid-template-rows:minmax(0,1fr) 39px 30px;
+  }
+  #scoundrel-card-table[data-stage-layout] .room-cards :is(.playing-face,.empty-face) {
+    grid-row:1;align-self:end;width:min(100%,calc((100cqh - 69px)*.72));aspect-ratio:.72;
+  }
+}
+@media (max-width:560px) and (orientation:portrait) {
+  #scoundrel-card-table[data-stage-layout] .table-content {
+    --stage-height:clamp(120px,28svh,263px);
+    --forecast-height:26px;
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto var(--stage-height) auto minmax(0,1fr);
+    grid-template-areas:"tools" "arena" "stats" "cards"; row-gap:6px;
+  }
+  #scoundrel-card-table[data-stage-layout] .stat-rail {
+    grid-template:1fr / 1fr 1.1fr 1fr 1fr; grid-template-areas:"health power limit heal";
+    min-height:53px; padding:2px 0;
+  }
+  #scoundrel-card-table[data-stage-layout] .stat-rail .stat {padding:2px 5px;gap:2px;}
+  #scoundrel-card-table[data-stage-layout] .stat-rail .stat+.stat {border:0;border-left:1px solid #997b5d45;}
+  #scoundrel-card-table[data-stage-layout] .stat-name {font-size:clamp(10px,2.9cqw,13px);white-space:nowrap;}
+  #scoundrel-card-table[data-stage-layout] .stat-rail .stat-value {font-size:clamp(14px,3.7cqw,19px);}
+  #scoundrel-card-table[data-stage-layout] .stat-rail .stat-delta {inset:auto 2px -3px auto;}
+  #scoundrel-card-table[data-stage-layout] .stat-rail .health-meter {position:absolute;bottom:3px;left:5px;width:66%;}
+  .encounter-board .encounter-caption {top:auto;bottom:3px;}
+}
+@media (max-height:490px) and (orientation:landscape) {
+  #scoundrel-card-table[data-stage-layout] .table-content {--stage-height:32svh;row-gap:4px;}
+  #scoundrel-card-table[data-stage-layout] .stat-rail .stat {padding:1px 7px;gap:0;}
+  #scoundrel-card-table[data-stage-layout] .stat-rail .health-meter {margin:0;}
+}
 .guardian-figure {transform-origin:36px 78px;}
 .guardian-opponent {transform-origin:50% 50%;}
 .encounter-effects {position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden; container-type:inline-size;}
@@ -69,10 +109,3 @@
   border:1px solid #c6d29b; background:#558e67;}
 .encounter-relic {position:absolute; display:grid; place-items:center; inset:0;}
 .encounter-relic img {width:var(--relic-size); height:var(--relic-size); object-fit:contain; filter:drop-shadow(0 2px 2px #61452e44);}
-@container (max-height:350px) and (min-aspect-ratio:1.45) {
-  .encounter-paper { width:min(89cqw,690px,calc((100cqh - 52px)*2.72)); grid-template-columns:minmax(0,1fr) 94px; }
-  .encounter-head {grid-column:1/-1; min-height:40px; padding-block:2px;}
-  .encounter-caption {grid-column:1/-1; grid-row:3; height:26px;}
-  .encounter-stats {grid-column:2; grid-row:2; grid-template:repeat(3,1fr)/1fr; align-items:center; border:0; border-radius:0;}
-  .encounter-stat+.encounter-stat {border:0;}
-}

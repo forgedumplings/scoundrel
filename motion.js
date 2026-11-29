@@ -137,8 +137,9 @@ const TableMotion = (() => {
       const on = !compactMotion();
       root.dataset.cardMotion = on ? 'full' : 'reduced';
       control?.setAttribute('aria-pressed',String(on));
-      root.querySelector('[data-focus-toggle]').disabled = !on;
+      root.toggleAttribute('data-stage-layout',GameMenu.focusEnabled());
     };
+    root.addEventListener('scoundrel:combat-focus',() => { clear(root); setPreference(); });
     control?.addEventListener('click',() => {
       motionPreference = compactMotion() ? 'on' : 'off';
       try { localStorage.setItem(motionKey,motionPreference); } catch { /* Still works for this visit. */ }
@@ -153,7 +154,7 @@ const TableMotion = (() => {
     });
     setPreference();
   }
-  function play({root,source,sourceRect,card,before,result,status}) {
+  function play({root,source,sourceRect,card,before,result,status,read}) {
     const layer = root && root.querySelector('.fx-layer');
     if (!layer || !sourceRect || !card || !result) return;
     clear(root);
@@ -167,7 +168,7 @@ const TableMotion = (() => {
     const large = full && GameMenu.focusEnabled();
     const terminal = status === 'won' || status === 'lost';
     if (full && (large || card.kind === 'Enemy' || terminal)) {
-      hold.gesture = Encounter.play({root,scene,source,card,before,result,status,large,duel});
+      hold.gesture = Encounter.play({root,source,card,before,result,status,large,duel,read});
       return hold.gesture.finished.then(() => {
         if (active.get(root) === hold) {
           scene.remove();
