@@ -32,7 +32,8 @@ const EnemyArt = (() => {
   };
   const roster = new Map();
   for (const [id, [name, weapon, style]] of Object.entries(fighters)) {
-    roster.set(id, { name, weapon, style, image: './assets/enemies/' + id + '.webp' });
+    const revision = id === 'qc' || id === 'qs' ? '?v=2' : '';
+    roster.set(id, { name, weapon, style, image: './assets/enemies/' + id + '.webp' + revision });
   }
 
   function get(card) {

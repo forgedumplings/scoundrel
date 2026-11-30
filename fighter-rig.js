@@ -27,8 +27,7 @@ const FighterRig = (() => {
       support([85,39],[84,56],'82,37 89,36 89,50 89,57 87,61 80,61 79,57 81,51')),
     jc: blade(leftBody,
       arm([47,40],'0,28 13,28 11,37 22,41 28,41 30,37 34,38 35,40 40,39 46,36 49,41 45,46 38,49 34,48 33,53 27,54 25,49 0,45', 47,-51)),
-    qc: blade('43,22 61,18 81,26 83,54 76,85 38,80 38,53',
-      arm([41,33],'0,0 34,0 30,28 23,31 33,30 42,29 44,35 41,38 33,37 24,36 24,48 20,60 24,78 31,92 25,98 21,82 16,61 17,43 15,34 12,29 0,24', -14,20)),
+    qc: blade(null,arm([41,33],null,-14,20)),
     kc: blade('38,29 57,18 76,21 88,42 79,70 45,73 34,54',
       arm([34,34],'0,0 37,0 46,5 45,22 30,21 30,23 35,28 38,30 35,38 29,38 23,33 18,28 10,40 4,40 0,35 11,21', 39,-56)),
     ac: blade('46,26 66,19 80,30 86,63 63,75 42,67 42,53',
@@ -53,8 +52,7 @@ const FighterRig = (() => {
     js: blade('32,21 60,18 72,26 76,55 69,68 32,68 37,51',
       arm([71,39],'3,8 10,12 20,20 40,34 56,42 60,45 56,49 42,42 20,29 9,21 3,14 | 52,44 56,42 62,42 66,40 70,38 73,40 73,44 69,46 63,47 61,50 69,54 70,57 67,58 59,52 52,50', 30,-48), null,
       arm([27,40],'100,5 100,12 91,20 78,29 55,44 45,50 40,48 44,42 65,29 84,17 96,9 | 26,38 31,38 35,41 38,42 42,41 47,42 46,47 42,49 38,49 33,54 30,55 30,53 36,48 32,47 26,45', -34,43)),
-    qs: blade('43,19 60,14 76,26 79,55 76,78 36,85 37,51',
-      arm([36,42],'0,6 22,5 26,22 24,30 20,32 21,37 25,37 31,39 36,39 39,42 36,47 30,45 22,43 26,70 31,98 27,100 22,74 17,45 14,41 14,37 17,35 13,25 7,23 0,17', -15,23)),
+    qs: blade(null,arm([36,42],null,-15,23)),
     ks: blade(crownBody,
       arm([43,38],'0,30 9,30 44,41 47,42 50,40 54,41 55,45 59,47 67,53 70,56 66,60 56,54 50,53 43,58 42,56 46,51 39,52 24,47 10,42 0,39 | 39,34 43,34 49,40 52,44 49,48 45,48 41,45', 44,-40),
       support([65,39],[55,51],'61,34 69,35 68,42 64,47 60,52 58,55 53,56 50,53 52,48 57,45')),
@@ -121,8 +119,7 @@ const FighterRig = (() => {
       armJoints([78,30],[85,43],[84,52])),
     jc:salute(armJoints([56,30],[46,41],[33,43]),[29,44],[42,-2],37,
       '0,24 15,26 13,36 23,40 30,37 35,36 36,48 33,55 0,49'),
-    qc:salute(armJoints([54,33],[39,35],[24,33]),[20,33],[40,-3],71,
-      '0,0 36,0 32,28 23,30 25,38 23,62 33,96 24,100 8,64'),
+    qc:salute(armJoints([54,33],[39,35],[24,33]),[20,33],[40,-3],71),
     kc:salute(armJoints([47,35],[33,34],[23,26]),[20,23],[40,-3],65,
       '0,0 49,0 48,22 28,23 25,30 19,30 10,42 0,41'),
     ac:salute(armJoints([55,32],[48,46],[45,42]),[42,40],[41,-4],-25,
@@ -150,8 +147,7 @@ const FighterRig = (() => {
       armJoints([75,24],[84,37],[71,49])),
     js:salute(armJoints([65,30],[71,40],[61,44]),[57,46],[69,-4],-33,
       '0,5 9,7 53,37 59,41 62,42 64,47 61,50 71,55 68,60 54,51 0,15'),
-    qs:salute(armJoints([49,32],[36,44],[22,41]),[18,40],[41,-4],76,
-      '0,0 30,0 28,30 21,33 24,43 34,100 25,100 14,45 11,30 0,21'),
+    qs:salute(armJoints([49,32],[36,44],[22,41]),[18,40],[33,-4],76),
     ks:salute(armJoints([45,28],[43,40],[48,45]),[50,47],[44,-4],-15,
       '0,26 47,39 56,39 60,47 73,55 68,63 51,54 42,60 38,54 39,50 0,41',
       armJoints([68,26],[66,40],[58,47])),
@@ -172,53 +168,13 @@ const FighterRig = (() => {
     '9s':[53,27],ts:[49,18],js:[41,22],qs:[43,22],ks:[47,16],as:[42,22],jk1:[47,28],jk2:[41,24]
   };
 
-  // Staff centres and widths where the shaft crosses the queens' robes.
-  // The portion visible above the hem is lifted out of the original engraving.
-  const staffs={
-    qc:[[37,19,2.8],[42,20.3,2.4],[47,17.8,2.5],[50,16.8,4.5],[55,20,3.1],
-      [59,19.9,2.6],[63,17.1,3.2],[66,17.5,2.8],[70,20,3],[73,21.1,2.5],
-      [78,20,2],[83,21,2],[88,21.2,1.6],[90,21.2,.9]],
-    qs:[[44,19.4,1.8],[53,20.5,1.7],[65,22.3,1.7],[78,24.4,1.6],[89,26.2,1.5],[98,27.8,.8]]
-  };
-
-  function uncoverRobe(id,portrait,body,weapon) {
-    const rows=staffs[id],w=body.width,h=body.height;
-    const start=Math.ceil(h*rows[0][0]/100);
-    const src=portrait.getContext('2d').getImageData(0,0,w,h).data;
-    const brush=body.getContext('2d'),robe=brush.getImageData(0,0,w,h);
-    const steel=weapon.getContext('2d'),shaft=steel.getImageData(0,0,w,h);
-    let row=0;
-    for (let y=start;y<h;y++) {
-      const pct=y*100/h;
-      while (row<rows.length-2 && pct>rows[row+1][0]) row++;
-      const [from,x1,r1]=rows[row],[to,x2,r2]=rows[row+1];
-      const t=Math.min(1,(pct-from)/(to-from));
-      const x=(x1+(x2-x1)*t)*w/100, r=(r1+(r2-r1)*t)*w/100;
-      const left=Math.floor(x-r),right=Math.ceil(x+r);
-      // The loose end of the Briar Queen's staff passes through open air.
-      const edge=id==='qc' && pct<87 ? left : right;
-      const begin=y*w*4;
-      robe.data.set(src.subarray(begin,begin+w*4),begin);
-      for(let col=0;col<w;col++) {
-        const at=(y*w+col)*4,inside=col>=left && col<=right && pct<=rows.at(-1)[0];
-        if(!inside) shaft.data[at+3]=0;
-        if(id==='qc' && pct<85 && col<24*w/100) {robe.data[at+3]=0;continue;}
-        if(!inside) continue;
-        const sample=2*edge-col+(edge===left ? -1 : 1);
-        const source=(y*w+sample)*4;
-        robe.data.set(src.subarray(source,source+4),at);
-      }
-    }
-    brush.putImageData(robe,0,0);steel.putImageData(shaft,0,0);
-  }
-
   // Negative space exposed by a fully raised limb, outside the remaining coat or armour.
   const clearSaluteInk = {
+    '3c':'59.7,11 85,11 85,34 78.5,31.2 73.1,29.9 68.4,28.4 65.5,27.2 62.2,27.6 59.8,28.6 60.6,24.6',
     '2c':'0,39 17,40 28,44 32,50 32,59 24,67 0,67',
     '4c':'0,28 39,28 43,34 41,39 40,50 0,50',
     '5c':'0,0 27,0 29,16 25,22 28,26 23,33 27,42 34,47 33,52 0,52',
     '6c':'0,24 35,24 38,38 41,42 40,55 30,59 0,57 | 84,40 93,32 100,32 100,69 77,66 76,55',
-    '9c':'0,28 43,28 46,34 41,43 38,49 0,48',
     kc:'0,14 41,14 45,26 40,34 33,41 8,40 0,45',
     '2s':'0,34 33,34 37,41 32,48 14,57 0,63',
     '3s':'0,25 31,25 32,33 27,42 31,48 24,56 17,61 0,60',
@@ -230,6 +186,77 @@ const FighterRig = (() => {
     '9s':'0,25 42,25 46,31 44,42 41,48 0,48',
     jk2:'0,12 35,12 36,26 36,34 41,40 45,49 40,56 32,63 12,65 0,61'
   };
+
+  // Under an overlapping weapon, a sleeve or cloak still has a continuous
+  // outline. Keep that piece with the body in every pose, including the fall.
+  // Offsets select an adjacent, exposed part of the same engraved material.
+  const exposedCloth = {
+    tc: {
+      area:'M73 26H100V72H76L74 61Z',
+      edge:'M74 28Q87 30 90 37Q93 39 93.5 43.5L91 42Q95 46.5 92.2 45.9L97.9 54.9L93.6 53.9L95.7 59.7L94.6 59.1L98.6 68L100 75H73Z',
+      donors:[['M76 33Q84 32 88 35Q92 37 92.5 41L89.4 49.8L90 55.2L100 58.6V62.8L79.2 59.9Q75 54.8 79.8 49.2Z',46,58,22,13]]
+    },
+    '6c': {
+      area:'M72 29H100V72H72Z',
+      edge:'M71 27Q80 29.3 86.2 34.8L81.3 34L82.7 37.8L78.4 35.5L80.6 42.4L77.6 39.9L79.1 44.5L76.4 41.8L77.8 48.4L76 48L75.4 49.8Q75.8 53.7 80.3 56.4L84.2 61.2L89.9 69.8L84.1 65.3L88.7 73L83.1 68.2L83.6 73H70Z',
+      donors:[['M73 35H83V51.2L78.8 52.2L82.6 57L88.6 65.1L83.2 64.7L74 58Z',56,58,14,13]]
+    },
+    '9c': {
+      area:'M0 29H41L49 35L52 43L47 65H0Z',
+      edge:'M52 31L47 34.2L44.1 36.3Q39.5 39 36.7 43.9Q32.7 48.8 27 54L25 67H54Z',
+      donors:[['M33.4 35H49.1Q48 40 45.5 44.8L42.8 45.9L37 45.5L34.4 44.7Z',33,47,9,9]]
+    },
+    as: {
+      area:'M0 8H34L36 24L43 32L47 35L56 40L66 25L78 24L83 44L84 60L71 62L53 51L40 44L32 49H0Z',
+      edge:'M39.4 22Q37.5 25.4 36.1 28.6L35.5 32Q37.3 33.1 39.4 32.7Q43.1 31.7 45 30.4Q46.7 34.7 46.7 39.4L44.6 44Q40 45.3 35.2 48.2L31.4 52L29 68H100V20Z',
+      donors:[['M32.7 30L46 32L49 40L75 49L83 54.5L83 60.4L71.4 58.7L43 45.8L33 45Z',46,49,13,14],
+        ['M70.7 38.8Q75 35 78.8 39L76.3 49.5L72.4 54.4L67.6 55.4L66.6 50.5Z',77,43,7,13]]
+    }
+  };
+  const looseInk = {
+    '2c':'M0 25L8 32L15 42L19 47.5L24.1 48.1L31.1 46.3L31.4 50.3L27.6 53.8L32 56.3L31.9 59L26.2 64.4L0 67Z',
+    '3c':'M34 0H100V26L78 28L76.1 27L74.2 26L73.8 23.4L71 22L68 21.4L63.8 20.5L60.6 17.2L53 14.4L50 8L34 9Z',
+    '6c':'M0 21H24L32.4 35.7L34 39L30 43L32.8 46.2L36.4 49.7L36.3 53.8L31.7 54H0Z',
+    kc:'M0 0H39L36.5 16.4L33.4 24.7L31.4 29L27.7 28.5L25.5 32.4L26.8 35.6L24.8 38.9L19 43H0Z',
+    jk2:'M0 0H33L31.5 26.8L25.8 34.8L26.6 42L30.7 45.7L30.8 49.2Q32.4 52.3 35.4 53L33.2 56L28 56.7L27 61.6L24 64.2L0 65Z'
+  };
+
+  function garmentPatch(source,id) {
+    const cloth=exposedCloth[id],clear=looseInk[id];
+    if (!cloth && !clear) return null;
+    const w=source.width,h=source.height,ink=canvas(w,h),mask=canvas(w,h);
+    const m=mask.getContext('2d');m.scale(w/100,h/100);
+    if (clear) m.fill(new Path2D(clear));
+    if (cloth) {
+      const region=new Path2D(cloth.area);
+      m.fill(region);
+      const c=ink.getContext('2d');c.scale(w/100,h/100);
+      c.clip(region);c.clip(new Path2D(cloth.edge));c.drawImage(source,0,0,100,100);
+      for (const [shape,x,y,width,height] of cloth.donors) {
+        // Reflect a swatch at its edges so the replacement keeps the scale
+        // of the artist's hatching and the alpha of the original silhouette.
+        const swatch=canvas(Math.ceil(w*width/100),Math.ceil(h*height/100));
+        swatch.getContext('2d').drawImage(source,w*x/100,h*y/100,w*width/100,h*height/100,0,0,swatch.width,swatch.height);
+        const tile=canvas(swatch.width*2,swatch.height*2),tileBrush=tile.getContext('2d');
+        for(const sx of [1,-1]) for(const sy of [1,-1]) {
+          tileBrush.setTransform(sx,0,0,sy,sx<0 ? tile.width : 0,sy<0 ? tile.height : 0);
+          tileBrush.drawImage(swatch,0,0);
+        }
+        const pattern=c.createPattern(tile,'repeat');
+        pattern.setTransform(new DOMMatrix().scale(width/swatch.width,height/swatch.height));
+        const fragment=canvas(w,h),f=fragment.getContext('2d');f.scale(w/100,h/100);
+        f.fillStyle=pattern;f.fillRect(0,0,100,100);
+        f.globalCompositeOperation='destination-in';
+        const outline=canvas(w,h),o=outline.getContext('2d');o.scale(w/100,h/100);o.fill(new Path2D(shape));
+        f.filter='blur('+h*.008+'px)';f.drawImage(outline,0,0,100,100);
+        c.save();c.globalCompositeOperation='source-atop';c.drawImage(fragment,0,0,100,100);c.restore();
+      }
+    }
+    return function apply(body) {
+      const ctx=body.getContext('2d');ctx.save();ctx.globalCompositeOperation='destination-out';
+      ctx.drawImage(mask,0,0);ctx.globalCompositeOperation='source-over';ctx.drawImage(ink,0,0);ctx.restore();
+    };
+  }
 
   function canvas(width,height) {
     const result = document.createElement('canvas');
@@ -385,6 +412,12 @@ const FighterRig = (() => {
     const h=Math.max(1,Math.round(img.naturalHeight*scale));
     let src=canvas(w,h);
     src.getContext('2d').drawImage(img,0,0,w,h);
+    function remember(parts) {
+      cache.set(key,parts);
+      if (cache.size>8) cache.delete(cache.keys().next().value);
+      return parts;
+    }
+    if (id==='qc' || id==='qs') return remember({rig,w,h,...QueenPrints.prepare(id,src,canvas)});
     const portrait=src;
     const body=matte(w,h,rig.body);
     if (rig.oldInk) {
@@ -404,10 +437,16 @@ const FighterRig = (() => {
       });
       const limbs=matte(w,h,rig.rear.outline+' | '+rig.main.outline+' | '+rig.body);
       src=underneath(src,erased,limbs);
+      if (id!=='4s') {
+        // The loose arrow is drawn from the moving nock. Clear the whole
+        // printed arrowhead in the open air in front of the stave.
+        const clean=src.getContext('2d');
+        clean.clearRect(0,h*(y-3.3)/100,w*.089,h*.064);
+      }
     }
     const masks=canvas(w,h), mc=masks.getContext('2d');
     const parts={rig,w,h};
-    if (rig.rear || staffs[id] || id==='8c') parts.portrait=portrait;
+    if (rig.rear || id==='8c') parts.portrait=portrait;
     const names=['main','second','other','rear','knives'].filter(name=>rig[name]);
     const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
     // The Chain Keeper holds one continuous chain in two hands. Separate its
@@ -428,6 +467,8 @@ const FighterRig = (() => {
       mc.drawImage(bit,0,0);
     }
     parts.body=underneath(src,masks,body,true);
+    parts.restoreCloth=garmentPatch(portrait,id);
+    parts.restoreCloth?.(parts.body);
     // Keep the underpainting inside the stationary silhouette. The pale print
     // edge around a chain or maul must travel with it, too.
     const exposed = id==='8s' ? '0,32 28,32 30,34 30.6,36 33.6,38.2 36.6,39.1 39.7,37.8 41.1,37 43.5,40.3 45.1,43.5 44.3,48.2 42.5,51.8 38,54.8 34.1,58 31.3,62.1 29.3,67 27.6,72.5 25.8,77 24.8,81.5 23.5,85.4 22,88 0,88' :
@@ -438,9 +479,7 @@ const FighterRig = (() => {
       clean.drawImage(matte(w,h,exposed),0,0);
       clean.globalCompositeOperation='source-over';
     }
-    cache.set(key,parts);
-    if (cache.size>8) cache.delete(cache.keys().next().value);
-    return parts;
+    return remember(parts);
   }
   const inRange=(x,min,max)=>Math.max(min,Math.min(x,max));
   function blend(t) {
@@ -657,6 +696,11 @@ const FighterRig = (() => {
     const rad=Math.PI/180;
     const strikeAngle=(rig.main.wind*wind+rig.main.strike*hit)*rad;
     const angle=ground ? lowerArm(parts,'main',pos(rig.main.pivot),ground,strikeAngle) : strikeAngle;
+    if (parts.drape) {
+      const pivot=pos(rig.main.pivot);
+      QueenPrints.sleeve(c,parts,rotate(pos([28.95,33.66]),pivot,angle),
+        rotate(pos([51.6,33.32]),pivot,angle),Math.sin(angle));
+    }
     if (parts.weight) {
       const pivot=pos(rig.main.pivot);
       const grip=rotate(pos([25.2,45.2]),pivot,angle);
@@ -713,11 +757,12 @@ const FighterRig = (() => {
     // The Bell Jester still has the spare knife in the other hand after his throw.
     const handPart=id==='jk1' ? 'second' : 'main';
     const base=parts[handPart];
-    const weapon=layer(base,matte(w,h,pose.held));
+    const weapon=parts.staff || layer(base,matte(w,h,pose.held));
     weapon.getContext('2d').globalCompositeOperation='source-over';
     const bodyMask=canvas(w,h);
     const sleeves=canvas(w,h), sleeveBrush=sleeves.getContext('2d');
     sleeveBrush.drawImage(parts.body,0,0);
+    if (parts.drape) sleeveBrush.drawImage(parts.drape,0,0);
     sleeveBrush.drawImage(base,0,0);
     if (parts.other) sleeveBrush.drawImage(parts.other,0,0);
     if (pose.other) {
@@ -771,7 +816,7 @@ const FighterRig = (() => {
     }
     const arm=bindSleeve(pose.arm,id==='jk1' || id==='js' || id==='3c' ? 1 : -1);
     const supportArm=pose.other && bindSleeve(pose.other,1);
-    const body=underneath(parts.body,bodyMask,matte(w,h,rig.body),true);
+    const body=parts.staff ? parts.body : underneath(parts.body,bodyMask,matte(w,h,rig.body),true);
     const brush=body.getContext('2d');
     let foreground,gloves;
     if (id==='8c') {
@@ -817,6 +862,7 @@ const FighterRig = (() => {
       brush.drawImage(matte(w,h,clearSaluteInk[id]),0,0);
       brush.globalCompositeOperation='source-over';
     }
+    parts.restoreCloth?.(body);
     if (rig.rear) {
       // Recover the face above the string from the original print. At rest the
       // bow hand and an arrow overlap this small patch of underpainting.
@@ -829,7 +875,6 @@ const FighterRig = (() => {
       brush.save();brush.scale(w/100,h/100);brush.beginPath();path(brush,faces[id]);brush.clip();
       brush.drawImage(parts.portrait,0,0,100,100);brush.restore();
     }
-    if (staffs[id]) uncoverRobe(id,parts.portrait,body,weapon);
     if (rig.rear) {
       const c=weapon.getContext('2d');
       c.save();c.globalCompositeOperation='destination-over';
@@ -886,8 +931,13 @@ const FighterRig = (() => {
     if (parts.knives && lift<1) {
       c.save();c.globalAlpha=1-lift;c.drawImage(parts.knives,0,0);c.restore();
     }
+    if (parts.drape) {
+      const between=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+      QueenPrints.sleeve(c,parts,between(pose.wrist,pose.elbow,.33),between(pose.root,pose.elbow,.16),Math.sin(turn));
+    }
     if (supportArm && !foreground) drawArm(c,supportArm,pose.other);
     drawArm(c,arm,pose);
+    if (parts.face) c.drawImage(parts.face,0,0);
     if (foreground) {
       c.drawImage(foreground,0,0);
       drawArm(c,supportArm,pose.other);
