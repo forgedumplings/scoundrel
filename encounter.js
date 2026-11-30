@@ -8,7 +8,7 @@ const Encounter = (() => {
     return el;
   }
 
-  function play({root,source,card,before,result,status,large,duel,read}) {
+  function play({root,source,card,before,result,status,large,duel}) {
     const enemy = EnemyArt.get(card);
     const item = ItemArt.get(card);
     const lost = status === 'lost', won = status === 'won';
@@ -21,20 +21,14 @@ const Encounter = (() => {
       board.dataset.playing = card.suit;
     }
     const stage = host.querySelector('.guardian-stage');
-    const surface = root.querySelector(lost || won ? '.table-content' : '.room-cards');
-    const lock = large || lost || won;
-    if (lock) {
-      surface.inert = true;
-      RunLedger.pause('encounter',true);
-    }
     const strike = 1240;
+    const pace = enemy ? 1 : .5;
     const contact = enemy ? Math.round(strike * .62) : 920;
     const duration = lost || won ? 3330 : enemy ? 2820 : 2140;
     const animations = [];
     const timers = [];
     const field = element(stage,'encounter-effects');
     stage.dataset.encounter = card.kind;
-    if (board) read(before);
     if (board) Guardian.update(host,enemy ? result.next.power : before.power);
     const fight = enemy ? duel(host,source,card,enemy,before,result,strike) : null;
     const lead = stage.querySelector('.guardian-lead-leg');
@@ -45,20 +39,21 @@ const Encounter = (() => {
     const start = document.timeline.currentTime;
     const stopCloth=StagePhysics.followCloak(stage);
     const grip=before.power && (result.breaks || lost) ? StagePhysics.trackGrip(stage) : null;
-    let stopFall;
+    let stopFall,equipFrame;
 
     function motion(node, frames, length, delay = 0, easing = 'ease-in-out') {
-      const track = node.animate(frames,{duration:length,delay,easing,fill:'forwards'});
+      const track = node.animate(frames,{duration:length*pace,delay:delay*pace,easing,fill:'forwards'});
       if (start !== null) track.startTime = start;
       animations.push(track);
       return track;
     }
     function rotate(node, angles, length, delay) {
-      return motion(node,angles.map(angle => ({transform:'rotate(' + angle + 'deg)'})),length,delay);
+      const keys=angles.map((angle,i)=>[i/(angles.length-1),angle]);
+      return motion(node,StagePhysics.sample(length*pace,t=>({transform:'rotate('+StagePhysics.curve(keys,t)+'deg)'})),length,delay,'linear');
     }
-    function cue(time, fn) { timers.push(setTimeout(fn,time)); }
+    function cue(time, fn) { timers.push(setTimeout(fn,time*pace)); }
     function arm(poses,length,delay) {
-      animations.push(...Guardian.arm(host,poses,length,delay,start));
+      animations.push(...Guardian.arm(host,poses,length*pace,delay*pace,start));
     }
     function release(parts,time) {
       const steel=ItemArt.weapon(before.power);
@@ -74,12 +69,13 @@ const Encounter = (() => {
       cloud.style.top = y + '%';
       for (let i=0;i<7;i++) {
         const fleck = element(cloud,'encounter-fleck');
-        const direction = -154 + i*27;
-        const distance = 2.5 + (i%3)*1.25;
-        const from = 'rotate(' + direction + 'deg) translateX(.2em)';
-        const to = 'rotate(' + direction + 'deg) translateX(' + distance + 'em)';
-        motion(fleck,[{opacity:0,transform:from},{offset:.16,opacity:1},
-          {opacity:0,transform:to}],390+i*19,delay,'ease-out');
+        const direction=(-163+i*24)*Math.PI/180,speed=(kind==='dust' ? 2.2 : 3.9)+(i%3)*.62;
+        const flight=390+i*19;
+        const path=StagePhysics.sample(flight*pace,t=>{
+          const x=Math.cos(direction)*speed*t,y=Math.sin(direction)*speed*t+(kind==='dust' ? 1.1 : 2.8)*t*t;
+          return {opacity:Math.min(1,t*12)*(1-t*t),transform:'translate('+x+'em,'+y+'em) rotate('+(-163+i*24+55*t)+'deg)'};
+        });
+        motion(fleck,path,flight,delay,'linear');
       }
     }
     let reading;
@@ -109,14 +105,10 @@ const Encounter = (() => {
         motion(cut,[{opacity:0,transform:'rotate(-56deg) scale(.55)'},
           {offset:.35,opacity:.95},{opacity:0,transform:'rotate(28deg) scale(1.15)'}],260,hit-82);
         burst(66,47,'brass',hit);
-        cue(hit,()=>{
-          const profile=FighterRig.landingProfile(opponent.querySelector('img'),card.id);
-          const roll=StagePhysics.topple(stage,opponent,profile);
-          opponent.style.transformOrigin='50% '+roll.originY+'%';
-          motion(opponent,roll.frames,roll.duration,hit,'linear');
-          burst(roll.impact.x*stage.clientHeight/stage.clientWidth,92,'dust',hit+roll.impact.time);
-          cue(roll.impact.time,()=>{stage.dataset.phase=won ? 'won' : 'fallen';});
-        });
+        cue(hit,()=>fight.collapse(start+hit,x=>{
+          burst(x,92,'dust',performance.now()-start);
+          stage.dataset.phase=won ? 'won' : 'fallen';
+        }));
       }
     } else {
       const relic = element(opponent,'encounter-relic');
@@ -137,16 +129,30 @@ const Encounter = (() => {
             {offset:.69,transform:'translateY(-.6px) rotate(-4deg)'},{transform:'none'}],1050,490);
           for (let i=0;i<5;i++) {
             const drop = element(field,'encounter-drop');
-            motion(drop,[{opacity:0,left:'63%',top:'38%'},{offset:.2,opacity:1},
-              {offset:.6,left:'50%',top:'32%'},{opacity:0,left:'34%',top:'51%'}],460,contact-400+i*58);
+            const drops=StagePhysics.sample(460*pace,t=>({opacity:Math.min(1,t*12,(1-t)*10),
+              left:(63-29*t)+'%',top:(38-3*t+17*t*t)+'%',transform:'rotate('+(62-45*t)+'deg)'}));
+            motion(drop,drops,460,contact-400+i*58,'linear');
           }
           burst(34,53,'mint',contact);
         }
       } else {
         reading = item.name + ' equipped';
         arm([[0,...Guardian.ready],[.3,21,9,-90],[.58,20,4,-113],[.78,15,4,-126],[1,...Guardian.ready]],990,390);
-        motion(print,[{transform:'none'},{offset:.56,transform:'rotate(-18deg) scale(1.05)'},
-          {transform:'rotate(8deg) scale(.66)',opacity:0}],600,360);
+        const socket=stage.querySelector('.guardian-weapon').parentNode;
+        function catchWeapon(now) {
+          const t=Math.max(0,Math.min(1,((now-start)/pace-220)/(contact-220)));
+          const travel=t*t*(3-2*t),hand=socket.getScreenCTM(),size=Guardian.weaponSize(item);
+          const goal=new DOMPoint((.5-item.grip[0])*size,(.5-item.grip[1])*size).matrixTransform(hand);
+          const box=relic.getBoundingClientRect(),w=print.naturalWidth||1,h=print.naturalHeight||1;
+          const original=Math.max(w,h)*Math.min(print.clientWidth/w,print.clientHeight/h);
+          const endScale=size*Math.hypot(hand.a,hand.b)/Math.max(1,original);
+          const dx=(goal.x-box.left-box.width/2)*travel;
+          const dy=(goal.y-box.top-box.height/2)*travel-stage.clientHeight*.065*Math.sin(Math.PI*t);
+          const angle=Math.atan2(hand.b,hand.a)*travel-.17*Math.sin(Math.PI*t);
+          print.style.transform='translate('+dx+'px,'+dy+'px) rotate('+angle+'rad) scale('+(1+(endScale-1)*travel)+')';
+          if(t<1) equipFrame=requestAnimationFrame(catchWeapon);
+        }
+        equipFrame=requestAnimationFrame(catchWeapon);
         burst(49,51,'brass',contact);
       }
       motion(relic,[{opacity:1},{opacity:0,transform:'translateY(8%)'}],280,1240);
@@ -155,9 +161,12 @@ const Encounter = (() => {
     cue(contact,() => {
       stage.dataset.phase = 'impact';
       if (result.breaks) release(['blade','hilt'],contact);
+      if (card.kind==='Weapon') {
+        cancelAnimationFrame(equipFrame);
+        opponent.querySelector('.encounter-relic').style.visibility='hidden';
+      }
       if (board || !enemy) Guardian.update(host,result.next.power);
       if (board) {
-        read(result.next);
         for (const key of ['health','power','limit']) {
           if (result.next[key]===before[key]) continue;
           const el=root.querySelector('[data-stat="'+key+'"] .stat-value');
@@ -173,10 +182,6 @@ const Encounter = (() => {
       arm([[0,...Guardian.ready],[.24,11,8,-112],[.57,18,15,-72],[.75,22,10,-68],[.88,16,7,-87],[1,13,2,-99]],1000,strike);
       rotate(torso,[0,-6,3,10,5],900,strike);
       rotate(offhand,[0,-12,-16,8,39],940,strike);
-      rotate(lead,[0,-16,-21,-9,5],850,strike);
-      rotate(stage.querySelector('.guardian-lead-shin'),[0,17,48,37,22],900,strike);
-      rotate(rear,[0,-4,-24,-57,-55],940,strike);
-      rotate(stage.querySelector('.guardian-rear-shin'),[0,8,23,35,16,8],980,strike);
       const shadow=stage.querySelector('.guardian-shadow');
       motion(shadow,[{transform:'none',opacity:.22},{offset:.5,transform:'translateX(1px) scaleX(1.03)',opacity:.23},
         {transform:'translateX(8px) scaleX(1.45)',opacity:.33}],820,strike);
@@ -204,6 +209,7 @@ const Encounter = (() => {
       if (stopped) return;
       stopped = true;
       for (const timer of timers) clearTimeout(timer);
+      cancelAnimationFrame(equipFrame);
       stopFall?.();
       stopCloth();
       grip?.stop();
@@ -215,17 +221,12 @@ const Encounter = (() => {
         delete board.dataset.playing;
         board.querySelector('.encounter-name').textContent = '';
         caption.textContent = '';
-        read(result.next);
       }
       delete stage.dataset.encounter;
       delete stage.dataset.phase;
       delete stage.dataset.released;
-      opponent.style.removeProperty('transform-origin');
       stage.removeAttribute('data-falling');
-      if (lock) {
-        surface.inert = false;
-        RunLedger.pause('encounter',false);
-      }
+      Guardian.update(host,result.next.power);
     }
     return {finished,cancel};
   }

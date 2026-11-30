@@ -187,7 +187,7 @@ const FighterRig = (() => {
 
   // Restore the coat or breastplate underneath an exposed grip using the
   // neighbouring engraving. A traced torso boundary preserves the silhouette.
-  function underneath(source,mask,hull) {
+  function underneath(source,mask,hull,insideHull=false) {
     const w=source.width, h=source.height;
     const result=canvas(w,h), c=result.getContext('2d',{willReadFrequently:true});
     c.drawImage(source,0,0);
@@ -207,6 +207,7 @@ const FighterRig = (() => {
       const at=4*p, alpha=at+3;
       if (!cut[alpha]) continue;
       rgba[alpha]=ink[alpha]*(1-cut[alpha]/255);
+      if (insideHull && torso[alpha]<80) continue;
       if (ink[alpha]<90) continue;
       let r=0,g=0,b=0,sum=0,seen=0,hits=0;
       for (let dir=0;dir<rays.length;dir++) {
@@ -286,7 +287,7 @@ const FighterRig = (() => {
       parts[name]=layer(src,bit,masks);
       mc.drawImage(bit,0,0);
     }
-    parts.body=underneath(src,masks,body);
+    parts.body=underneath(src,masks,body,true);
     // Keep the underpainting inside the stationary silhouette. The pale print
     // edge around a chain or maul must travel with it, too.
     const exposed = id==='8s' ? '0,32 28,32 30,34 30.6,36 33.6,38.2 36.6,39.1 39.7,37.8 41.1,37 43.5,40.3 45.1,43.5 44.3,48.2 42.5,51.8 38,54.8 34.1,58 31.3,62.1 29.3,67 27.6,72.5 25.8,77 24.8,81.5 23.5,85.4 22,88 0,88' :
@@ -306,15 +307,7 @@ const FighterRig = (() => {
     const x=inRange(t,0,1);
     return x*x*(3-2*x);
   }
-  function amount(t,keys) {
-    for (let i=1;i<keys.length;i++) {
-      if (t<=keys[i][0]) {
-        const [a,v]=keys[i-1], [b,v2]=keys[i];
-        return v+(v2-v)*blend((t-a)/(b-a));
-      }
-    }
-    return keys[keys.length-1][1];
-  }
+  const amount=(t,keys)=>StagePhysics.curve(keys,t);
   const windKeys=[[0,0],[.13,.22],[.41,1],[.48,1],[.64,0],[1,0]];
   const strikeKeys=[[0,0],[.48,0],[.645,1],[.70,.96],[.84,.23],[.95,0],[1,0]];
   const secondKeys=[[0,0],[.44,0],[.54,.65],[.63,0],[.72,1],[.87,.18],[1,0]];
@@ -324,12 +317,12 @@ const FighterRig = (() => {
     const intent=[[0,0],[.38,-.47],[.46,-.49],[.60,1.23],[.68,.99],[.87,0],[1.55,0]];
     const angles=[0];
     let a=0,v=0;
-    for(let i=1;i<=186;i++) {
-      v+=((amount(i/120,intent)-a)*388-18*v)/120;
-      a+=v/120;angles.push(a);
+    for(let i=1;i<=372;i++) {
+      v+=((amount(i/240,intent)-a)*388-18*v)/240;
+      a+=v/240;angles.push(a);
     }
     return t=>{
-      const n=Math.min(angles.length-1,t*120),i=Math.floor(n);
+      const n=Math.min(angles.length-1,t*240),i=Math.floor(n);
       return angles[i]+((angles[i+1]??angles[i])-angles[i])*(n-i);
     };
   })();
@@ -358,7 +351,71 @@ const FighterRig = (() => {
       c.restore();
     }
   }
-  function paint(parts,c,t,idle,reaction,elapsed=t,ground=null) {
+  // When a fighter loses their grip or guard, gravity lowers the weapon
+  // around its arm joint until the shaft or blade would meet the floor.
+  function limbOutline(parts,id) {
+    parts.limbEdges??={};
+    return parts.limbEdges[id]??=StagePhysics.outline(parts[id]).map(([x,y])=>[x*parts.w,y*parts.h]);
+  }
+  function restingArm(parts,id,pivot,ground) {
+    parts.restAngles??={};
+    if(id in parts.restAngles) return parts.restAngles[id];
+    const {w,h}=parts,[px,py]=pivot,turn=ground.endTurn;
+    const depth=ground.endDepth-(px-w/2)*Math.sin(turn)-(py-h/2)*Math.cos(turn);
+    const points=limbOutline(parts,id).map(([x,y])=>[x-px,y-py]);
+    let best=Infinity,angle=0;
+    for(let deg=-173;deg<=173;deg+=2) {
+      const a=deg*Math.PI/180,s=Math.sin(turn+a),c=Math.cos(turn+a);
+      let energy=0,weight=0,penetration=0;
+      for(const [x,y] of points) {
+        const load=Math.max(1,Math.hypot(x,y)),dy=x*s+y*c,dx=x*c-y*s;
+        energy+=load*((depth-dy)**2+Math.max(0,dx)*h*.36);
+        weight+=load;penetration=Math.max(penetration,dy-depth);
+      }
+      const cost=energy/Math.max(1,weight)+penetration**2*55+(a*h*.035)**2;
+      if(cost<best) {best=cost;angle=a;}
+    }
+    return parts.restAngles[id]=angle;
+  }
+  function lowerArm(parts,id,pivot,ground,from) {
+    const target=from+(restingArm(parts,id,pivot,ground)-from)*ground.limp;
+    const [px,py]=pivot,points=limbOutline(parts,id),sn=Math.sin(ground.rotation),cs=Math.cos(ground.rotation);
+    const jointX=(px-parts.w/2)*cs-(py-parts.h/2)*sn;
+    const jointY=(px-parts.w/2)*sn+(py-parts.h/2)*cs;
+    function penetration(a) {
+      const c=Math.cos(ground.rotation+a),s=Math.sin(ground.rotation+a);
+      let error=0;
+      for(const [x,y] of points) {
+        const wx=jointX+(x-px)*c-(y-py)*s,wy=jointY+(x-px)*s+(y-py)*c;
+        error=Math.max(error,wy-ground.depth,wx-ground.right,ground.left-wx);
+      }
+      return error;
+    }
+    const last=ground.angles[id]??from;
+    let best=target,cost=8*penetration(target)+Math.abs(last-target);
+    // The butt of a pike can hit first. Let it pivot in the hands as the
+    // knees fold, keeping the shaft on the same side of its contact point.
+    if(penetration(target)>.3) for(const sign of [-1,1]) {
+      let previous=target;
+      for(let i=1;i<=60;i++) {
+        let a=target+sign*i*Math.PI/60;
+        const excess=penetration(a);
+        if(excess<.3) {
+          for(let j=0;j<5;j++) {
+            const mid=(a+previous)/2;
+            if(penetration(mid)<.3) a=mid;else previous=mid;
+          }
+        }
+        const score=8*excess+Math.abs(a-target)+.8*Math.abs(a-last);
+        if(score<cost) {best=a;cost=score;}
+        if(excess<.3) break;
+        previous=a;
+      }
+    }
+    ground.angles[id]=best;
+    return best;
+  }
+  function paint(parts,c,t,idle,reaction,elapsed=t,ground=null,armsOnly=false) {
     const {rig,w,h}=parts;
     const pos=([x,y])=>[x*w/100,y*h/100];
     const wind=idle ? .31*Math.sin(Math.PI*t)**2 : amount(t,windKeys) + reaction;
@@ -385,9 +442,7 @@ const FighterRig = (() => {
       c.drawImage(part,-p[0],-p[1]);
       c.restore();
     }
-    if(ground && !parts.boots) parts.boots=findBoots(parts);
-    if(ground && parts.boots.length) paintBoots(parts,c,ground);
-    else c.drawImage(parts.body,0,0);
+    if(!armsOnly) c.drawImage(parts.body,0,0);
     if (rig.rear) {
       const crossbow=rig===rigs['4s'];
       const draw=idle ? wind : amount(t,[[0,0],[.11,-.55],[.40,1],[.47,1],[.52,.1],[.63,0],[1,0]]);
@@ -400,9 +455,12 @@ const FighterRig = (() => {
       const extension=(crossbow?.007:.025)*w*draw;
       const tipFlex=(crossbow?.013:.044)*w*draw;
       const rearGrip=pos(rig.rear.grip);
+      const shoulder=[Math.max(w*.43,front[0]),front[1]];
+      const lower=ground ? lowerArm(parts,'main',shoulder,ground,0) : 0;
       c.save();
+      c.translate(...shoulder);c.rotate(lower);c.translate(-shoulder[0],-shoulder[1]);
       c.translate(...front);
-      c.rotate(reaction*.28);
+      c.rotate(reaction*.28*(ground ? 1-ground.limp : 1));
       c.translate(-front[0],-front[1]);
       // A bending stave is a continuous engraving. Each horizontal strip
       // bends by its distance from the bow hand, leaving the grip rigid.
@@ -447,11 +505,18 @@ const FighterRig = (() => {
         c.restore();
       }
       c.restore();
-      reach(parts.rear,rig.rear,rearGrip,[rearGrip[0]+handOffset,rearGrip[1]-(draw*.012+reaction*.065)*h]);
+      const hand=[rearGrip[0]+handOffset,rearGrip[1]-(draw*.012+reaction*.065)*h];
+      if(ground) {
+        const pivot=pos(rig.rear.pivot);
+        const relaxed=rotate(rearGrip,pivot,lowerArm(parts,'rear',pivot,ground,0));
+        for(let i=0;i<2;i++) hand[i]+=(relaxed[i]-hand[i])*ground.limp;
+      }
+      reach(parts.rear,rig.rear,rearGrip,hand);
       return;
     }
     const rad=Math.PI/180;
-    const angle=(rig.main.wind*wind+rig.main.strike*hit)*rad;
+    const strikeAngle=(rig.main.wind*wind+rig.main.strike*hit)*rad;
+    const angle=ground ? lowerArm(parts,'main',pos(rig.main.pivot),ground,strikeAngle) : strikeAngle;
     if (parts.weight) {
       const pivot=pos(rig.main.pivot);
       const grip=rotate(pos([25.2,45.2]),pivot,angle);
@@ -477,11 +542,18 @@ const FighterRig = (() => {
     }
     if (parts.other) {
       const grip=pos(rig.other.grip);
-      reach(parts.other,rig.other,grip,rotate(grip,pos(rig.main.pivot),angle));
+      const target=rotate(grip,pos(rig.main.pivot),angle);
+      if(ground) {
+        const rest=rotate(grip,pos(rig.other.pivot),restingArm(parts,'other',pos(rig.other.pivot),ground));
+        for(let i=0;i<2;i++) target[i]+=(rest[i]-target[i])*ground.limp;
+      }
+      reach(parts.other,rig.other,grip,target);
     }
     if (parts.second) {
       const backhand=idle?0:amount(t,secondKeys);
-      turn(parts.second,rig.second,(rig.second.wind*wind+rig.second.strike*backhand)*rad);
+      const turnAngle=(rig.second.wind*wind+rig.second.strike*backhand)*rad;
+      const lowered=ground ? lowerArm(parts,'second',pos(rig.second.pivot),ground,turnAngle) : turnAngle;
+      turn(parts.second,rig.second,lowered);
     }
     if (parts.knives) {
       c.save();
@@ -496,72 +568,22 @@ const FighterRig = (() => {
 
   const active=new WeakMap();
   const padding=.27;
-  // Find two separate boots beneath the coat. A continuous robe keeps its
-  // original silhouette. Each boot turns about its own painted knee.
-  function findBoots(parts) {
-    const {w,h,body}=parts;
-    const rgba=body.getContext('2d').getImageData(0,0,w,h).data;
-    const solid=(x,y)=>rgba[(y*w+x)*4+3]>100;
-    for(let row=.70;row<.85;row+=.025) {
-      const y=Math.round(h*row),runs=[];
-      let left=-1,right=-1;
-      for(let x=0;x<w+Math.ceil(w*.03);x++) {
-        if(x<w && solid(x,y)) {if(left<0) left=x;right=x;}
-        if(left>=0 && x-right>w*.025) {
-          if(right-left>w*.035) runs.push([left,right]);
-          left=-1;
-        }
-      }
-      if(runs.length!==2 || runs[1][0]-runs[0][1]<w*.045) continue;
-      const split=Math.round((runs[1][0]+runs[0][1])/2);
-      // Reject a split that would sever a crossed ankle further down.
-      let clear=true;
-      for(let j=y+1;j<h;j+=3) if(solid(split,j)) {clear=false;break;}
-      if(!clear) continue;
-      return runs.map(([x1,x2],i)=>{
-        const x=i ? split : 0, width=i ? w-split : split;
-        const print=canvas(width,h-y);
-        print.getContext('2d').drawImage(body,x,y,width,h-y,0,0,width,h-y);
-        const px=(x1+x2)/2;
-        const points=StagePhysics.outline(print).map(([u,v])=>[x+u*width-px,v*(h-y)]);
-        return {x,width,y,px,points};
-      });
-    }
-    return [];
-  }
-
-  function paintBoots(parts,c,ground) {
-    const {body,h,w,boots}=parts;
-    const sn=Math.sin(ground.rotation),cs=Math.cos(ground.rotation);
-    for(const {x,width,y,px,points} of boots) {
-      const clearance=ground.depth-((px-w/2)*sn+(y-h/2)*cs);
-      const maxAngle=-1.1*blend((ground.rotation-.24)/1.32);
-      let angle=0;
-      for(let n=1;n<=18;n++) {
-        const next=maxAngle*n/18,bearing=ground.rotation+next;
-        const bx=Math.sin(bearing),by=Math.cos(bearing);
-        if(points.some(([u,v])=>u*bx+v*by>clearance)) break;
-        angle=next;
-      }
-      c.save();c.translate(px,y);c.rotate(angle);
-      c.drawImage(body,x,y,width,h-y,x-px,0,width,h-y);c.restore();
-    }
-    const seam=Math.min(h,boots[0].y+h*.013);
-    c.drawImage(body,0,0,w,seam,0,0,w,seam);
-  }
-
   function animate(mount,id,mode,duration=900,ending=null) {
     active.get(mount)?.cancel();
     const img=mount?.querySelector('img');
     if (!img || !rigs[id]) return {finished:Promise.resolve(), cancel(){}};
-    let frame, surface, observer, done=false, complete;
+    let frame, surface, observer, stopFall, pendingFall, paintFall, done=false, complete;
     const finished=new Promise(resolve=>{complete=resolve;});
-    const animation={finished,cancel};
+    const animation={finished,cancel,collapse(start,impact) {
+      pendingFall={start,impact};
+      if(paintFall) paintFall();
+    }};
     active.set(mount,animation);
     function cancel() {
       if (done) return;
       done=true;
       cancelAnimationFrame(frame);
+      stopFall?.();
       observer?.disconnect();
       surface?.remove();
       img.classList.remove('rig-underprint');
@@ -593,6 +615,14 @@ const FighterRig = (() => {
       img.classList.add('rig-underprint');
       const start=performance.now();
       const slot=mount.closest('.guardian-opponent'),stage=slot?.parentElement;
+      paintFall=()=>{
+        cancelAnimationFrame(frame);
+        const {start:hit,impact}=pendingFall;
+        const initial=(hit-start-duration-160)/520;
+        const arms=(brush,t,ground)=>paint(parts,brush,1,false,-.72*blend(initial+t/.52),
+          (hit-start+t*1000)/duration,ground,true);
+        stopFall=FallRig.play(stage,slot,parts,arms,hit,impact);
+      };
       function draw(now) {
         if (done || !mount.isConnected) { cancel(); return; }
         const elapsed=now-start;
@@ -600,37 +630,25 @@ const FighterRig = (() => {
         const aftermath=ending ? inRange((elapsed-duration-160)/520,0,1) : 0;
         const reaction=(ending==='victory' ? .78 : -.72)*aftermath*aftermath*(3-2*aftermath);
         c.clearRect(-extraX,-extraY,surface.width,surface.height);
-        let ground=null;
-        if(slot && slot.style.transformOrigin) {
-          const matrix=new DOMMatrixReadOnly(getComputedStyle(slot).transform);
-          const fit=Math.min(mount.clientWidth/w,mount.clientHeight/h);
-          const centre=slot.offsetTop+slot.clientHeight-fit*h/2+matrix.f;
-          ground={rotation:Math.atan2(matrix.b,matrix.a),depth:(stage.clientHeight*.92-centre)/fit};
-        }
-        paint(parts,c,t,mode==='idle',reaction,elapsed/duration,ground);
-        if (t<1 || (ending && (aftermath<1 || (ending==='fallen' && elapsed<duration+1510)))) frame=requestAnimationFrame(draw);
+        paint(parts,c,t,mode==='idle',reaction,elapsed/duration);
+        if (t<1 || (ending && aftermath<1)) frame=requestAnimationFrame(draw);
         else if (ending) complete();
         else cancel();
       }
-      draw(start);
+      if(pendingFall) paintFall(); else draw(start);
     }
     if (img.complete && img.naturalWidth) begin();
     else img.decode().then(begin,cancel);
     return animation;
   }
-  function landingProfile(img,id) {
-    if (!img.naturalWidth) return {w:1,h:1.25,points:[[-.01,.46],[.49,.01],[.94,.47],[.8,.97],[.25,.99]]};
-    const parts=prepare(img,id);
-    if (parts.landing) return parts.landing;
-    const {w,h}=parts, pad=.27, scale=96/Math.max(w,h);
-    const print=canvas(Math.ceil(w*(1+pad*2)*scale),Math.ceil(h*(1+pad*2)*scale));
-    const c=print.getContext('2d');
-    c.scale(scale,scale);c.translate(w*pad,h*pad);
-    paint(parts,c,1,false,-.72);
-    const points=StagePhysics.outline(print).map(([x,y])=>
-      [x*print.width/(w*scale)-pad,y*print.height/(h*scale)-pad]);
-    parts.landing={w,h,points};
-    return parts.landing;
+  function warmNext(room) {
+    for(const img of room.querySelectorAll('.enemy-portrait')) {
+      const id=img.closest('[data-card]')?.dataset.card;
+      if(!id || !img.naturalWidth || cache.has(id+'@'+img.naturalWidth)) continue;
+      FallRig.prepare(prepare(img,id));
+      return true;
+    }
+    return false;
   }
-  return {animate,landingProfile};
+  return {animate,warmNext};
 })();

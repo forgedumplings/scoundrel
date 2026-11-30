@@ -14,7 +14,6 @@
   // Rules return new states, so the real room can stay intact while we try moves.
   let realRoom = null;
   let gesture = null;
-  let recentDeal = null;
 
   function node(tag, className, content) {
     const el = document.createElement(tag);
@@ -219,10 +218,10 @@
     simStatus.hidden = !simulating;
     simStatus.textContent = "";
     if (simulating) {
-      simStatus.textContent = game.status === "playing" ? "Simulating this room · Your real run is paused." :
-        "Simulation finished. Press Simulate again to return to your real room.";
+      simStatus.textContent = game.status === "playing" ? "Practising this room · Your real run is paused." :
+        "Practice finished. Press Practice again to return to your real room.";
     }
-    const reason = simulating ? "Simulation stays in the current room." : DeckGame.skipReason(game);
+    const reason = simulating ? "Practice stays in the current room." : DeckGame.skipReason(game);
     find("[data-skip]").disabled = Boolean(reason);
     find("#scoundrel-skip-detail").textContent = reason;
     find("#scoundrel-card-keys").textContent = GameMenu.tipsEnabled() ?
@@ -261,7 +260,6 @@
   }
   function begin(event,id,face) {
     if (!event.isPrimary || event.button !== 0 || !available(id)) return;
-    if (recentDeal?.slot === face.dataset.slot && performance.now() < recentDeal.until) return;
     cancel();
     face.setPointerCapture?.(event.pointerId);
     startPress({id,face,x:event.clientX,y:event.clientY,pointer:event.pointerId,time:event.timeStamp});
@@ -305,40 +303,34 @@
     return game.hand.flatMap((id,slot) => id && id !== previous[slot] ? [faces.get(id).face] : []);
   }
   function focusNext() {
-    (find(".playing-face:enabled") || find(realRoom ? "[data-simulate]" : "[data-open-menu]")).focus({preventScroll:true});
+    (find(".slot:not([data-in-flight]) .playing-face:enabled") || find(realRoom ? "[data-simulate]" : "[data-open-menu]")).focus({preventScroll:true});
   }
   function play(id,keyboard) {
     if (!available(id)) return;
     const previous = game, c = DeckGame.cards[id], source = faces.get(id).face;
-    const sourceRect = source.getBoundingClientRect(), slot = source.dataset.slot;
+    const sourceRect = source.getBoundingClientRect();
     const result = DeckGame.project(game.player,c);
     const description = changes(game.player,c).map(m => m.chip).join(", ");
-    cancel(); game = DeckGame.play(previous,id,{dealNextRoom: realRoom === null}); render(); save();
-    const action = realRoom ? "Simulated " : "Played ";
-    const nextStep = realRoom && game.status !== "playing" ? ". Turn off Simulate room to play for real." : "";
+    cancel(); TableMotion.finishPlay(root);
+    game = DeckGame.play(previous,id,{dealNextRoom: realRoom === null}); render(); save();
+    const action = realRoom ? "Practised " : "Played ";
+    const nextStep = realRoom && game.status !== "playing" ? ". Press Practice again to play for real." : "";
     announce(action + cardName(c) + ". " + description + ". " + find("[data-progress]").textContent + nextStep);
     const played = game;
-    const read = player => { if (game === played) preview(player); };
-    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,status:played.status,read});
+    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,status:played.status});
+    if (game.room !== previous.room) TableMotion.deal({root,faces:newFaces(previous.hand)});
+    if (keyboard) focusNext();
     const afterAction = () => {
       if (game !== played || root.hasAttribute("data-menu-open")) return;
       if (!realRoom && played.status !== "playing") GameMenu.home();
-      else if (keyboard) focusNext();
     };
     Promise.resolve(finished).then(afterAction);
-    if (game.room !== previous.room) {
-      recentDeal = {slot,until:performance.now()+240};
-      Promise.resolve(finished).then(() => {
-        if (game === played && !root.hasAttribute("data-menu-open")) {
-          TableMotion.deal({root,faces:newFaces(previous.hand),skipped:false});
-        }
-      });
-    }
   }
   function skip() {
     if (!game || realRoom || DeckGame.skipReason(game)) return;
-    cancel(); game = DeckGame.skip(game); RunLedger.skipped(game); render(); save();
-    TableMotion.deal({root,faces:[...faces.values()].map(v=>v.face),skipped:true});
+    cancel(); TableMotion.clear(root);
+    game = DeckGame.skip(game); RunLedger.skipped(game); render(); save();
+    TableMotion.deal({root,faces:[...find(".room-cards").querySelectorAll(".playing-face")]});
     announce("Room skipped. Room " + game.room + ". " + game.deck.length + " in deck.");
   }
   function load() {
@@ -363,15 +355,14 @@
     if (!game || on === Boolean(realRoom)) return;
     if (on && (!GameMenu.simulationEnabled() || game.status !== "playing")) return;
     cancel();
-    recentDeal = null;
     TableMotion.clear(root);
     if (realRoom) {
       game = realRoom;
       realRoom = null;
-      announce("Simulation off. Your real room is ready to play.");
+      announce("Practice off. Your real room is ready to play.");
     } else {
       realRoom = game;
-      announce("Simulation on. Try cards in this room. Your real run is paused.");
+      announce("Practice on. Try cards in this room. Your real run is paused.");
     }
     RunLedger.pause("simulation",Boolean(realRoom));
     render();
@@ -385,7 +376,7 @@
   function retireRun() {
     if (realRoom) setSimulation(false);
     if (game?.status !== "playing") return;
-    cancel(); TableMotion.clear(root); recentDeal = null;
+    cancel(); TableMotion.clear(root);
     game = DeckGame.quit(game);
     save();
   }
@@ -395,9 +386,12 @@
   });
   function newRun() {
     retireRun();
-    cancel(); TableMotion.clear(root); recentDeal = null;
+    cancel(); TableMotion.clear(root);
     game = DeckGame.start(); RunLedger.start(game); save(); render(); focusNext();
-    TableMotion.deal({root,faces:[...faces.values()].map(v=>v.face),skipped:false}); announce("New run. 44 in deck.");
+    TableMotion.deal({root,faces:[...find(".room-cards").querySelectorAll(".playing-face")],onFirst:face=>{
+      if(document.activeElement===document.body && !root.hasAttribute("data-menu-open")) face.focus({preventScroll:true});
+    }});
+    announce("New run. 44 in deck.");
   }
   root.addEventListener("scoundrel:new-run",newRun);
   TableMotion.prepare(root);

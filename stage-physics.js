@@ -1,9 +1,29 @@
 // All distances use the gallery height as 100 units. The miniature and the
 // main gallery therefore share gravity, contact times and material behaviour.
 const StagePhysics = (() => {
-  const step=1/120, floor=92, rad=Math.PI/180;
+  const step=1/240, floor=92, rad=Math.PI/180;
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
   const svgNS='http://www.w3.org/2000/svg';
+
+  // Monotone cubic interpolation carries velocity through intermediate poses
+  // and comes to rest where a limb actually reverses direction.
+  function curve(keys,t,col=1) {
+    if(t<=keys[0][0]) return keys[0][col];
+    let i=1;
+    while(i<keys.length && t>keys[i][0]) i++;
+    if(i===keys.length) return keys[i-1][col];
+    const a=keys[i-1],b=keys[i],span=b[0]-a[0],s=(t-a[0])/span;
+    const slope=(l,r)=>(r[col]-l[col])/(r[0]-l[0]);
+    const tangent=(left,right)=>left*right>0 ? 2*left*right/(left+right) : 0;
+    const v=slope(a,b);
+    const m=i>1 ? tangent(slope(keys[i-2],a),v)*span : 0;
+    const n=i+1<keys.length ? tangent(v,slope(b,keys[i+1]))*span : 0;
+    return a[col]+s*(m+s*(3*(b[col]-a[col])-2*m-n+s*(m+n-2*(b[col]-a[col]))));
+  }
+  function sample(ms,draw) {
+    const count=Math.max(2,Math.ceil(ms*.12));
+    return Array.from({length:count+1},(_,i)=>({offset:i/count,...draw(i/count)}));
+  }
 
   // Sample the outside of the ink in several directions. A transparent
   // corner of a portrait or an inclined blade cannot support its weight.
@@ -74,39 +94,6 @@ const StagePhysics = (() => {
     return frames;
   }
 
-  // A struck fighter tips over the supporting foot. Once it loses purchase,
-  // the centre of mass falls freely until a shoulder or hip takes the load.
-  function topple(stage,slot,profile) {
-    const unit=100/stage.clientHeight, w=slot.clientWidth, h=slot.clientHeight;
-    const fit=Math.min(w/profile.w,h/profile.h), iw=profile.w*fit,ih=profile.h*fit;
-    const points=profile.points.map(([x,y])=>[(x-.5)*iw*unit,(y-.5)*ih*unit]);
-    const cx=(slot.offsetLeft+w/2)*unit, cy=(slot.offsetTop+h-ih/2)*unit;
-    const originY=(h-ih/2)/h*100;
-    let angle=0,spin=1.45,dx=0,dy=0,vy=0,landed=false,impact;
-    let rest=80*rad;
-    for (let a=66;a<=103;a++) {
-      if (support(points,a*rad).y<support(points,rest).y) rest=a*rad;
-    }
-    const frames=[], count=112;
-    for (let i=0;i<=count;i++) {
-      const hit=support(points,angle);
-      dx=clamp(dx,-cx-hit.left+.4,stage.clientWidth*unit-cx-hit.right-.4);
-      if(i%2===0) frames.push({offset:i/count,transform:
-        `translate(${dx/unit/w*100}%,${dy/unit/h*100}%) rotate(${angle/rad}deg)`});
-      if (landed) spin+=((rest-angle)*320-spin*27)*step;
-      else spin+=(7+13*Math.sin(angle))*step;
-      angle+=spin*step;
-      if (!landed && angle>=rest) {
-        angle=rest;spin*=-.095;landed=true;impact={time:(i+1)*step*1000,x:cx+dx+support(points,angle).x};
-      }
-      const sole=support(points,angle);
-      if (!landed) dx+=Math.max(0,spin)*Math.max(2,sole.y)*step*(angle<.32 ? .72 : .19);
-      vy+=520*step;dy+=vy*step;
-      if (cy+dy+sole.y>=floor) {dy=floor-cy-sole.y;vy=0;}
-    }
-    return {frames,originY,duration:count*step*1000,impact};
-  }
-
   function trackGrip(stage) {
     const grip=stage.querySelector('.guardian-weapon');
     const speed={vx:0,vy:0,spin:0};
@@ -164,26 +151,54 @@ const StagePhysics = (() => {
     animations.push(object.animate(frames,{duration:seconds*1000,fill:'both',easing:'linear'}));
   }
 
-  // Track the boot soles, reaching glove and head as their joints change.
-  // The hip can descend under gravity only as far as the lowest contact.
+  // Two fixed-length bones reach a planted ankle. Adjust ankle height for
+  // the engraved sole as the foot rolls from heel to toe.
+  function groundedLeg(leg,hip,x,floorY,bendSide,load) {
+    let footX=x,footY=leg.ankle.y,kx,ky;
+    const mix=(a,b,t)=>a+(b-a)*t;
+    for(let i=0;i<3;i++) {
+      const vx=footX-hip.x,vy=footY-hip.y,len=Math.max(.001,Math.hypot(vx,vy));
+      const d=clamp(len,Math.abs(leg.thigh-leg.shin)+.001,leg.thigh+leg.shin-.001);
+      const along=(d*d+leg.thigh**2-leg.shin**2)/(2*d);
+      const bend=bendSide*Math.sqrt(Math.max(0,leg.thigh**2-along**2));
+      const nx=vx/len,ny=vy/len;
+      kx=hip.x+nx*along+ny*bend;ky=hip.y+ny*along-nx*bend;
+      footX=hip.x+nx*d;footY=hip.y+ny*d;
+      if(i<2) {
+        const rot=Math.atan2(footY-ky,footX-kx)-Math.atan2(leg.ankle.y-leg.knee.y,leg.ankle.x-leg.knee.x);
+        let below=0;
+        for(const p of leg.sole) below=Math.max(below,p.x*Math.sin(rot)+p.y*Math.cos(rot));
+        footX=x;footY=floorY-below;
+      }
+    }
+    kx=mix(leg.knee.x,kx,load);ky=mix(leg.knee.y,ky,load);
+    footX=mix(leg.ankle.x,footX,load);footY=mix(leg.ankle.y,footY,load);
+    return {
+      thigh:Math.atan2(ky-hip.y,kx-hip.x)-Math.atan2(leg.knee.y-leg.hip.y,leg.knee.x-leg.hip.x),
+      shin:Math.atan2(footY-ky,footX-kx)-Math.atan2(leg.ankle.y-leg.knee.y,leg.ankle.x-leg.knee.x)
+    };
+  }
+
   function fallingPlayer(stage,start,onLanding) {
     const player=stage.querySelector('.guardian-player'), figure=stage.querySelector('.guardian-figure');
+    const grab=name=>stage.querySelector('.guardian-'+name);
+    function leg(name,points,sole) {
+      const [hip,knee,ankle]=points.map(([x,y])=>({x,y}));
+      return {upper:grab(name+'-leg'),lower:grab(name+'-shin'),hip,knee,ankle,
+        thigh:Math.hypot(knee.x-hip.x,knee.y-hip.y),shin:Math.hypot(ankle.x-knee.x,ankle.y-knee.y),
+        sole:sole.map(([x,y])=>({x:x-ankle.x,y:y-ankle.y}))};
+    }
+    const legs=[leg('rear',[[35,40],[22,52],[13,72]],[[9.6,78],[16,79],[17,75]]),
+      leg('lead',[[42,40],[52.5,52.5],[56.8,71]],[[54,76],[61,77],[66.5,76.6]])];
     const contacts=[
-      ['rear-shin',[[9.6,78],[16,79],[20,54]]],
-      ['lead-shin',[[54,76],[66.5,76.6],[54,53]]],
-      ['torso',[[47.8,5.4],[49.8,12.1],[46,22],[44,39]]],
+      ['torso',[[47.8,5.4],[49.8,12.1],[46,22],[44,39],[37,42]]],
       ['wrist',[[-2,4],[2.1,5.6]]],['forearm',[[3.1,10]]],['offhand',[[56,26],[55,31]]]
-    ].map(([name,points])=>[stage.querySelector('.guardian-'+name),points]);
-    let time=0,drop=0,velocity=0,frame,landed=false;
+    ].map(([name,points])=>[grab(name),points]);
+    const tumble=[[0,0],[.10,-4],[.23,6],[.35,14],[.48,31],[.64,67],[.75,89],[.82,86],[1,92]];
+    let frame,landed=false;
     function draw(now) {
-      const t=Math.max(0,(now-start)/1000);
-      const dt=Math.min(.045,Math.max(0,t-time));time=t;
-      const impact=.74;
-      const after=Math.max(0,t-impact);
-      const angle=t<impact ? -5*Math.sin(Math.PI*Math.min(1,t/.35))+88*(t/impact)**2 :
-        88+4.5*(1-Math.exp(-8*after))+3*Math.exp(-10*after)*Math.sin(21*after);
-      const a=angle*rad, sn=Math.sin(a),cs=Math.cos(a);
-      const dx=7*Math.min(1,t/impact)**2;
+      const t=clamp((now-start)/1000,0,1.15),a=curve(tumble,t)*rad,sn=Math.sin(a),cs=Math.cos(a);
+      const dx=8*(1-Math.exp(-4*t));
       const rect=stage.getBoundingClientRect(), base=player.getScreenCTM();
       const floorY=new DOMPoint(rect.left,rect.top+rect.height*floor/100).matrixTransform(base.inverse()).y;
       const inverse=figure.getScreenCTM().inverse();
@@ -196,17 +211,26 @@ const StagePhysics = (() => {
           if (h>lowest) {lowest=h;strikeX=37+(p.x-37)*cs-(p.y-42)*sn;}
         }
       }
-      velocity+=495*dt;drop+=velocity*dt;
-      if (drop>=floorY-lowest) {drop=floorY-lowest;velocity=0;}
-      figure.style.transform='translate('+dx+'px,'+drop+'px) rotate('+angle+'deg)';
-      if (!landed && t>=impact && floorY-lowest-drop<.6) {
-        landed=true;
-        onLanding((new DOMPoint(strikeX+dx,floorY).matrixTransform(base).x-rect.left)/rect.width*100);
+      const free=7*t+127*t*t,drop=Math.min(free,floorY-lowest);
+      figure.style.transform='translate('+dx+'px,'+drop+'px) rotate('+a+'rad)';
+      for(const [i,l] of legs.entries()) {
+        const hip={x:37+dx+(l.hip.x-37)*cs-(l.hip.y-42)*sn,y:42+drop+(l.hip.x-37)*sn+(l.hip.y-42)*cs};
+        const slide=curve([[0,0],[.22,0],[.78,1],[1,1]],t);
+        const footX=l.ankle.x+(37+dx-(i ? 21 : 33)-l.ankle.x)*slide;
+        const pose=groundedLeg(l,hip,footX,floorY,1,Math.min(1,t/.12));
+        l.upper.style.transform='rotate('+(pose.thigh-a)+'rad)';
+        l.lower.style.transform='rotate('+(pose.shin-pose.thigh)+'rad)';
       }
-      if (t<1.45) frame=requestAnimationFrame(draw);
+      if(!landed && free>=floorY-lowest) {
+        landed=true;onLanding((new DOMPoint(strikeX+dx,floorY).matrixTransform(base).x-rect.left)/rect.width*100);
+      }
+      if(t<1.15) frame=requestAnimationFrame(draw);
     }
     frame=requestAnimationFrame(draw);
-    return ()=>{cancelAnimationFrame(frame);figure.style.removeProperty('transform');};
+    return ()=>{
+      cancelAnimationFrame(frame);figure.style.removeProperty('transform');
+      for(const l of legs) {l.upper.style.removeProperty('transform');l.lower.style.removeProperty('transform');}
+    };
   }
 
   // The upper right clasp is tucked beneath the coat. Sample the cloth in
@@ -246,12 +270,13 @@ const StagePhysics = (() => {
       const pin=new DOMPoint(r,seam).matrixTransform(pose);
       let cx=pin.x,cy=pin.y;
       const dt=prior ? Math.min(.04,(now-prior)/1000) : 0;
+      const steps=Math.max(1,Math.ceil(dt*480)),tick=dt/steps;
       // The fabric can hinge at the clasp before its free edge settles.
       const bend=depth=>angle*(1-fall)+(.32-.68*depth)*fall;
-      for(let s=0;s<4;s++) {
+      for(let s=0;s<steps;s++) {
         const rest=-angle*.40-fall*.95;
-        featherSpeed+=((rest-featherAngle)*95-13*featherSpeed)*dt/4;
-        featherAngle+=featherSpeed*dt/4;
+        featherSpeed+=((rest-featherAngle)*95-13*featherSpeed)*tick;
+        featherAngle+=featherSpeed*tick;
       }
       plume.style.transform='rotate('+featherAngle+'rad)';
       for(let i=count;i>=0;i--) {
@@ -268,8 +293,7 @@ const StagePhysics = (() => {
           const across=(p.y-seam)*thickness;
           const tx=cx-across*Math.sin(panel),ty=cy+across*Math.cos(panel);
           if (!prior || i===count) {p.px=tx;p.py=ty;}
-          else for(let s=0;s<4;s++) {
-            const tick=dt/4;
+          else for(let s=0;s<steps;s++) {
             p.vx+=((tx-p.px)*k-p.vx*drag)*tick;
             p.vy+=((ty-p.py)*k-p.vy*drag)*tick;
             p.px+=p.vx*tick;p.py+=p.vy*tick;
@@ -321,5 +345,5 @@ const StagePhysics = (() => {
     };
     print.src=item.image;
   }
-  return {outline,topple,trackGrip,looseWeapon,prepareWeapon,fallingPlayer,followCloak};
+  return {curve,sample,groundedLeg,outline,trackGrip,looseWeapon,prepareWeapon,fallingPlayer,followCloak};
 })();

@@ -24,6 +24,7 @@
 #scoundrel-card-table .encounter-cast .guardian-opponent {bottom:8%; right:8%; width:45%; height:79%;}
 #scoundrel-card-table .duel-enemy .duel-print {object-position:center bottom;}
 .fallen-steel {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.encounter-fall {position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
 .guardian-stage[data-released] .guardian-weapon {visibility:hidden;}
 #scoundrel-card-table .encounter-cast .duel-enemy {filter:drop-shadow(0 2px 1px #60482e44);}
 .encounter-cast .duel-missile {width:9%;height:2.3%;}

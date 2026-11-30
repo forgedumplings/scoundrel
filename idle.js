@@ -11,9 +11,12 @@
   let current = null;
   let pose = null;
   let timer;
+  let warm;
 
   function stop() {
     clearTimeout(timer);
+    if(warm) window.cancelIdleCallback(warm);
+    warm=0;
     const previous = pose;
     pose = null;
     current?.removeAttribute('data-idling');
@@ -28,8 +31,18 @@
 
   function schedule(delay = 950 + Math.random() * 650) {
     stop();
-    if (canAct()) timer = setTimeout(next, delay);
+    if (canAct()) {warmCards();timer = setTimeout(next, delay);}
   }
+
+  function warmCards() {
+    if(warm || !window.requestIdleCallback || !canAct() || current) return;
+    warm=window.requestIdleCallback(deadline=>{
+      warm=0;
+      if(!canAct() || current) return;
+      if(deadline.timeRemaining()<12 || FighterRig.warmNext(room)) warmCards();
+    });
+  }
+  room.addEventListener('load',warmCards,true);
 
   function next() {
     if (!canAct()) return;

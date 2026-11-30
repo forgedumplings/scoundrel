@@ -256,38 +256,30 @@ body > #scoundrel-card-table {
 #scoundrel-card-table[data-no-run] .table-content { visibility:hidden; }
 #scoundrel-card-table .room-tools {
   display:grid;
-  grid-template-columns:minmax(max-content,1fr) auto auto auto;
-  grid-template-areas:"room simulate skip menu";
-  align-items:center;
-  gap:8px;
-  border:0;
-  padding:0 0 12px;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center; gap:8px; border:0; padding:0 0 12px;
 }
-#scoundrel-card-table .room-actions { display:contents; }
-#scoundrel-card-table .room-meta { grid-area:room; justify-self:start; text-shadow:0 1px 3px #160912; }
-#scoundrel-card-table [data-open-menu] { grid-area:menu; }
-#scoundrel-card-table [data-skip] { grid-area:skip; }
-#scoundrel-card-table .room-tools [data-simulate] { grid-area:simulate; }
-#scoundrel-card-table .room-tools :is([data-simulate],[data-skip]) {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:40px;
-  padding:4px 13px;
-  border:1px solid #c4a07599;
-  border-radius:5px;
-  background:#42212e;
-  color:var(--ivory);
-  font:500 14px Georgia,serif;
-  white-space:nowrap;
+#scoundrel-card-table .room-meta {justify-self:start; text-shadow:0 1px 3px #160912;}
+#scoundrel-card-table .room-actions {display:flex; align-items:center; gap:5px;}
+#scoundrel-card-table .room-actions button {
+  box-sizing:border-box; display:inline-flex; gap:6px; align-items:center; justify-content:center;
+  width:clamp(86px,9cqw,106px); height:44px; padding:3px 6px;
+  border:1px solid #b99a69; border-radius:5px; color:var(--ivory);
+  background:linear-gradient(145deg,#56313d,#311923);
+  box-shadow:inset 0 0 0 2px #42222e,inset 0 0 0 3px #aa815136;
+  font:500 14px/1 Georgia,serif; white-space:nowrap;
 }
-#scoundrel-card-table .room-tools :is([data-simulate],[data-skip]):enabled:hover { background:#5e3541; }
-#scoundrel-card-table .room-tools :is([data-simulate],[data-skip]):disabled {
-  color:#d2bdb7; border-color:#a18a795e; background:#261921;
+#scoundrel-card-table .room-actions svg {
+  width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6;
+  stroke-linecap:round; stroke-linejoin:round; color:#e4c18c;
 }
-#scoundrel-card-table .room-tools [data-simulate][aria-pressed="true"] {
-  background:#e9ca91; color:#38202b; border-color:#ffdfa5;
+#scoundrel-card-table .room-actions button:enabled:hover {background:#603645;}
+#scoundrel-card-table .room-actions button:focus-visible {outline:2px solid #ffdf98;outline-offset:-4px;}
+#scoundrel-card-table .room-actions button:disabled {opacity:.55;}
+#scoundrel-card-table .room-actions button[aria-pressed="true"] {
+  background:#e9ca91; color:#38202b; border-color:#ffdfa5; box-shadow:inset 0 0 0 2px #bd9259;
 }
+#scoundrel-card-table .room-actions button[aria-pressed="true"] svg {color:inherit;}
 #scoundrel-card-table[data-simulating] .stat-rail { outline:1px dashed #e0b97d; outline-offset:-3px; }
 #scoundrel-card-table .stat-rail .stat { position:relative; }
 #scoundrel-card-table .stat-rail .stat-delta {
@@ -319,8 +311,6 @@ body > #scoundrel-card-table {
     row-gap:9px; padding:clamp(10px,2.8cqw,22px);
   }
   #scoundrel-card-table .room-tools { min-height:44px; padding:0; gap:6px; }
-  #scoundrel-card-table .room-tools :is([data-simulate],[data-skip],[data-open-menu]) { min-height:44px; }
-  #scoundrel-card-table .room-tools :is([data-simulate],[data-skip]) { padding-inline:10px; }
   #scoundrel-card-table .stat-rail { margin:0; padding:5px 0; }
   #scoundrel-card-table .stat-rail .stat { padding-inline:8px; }
   #scoundrel-card-table .stat-rail .stat-values { display:block; }
@@ -393,20 +383,15 @@ body > #scoundrel-card-table {
 }
 @container cardtable (max-width:355px) {
   #scoundrel-card-table .table-content { --card-ratio:.82; --card-gap:10px; row-gap:7px; padding:10px; }
-  #scoundrel-card-table .room-tools { gap:0 4px; }
-  #scoundrel-card-table .room-tools .game-menu-launch { gap:5px; padding-inline:6px; font-size:13px; }
-  #scoundrel-card-table .room-meta, #scoundrel-card-table .deck-read { white-space:nowrap; }
-  #scoundrel-card-table .room-tools :is([data-simulate],[data-skip]) { padding-inline:7px; font-size:13px; }
 }
-@container cardtable (max-width:382px) {
-  #scoundrel-card-table .room-tools {
-    grid-template-areas:"room room menu" "simulate skip menu";
-    grid-template-columns:max-content max-content minmax(max-content,1fr);
-    justify-content:start; row-gap:4px; column-gap:7px;
+@container cardtable (max-width:560px) {
+  #scoundrel-card-table .room-actions {gap:4px;}
+  #scoundrel-card-table .room-actions button {
+    width:clamp(54px,15cqw,75px); flex-direction:column; gap:3px; font-size:12px;
   }
-  #scoundrel-card-table .room-meta {flex-direction:row; align-items:center; gap:8px; white-space:nowrap;}
-  #scoundrel-card-table .room-meta .meta-dot {display:inline;}
-  #scoundrel-card-table .room-tools [data-open-menu] {justify-self:end;}
+  #scoundrel-card-table .room-actions svg {width:16px;height:16px;}
+  #scoundrel-card-table .room-meta {white-space:nowrap;}
+
 }
 }
 @media (orientation:landscape) and (max-height:490px) {

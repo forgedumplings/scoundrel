@@ -1,6 +1,5 @@
 /* The animated duplicate keeps the actual card's print while the room updates. */
-#scoundrel-card-table .fx-card-shell > .playing-face,
-#scoundrel-card-table .fx-deal-shell > .playing-face {
+#scoundrel-card-table .fx-card-shell > .playing-face {
   display: block;
   width: 100%;
   height: 100%;
@@ -17,7 +16,15 @@
 }
 /* A refill can start on the third play. Keep that play in the foreground. */
 .fx-layer .table-fx { z-index: 1; }
-#scoundrel-card-table .slot.fx-awaiting-strike { visibility: hidden; }
+#scoundrel-card-table .slot[data-in-flight] { visibility:hidden; }
+.fx-card-back {
+  box-sizing:border-box; border:2px solid #f2dba9; border-radius:6%;
+  box-shadow:inset 0 0 0 2px #682e40,inset 0 0 0 3px #cba471,0 2px 6px #170c1899;
+  background:repeating-linear-gradient(48deg,transparent 0 8px,#cba47157 8px 9px),
+    repeating-linear-gradient(-48deg,transparent 0 8px,#cba47157 8px 9px),#633143;
+  display:grid; place-items:center;
+}
+.fx-card-back::after {content:"♠";font:normal clamp(18px,4vw,44px) Georgia,serif;color:#e7ca93;}
 .table-fx .fx-actor {
   width: clamp(66px, 8cqw, 94px);
   height: clamp(66px, 8cqw, 94px);

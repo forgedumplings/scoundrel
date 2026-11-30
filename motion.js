@@ -2,8 +2,7 @@ const TableMotion = (() => {
   const active = new WeakMap();
   const deals = new WeakMap();
   const symbols = {club:'♣',spade:'♠',diamond:'♦',heart:'♥',joker:'★'};
-  const ease = 'cubic-bezier(.22,.63,.3,1)';
-  const pace = 1.35;
+  const itemPace = .675;
   const motionKey = 'scoundrel-web.full-motion.v1';
   let motionPreference = null;
   try { motionPreference = localStorage.getItem(motionKey); } catch { /* Use the default for this visit. */ }
@@ -33,8 +32,16 @@ const TableMotion = (() => {
   function pose(offset,point,angle=0,scale=1,opacity=1) {
     return {offset,opacity,transform:`translate(${point.x}px,${point.y}px) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`};
   }
-  function move(node,frames,duration,delay=0) {
-    return node.animate(frames,{duration:duration*pace,delay:delay*pace,easing:'linear',fill:'both'});
+  function waypoint(offset,point,angle=0,scale=1,opacity=1) {
+    return [offset,point.x,point.y,angle,scale,opacity];
+  }
+  function move(node,keys,duration,delay=0) {
+    const length=duration*itemPace;
+    const frames=StagePhysics.sample(length,t=>{
+      const v=col=>StagePhysics.curve(keys,t,col);
+      return pose(t,{x:v(1),y:v(2)},v(3),v(4),v(5));
+    });
+    return node.animate(frames,{duration:length,delay:delay*itemPace,easing:'linear',fill:'both'});
   }
   function duel(root,source,card,enemy,before,result,duration) {
     const opponent=Guardian.opponent(root);
@@ -75,10 +82,15 @@ const TableMotion = (() => {
       const [x,y]=points[card.id];
       const start={x:box.left-rect.left+(box.width-w)/2+x*w,y:box.bottom-rect.top-h+y*h};
       const block={x:rect.width*(result.blocked || result.breaks ? .425 : .33),y:rect.height*.49};
-      const angle=Math.atan2(block.y-start.y,block.x-start.x)*180/Math.PI;
-      animations.push(arrow.animate([pose(0,start,angle,.65,0),pose(.09,start,angle,.83),
-        pose(.81,between(start,block,.83),angle),pose(.96,block,angle),pose(1,block,angle,.82,0)],
-        {duration:duration*.156,delay:duration*.468,fill:'both',easing:'linear'}));
+      const release=type==='arrow' || type==='bolt' ? .496 : .468;
+      const travel=duration*(.624-release),arc=rect.height*(type==='stone' ? .075 : type==='knife' ? .05 : .019);
+      const dx=block.x-start.x,dy=block.y-start.y;
+      const path=StagePhysics.sample(travel,t=>{
+        const p=between(start,block,t);p.y-=4*arc*t*(1-t);
+        const angle=Math.atan2(dy-4*arc*(1-2*t),dx)*180/Math.PI+(type==='knife' ? 260*t : 0);
+        return pose(t,p,angle,.85+.15*Math.sin(t*Math.PI),Math.min(1,t*16,(1-t)*25));
+      });
+      animations.push(arrow.animate(path,{duration:travel,delay:duration*release,fill:'both',easing:'linear'}));
     }
     // Keep the two fighters and missile on the same clock on a cold draw,
     // when separating the original engraving may take a rendering frame.
@@ -95,7 +107,7 @@ const TableMotion = (() => {
       field.remove();
       delete stage.dataset.dueling;
     }
-    return {cancel};
+    return {cancel,collapse:(start,impact)=>fighter.collapse(start,impact)};
   }
   function cardCopy(source) {
     const copy = source.cloneNode(true);
@@ -117,7 +129,7 @@ const TableMotion = (() => {
     for (const cancel of pending) cancel();
     deals.delete(root);
   }
-  function clear(root) {
+  function finishPlay(root) {
     const current = active.get(root);
     if (current) {
       clearTimeout(current.timer);
@@ -126,6 +138,9 @@ const TableMotion = (() => {
       current.scene.remove();
       active.delete(root);
     }
+  }
+  function clear(root) {
+    finishPlay(root);
     clearDeals(root);
   }
   function prepare(root) {
@@ -154,10 +169,9 @@ const TableMotion = (() => {
     });
     setPreference();
   }
-  function play({root,source,sourceRect,card,before,result,status,read}) {
+  function play({root,source,sourceRect,card,before,result,status}) {
     const layer = root && root.querySelector('.fx-layer');
     if (!layer || !sourceRect || !card || !result) return;
-    clear(root);
     const bounds = layer.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const scene = create('table-fx',layer);
@@ -168,7 +182,7 @@ const TableMotion = (() => {
     const large = full && GameMenu.focusEnabled();
     const terminal = status === 'won' || status === 'lost';
     if (full && (large || card.kind === 'Enemy' || terminal)) {
-      hold.gesture = Encounter.play({root,source,card,before,result,status,large,duel,read});
+      hold.gesture = Encounter.play({root,source,card,before,result,status,large,duel});
       return hold.gesture.finished.then(() => {
         if (active.get(root) === hold) {
           scene.remove();
@@ -181,7 +195,7 @@ const TableMotion = (() => {
       active.delete(root);
       return;
     }
-    hold.timer = setTimeout(()=>{scene.remove();if(active.get(root)===hold) active.delete(root);},2300);
+    hold.timer = setTimeout(()=>{scene.remove();if(active.get(root)===hold) active.delete(root);},1150);
     const inside = (p,padX=27,padY=27) => ({x:clamp(p.x,padX,bounds.width-padX),y:clamp(p.y,padY,bounds.height-padY)});
     const anchor = (name,fallback) => {
       const node = root.querySelector(`[data-stat="${name}"] .stat-value`);
@@ -206,7 +220,7 @@ const TableMotion = (() => {
         node.style.transform = pose(0,target).transform;
         return;
       }
-      move(node,[pose(0,at(target,0,6),0,.95,0),pose(.12,target),pose(.86,target),pose(1,at(target,0,-6),0,.98,0)],775,delay);
+      move(node,[waypoint(0,at(target,0,6),0,.95,0),waypoint(.12,target),waypoint(.86,target),waypoint(1,at(target,0,-6),0,.98,0)],775,delay);
     }
     const power = result.next?.power ?? card.rank;
     if (compactMotion() || !scene.animate) {
@@ -227,7 +241,7 @@ const TableMotion = (() => {
     }
     const center = {x:sourceRect.left-bounds.left+sourceRect.width/2,y:sourceRect.top-bounds.top+sourceRect.height/2};
     const item = typeof ItemArt!=='undefined' ? ItemArt.get(card) : null;
-    move(paper,[pose(0,center),pose(.22,at(center,-2,-11),-4,1.045),pose(.53,at(center,-4,-15),-7,.93,.9),pose(1,at(center,0,-21),-11,.68,0)],520);
+    move(paper,[waypoint(0,center),waypoint(.22,at(center,-2,-11),-4,1.045),waypoint(.53,at(center,-4,-15),-7,.93,.9),waypoint(1,at(center,0,-21),-11,.68,0)],520);
     const actor=create('fx-actor',scene);
     if (item) {
       actor.classList.add('fx-item');
@@ -237,14 +251,14 @@ const TableMotion = (() => {
     const effect = (cls) => create(cls,scene);
     function impact(place,kind,delay,size=1) {
       const ring = effect('fx-impact '+kind);
-      move(ring,[pose(0,place,0,.34*size,0),pose(.17,place,0,.68*size,.98),pose(.48,place,0,1.05*size,.92),pose(1,place,0,1.48*size,0)],335,delay);
+      move(ring,[waypoint(0,place,0,.34*size,0),waypoint(.17,place,0,.68*size,.98),waypoint(.48,place,0,1.05*size,.92),waypoint(1,place,0,1.48*size,0)],335,delay);
     }
     if (card.kind==='Potion') {
       if (!result.healed) {
         actor.classList.add('fx-dry');
         const stop=inside(at(between(raised,hp,.70),0,-8));
-        move(actor,[pose(0,origin,0,.58,0),pose(.22,raised,3,.98),pose(.54,stop,-12),
-          pose(.74,stop,-6,.93,.66),pose(1,at(stop,0,6),0,.80,0)],620,25);
+        move(actor,[waypoint(0,origin,0,.58,0),waypoint(.22,raised,3,.98),waypoint(.54,stop,-12),
+          waypoint(.74,stop,-6,.93,.66),waypoint(1,at(stop,0,6),0,.80,0)],620,25);
         note('No healing',hp,360);
         return;
       }
@@ -252,24 +266,24 @@ const TableMotion = (() => {
       let healingBeat;
       if (card.rank===2) {
         const crest=inside(at(between(raised,hp,.61),0,-35));
-        move(actor,[pose(0,origin,0,.6,0),pose(.2,raised,0,1),pose(.54,crest,4,.94),
-          pose(.77,hp,0,.82),pose(.84,hp,0,1.08,.76),pose(1,hp,0,.35,0)],575,28);
+        move(actor,[waypoint(0,origin,0,.6,0),waypoint(.2,raised,0,1),waypoint(.54,crest,4,.94),
+          waypoint(.77,hp,0,.82),waypoint(.84,hp,0,1.08,.76),waypoint(1,hp,0,.35,0)],575,28);
         healingBeat=465;
       } else {
         const duration=720+(card.rank-3)*23;
         const size=actor.offsetHeight;
         const pour=inside(at(hp,size*.43+8,-30));
         const crest=inside(at(between(raised,pour,.56),0,-22));
-        move(actor,[pose(0,origin,0,.55,0),pose(.16,raised,8,.99),pose(.40,crest,-6,1.01),
-          pose(.53,pour,-16),pose(.64,pour,-74,1.02),pose(.84,pour,-72,1.02),pose(1,at(pour,3,-4),-17,.8,0)],duration,28);
+        move(actor,[waypoint(0,origin,0,.55,0),waypoint(.16,raised,8,.99),waypoint(.40,crest,-6,1.01),
+          waypoint(.53,pour,-16),waypoint(.64,pour,-74,1.02),waypoint(.84,pour,-72,1.02),waypoint(1,at(pour,3,-4),-17,.8,0)],duration,28);
         const spout=inside(at(pour,-size*.38,-size*.11),6,6);
         const drops=Math.ceil(result.healed/2);
         for (let i=0;i<drops;i++) {
           const drop=effect('fx-drop');
           const curve=between(spout,hp,.47);
           const dropSize=.66+life*.48;
-          move(drop,[pose(0,spout,-26,.3,0),pose(.22,between(spout,curve,.6),-18,.8*dropSize),
-            pose(.64,curve,-8,dropSize),pose(1,hp,0,.5,0)],155,28+duration*.61+i*31);
+          move(drop,[waypoint(0,spout,-26,.3,0),waypoint(.22,between(spout,curve,.6),-18,.8*dropSize),
+            waypoint(.64,curve,-8,dropSize),waypoint(1,hp,0,.5,0)],155,28+duration*.61+i*31);
         }
         healingBeat=28+duration*.61+145;
       }
@@ -281,26 +295,25 @@ const TableMotion = (() => {
       const lift=inside(at(raised,0,-weight*20));
       const arc=inside(at(between(lift,gear,.58),12+weight*25,-14-weight*23));
       const socket=inside(at(gear,0,4+weight*6));
-      move(actor,[pose(0,origin,-18-42*weight,.6,0),pose(.19,lift,-12-27*weight,.97),
-        pose(.34,lift,-6-35*weight,1.04),pose(.57,arc,13+weight*22,1.08),
-        pose(.74,socket,2+weight*7,1.03),pose(.84,gear,-4*weight,1),pose(.90,gear,0,.98),
-        pose(1,gear,0,.85,0)],duration,25);
+      move(actor,[waypoint(0,origin,-18-42*weight,.6,0),waypoint(.19,lift,-12-27*weight,.97),
+        waypoint(.34,lift,-6-35*weight,1.04),waypoint(.57,arc,13+weight*22,1.08),
+        waypoint(.74,socket,2+weight*7,1.03),waypoint(.84,gear,-4*weight,1),waypoint(.90,gear,0,.98),
+        waypoint(1,gear,0,.85,0)],duration,25);
       const equipBeat=25+duration*.74;
       for(const tilt of [-18,18]) {
         const band=effect('fx-bind');
         band.style.width=(28+weight*43)+'px';
-        move(band,[pose(0,at(gear,0,5),tilt,1.28,0),pose(.35,at(gear,0,4),tilt,.95,.92),pose(.65,at(gear,0,2),tilt,.78,.8),pose(1,gear,tilt,.58,0)],252,equipBeat-44);
+        move(band,[waypoint(0,at(gear,0,5),tilt,1.28,0),waypoint(.35,at(gear,0,4),tilt,.95,.92),waypoint(.65,at(gear,0,2),tilt,.78,.8),waypoint(1,gear,tilt,.58,0)],252,equipBeat-44);
       }
       impact(gear,'fx-parry',equipBeat,.47+weight*.93);
       note(`Power ${power}`,gear,equipBeat+32);
     }
   }
-  function deal({root,faces,skipped=false}) {
+  function deal({root,faces,onFirst}) {
     if (!root || !faces || !Element.prototype.animate || compactMotion()) return;
-    if (skipped) clear(root);
-    else clearDeals(root);
+    clearDeals(root);
     const layer = root.querySelector('.fx-layer');
-    if (!layer) return;
+    if (!layer || !layer.getClientRects().length) return;
     const bounds = layer.getBoundingClientRect();
     const deck = root.querySelector('.mini-deck')?.getBoundingClientRect();
     const start = deck ? {x:deck.left+deck.width/2-bounds.left,y:deck.top+deck.height/2-bounds.top} : {x:bounds.width*.25,y:bounds.height*.2};
@@ -311,30 +324,38 @@ const TableMotion = (() => {
       if (!face || !face.animate || !root.contains(face)) continue;
       const box=face.getBoundingClientRect();
       const end={x:box.left+box.width/2-bounds.left,y:box.top+box.height/2-bounds.top};
-      const delay=i++*65;
-      // The other choices stay legible at their destinations during the deal.
-      const shell=create('fx-deal-shell',layer);
+      const delay=i++*58;
+      const place=face.parentElement;
+      place.dataset.inFlight='';
+      const shell=create('fx-deal-shell fx-card-back',layer);
       shell.style.width=box.width+'px';
       shell.style.height=box.height+'px';
-      const copy=cardCopy(face);
-      copy.removeAttribute('data-threat');
-      shell.append(copy);
-      const options={duration:520,delay,easing:ease,fill:'both'};
+      const options={duration:350,delay,easing:'linear',fill:'both'};
       const motion=shell.animate([
-        pose(0,start,-13,.12,0),pose(.25,between(start,end,.33),-9,.4),
-        pose(.82,at(end,0,2),1.5,1.015),pose(1,end)
+        {...pose(0,start,-12,.10,0),easing:'ease-out'},
+        {...pose(.12,between(start,end,.12),-15,.25),easing:'cubic-bezier(.25,.45,.26,.98)'},
+        pose(.82,end,0,1),
+        {offset:1,opacity:1,transform:'translate('+end.x+'px,'+end.y+'px) translate(-50%,-50%) scaleX(.02)'}
       ],options);
-      const reveal=face.animate([{opacity:.60},{offset:.82,opacity:.64},{opacity:1}],options);
+      let flip;
       const finish=()=>{
         motion.onfinish=null;
         motion.cancel();
-        reveal.cancel();
+        flip?.cancel();
+        delete place.dataset.inFlight;
         shell.remove();
         pending.delete(finish);
       };
       pending.add(finish);
-      motion.onfinish=finish;
+      motion.onfinish=()=>{
+        shell.remove();
+        delete place.dataset.inFlight;
+        if(onFirst) {onFirst(face);onFirst=null;}
+        flip=face.animate([{transform:'perspective(700px) rotateY(-88deg)'},{transform:'perspective(700px) rotateY(0deg)'}],
+          {duration:115,easing:'cubic-bezier(.2,.67,.32,1)'});
+        flip.onfinish=finish;
+      };
     }
   }
-  return {play,deal,clear,prepare};
+  return {play,deal,clear,finishPlay,prepare};
 })();

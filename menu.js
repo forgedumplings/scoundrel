@@ -27,7 +27,7 @@ const GameMenu = (() => {
       </section>
       <section class="menu-page menu-settings" data-menu-page="settings" hidden>
         <button type="button" class="menu-setting" data-sim-feature aria-pressed="true" aria-labelledby="menu-sim-name" aria-describedby="menu-sim-detail">
-          <span><strong id="menu-sim-name">Simulation</strong><small id="menu-sim-detail">Show the Simulate button on the table.</small></span><i class="menu-switch" aria-hidden="true"></i>
+          <span><strong id="menu-sim-name">Practice rooms</strong><small id="menu-sim-detail">Show the Practice button on the table.</small></span><i class="menu-switch" aria-hidden="true"></i>
         </button>
         <button type="button" class="menu-setting" data-hold-tips aria-pressed="true" aria-labelledby="menu-tips-name" aria-describedby="menu-tips-detail">
           <span><strong id="menu-tips-name">Hold tips</strong><small id="menu-tips-detail">Hold a card for its outcome or a stat for its rule.</small></span><i class="menu-switch" aria-hidden="true"></i>
@@ -45,7 +45,7 @@ const GameMenu = (() => {
         <article><h3>♦ &nbsp;Weapons</h3><p>A diamond equips a weapon. Its power is the damage it can block. A fresh weapon can block any enemy.</p><p>After each block, your weapon can only block a weaker enemy. The weapon limit shows the strongest one you can face next.</p></article>
         <article><h3>A block in action</h3><p>A 6♦ against an 8 blocks six damage. You lose two health, and your weapon limit becomes seven.</p><p>Face another 8 and the weapon breaks. You take all eight damage. Equip a new diamond to reset the limit.</p></article>
         <article><h3>♥ &nbsp;Healing</h3><p>A heart restores its value in health, up to 20. After playing one, fight an enemy or equip a weapon before another heart can heal.</p></article>
-        <article><h3>Skip or simulate</h3><p>Skip an untouched room to shuffle it back into the deck. You can skip once between played rooms, while cards remain to draw.</p><p>Use Simulate on the table to try this room. Switch it off to return to your real hand.</p></article>
+        <article><h3>Skip or practise</h3><p>Skip an untouched room to shuffle it back into the deck. You can skip once between played rooms, while cards remain to draw.</p><p>Use Practice on the table to try this room. Switch it off to return to your real hand.</p></article>
         <article><h3>Card controls</h3><p>Tap to play. With hold tips enabled, hold a card to preview the changes or a stat to read its rule. Release to dismiss.</p><p>On a keyboard, Tab between cards, Enter to play, or hold Space to preview.</p></article>
         <article><h3>Scoring a run</h3><p>Clears rank first, then fewer cards left, higher health, higher attack and shorter active play time. Cards left includes your hand.</p><p>A plus beside a time means timing began mid-run. A quit saves your recap. Simulated plays stay out of it.</p></article>
       </section>

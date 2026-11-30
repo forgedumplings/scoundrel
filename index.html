@@ -7,29 +7,30 @@
   <meta name="description" content="Play Scoundrel, a solo dungeon card game. Equip weapons, manage health, and preview each card before you play.">
   <title>Scoundrel — Dungeon Solitaire</title>
   <link rel="icon" href="./playing-card-joker.webp" type="image/webp">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=9">
   <link rel="stylesheet" href="./enemy-art.css?v=7">
   <link rel="stylesheet" href="./item-art.css?v=3">
-  <link rel="stylesheet" href="./motion-fix.css?v=4">
+  <link rel="stylesheet" href="./motion-fix.css?v=9">
   <link rel="stylesheet" href="./stat-help.css?v=4">
-  <link rel="stylesheet" href="./idle.css?v=6">
+  <link rel="stylesheet" href="./idle.css?v=9">
   <link rel="stylesheet" href="./guardian.css?v=8">
-  <link rel="stylesheet" href="./menu.css?v=7">
-  <link rel="stylesheet" href="./encounter.css?v=8">
+  <link rel="stylesheet" href="./menu.css?v=9">
+  <link rel="stylesheet" href="./encounter.css?v=9">
   <link rel="stylesheet" href="./ledger.css?v=4">
   <script src="./engine.js?v=4" defer></script>
   <script src="./enemy-art.js?v=4" defer></script>
   <script src="./item-art.js?v=6" defer></script>
-  <script src="./stage-physics.js?v=8" defer></script>
-  <script src="./fighter-rig.js?v=8" defer></script>
-  <script src="./guardian.js?v=8" defer></script>
-  <script src="./encounter.js?v=8" defer></script>
-  <script src="./motion.js?v=8" defer></script>
+  <script src="./stage-physics.js?v=9" defer></script>
+  <script src="./fall-rig.js?v=9" defer></script>
+  <script src="./fighter-rig.js?v=9" defer></script>
+  <script src="./guardian.js?v=9" defer></script>
+  <script src="./encounter.js?v=9" defer></script>
+  <script src="./motion.js?v=9" defer></script>
   <script src="./ledger.js?v=4" defer></script>
-  <script src="./menu.js?v=7" defer></script>
-  <script src="./game.js?v=7" defer></script>
+  <script src="./menu.js?v=9" defer></script>
+  <script src="./game.js?v=9" defer></script>
   <script src="./stat-help.js?v=4" defer></script>
-  <script src="./idle.js?v=6" defer></script>
+  <script src="./idle.js?v=9" defer></script>
 </head>
 <body>
 <main id="scoundrel-card-table" aria-label="Scoundrel card table">
@@ -40,11 +41,17 @@
         <span class="meta-dot" aria-hidden="true">·</span>
         <span class="deck-read"><i class="mini-deck" aria-hidden="true"></i><strong data-deck></strong> in deck</span>
       </div>
-      <div class="room-actions">
-        <button type="button" class="simulate-room" data-simulate aria-label="Simulate room" aria-pressed="false" aria-describedby="simulation-detail">Simulate</button>
-        <button type="button" class="skip-room" data-skip aria-describedby="scoundrel-skip-detail">Skip room</button>
+      <div class="room-actions" role="group" aria-label="Table controls">
+        <button type="button" data-simulate aria-label="Practice this room" aria-pressed="false" aria-describedby="simulation-detail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-3c0-4 11-4 11-10V3m-4 4 4-4 4 4M5 5v3c0 2 1 3 3 4"/><circle cx="5" cy="20" r="1.5"/></svg><span>Practice</span>
+        </button>
+        <button type="button" data-skip aria-label="Skip room" aria-describedby="scoundrel-skip-detail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h8v12H3zm11 6h7m-3.5-3.5L21 12l-3.5 3.5"/><path d="m5.5 12 1.5-2 1.5 2-1.5 2Z"/></svg><span>Skip</span>
+        </button>
+        <button type="button" data-open-menu aria-haspopup="dialog" aria-controls="scoundrel-menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h6"/></svg><span>Menu</span>
+        </button>
       </div>
-      <button type="button" class="game-menu-launch" data-open-menu aria-haspopup="dialog" aria-controls="scoundrel-menu">Menu</button>
       <span class="sr" id="simulation-detail">Try this room. Press again to return to your real hand and stats.</span>
       <span class="sr" id="scoundrel-skip-detail"></span>
     </header>

@@ -3,6 +3,7 @@ const Guardian = (() => {
   const states = new WeakMap();
   let sequence = 0;
   const ready = [17.5,10.8,-91];
+  const weaponSize=item=>19+(item.scale-.46)*47;
   const rotation = angle => 'rotate(' + angle + 'deg)';
   const joints = view => [view.upper,view.forearm,view.wrist];
   // Poses specify the wrist relative to the shoulder and the glove's bearing.
@@ -16,7 +17,7 @@ const Guardian = (() => {
     return [shoulder,elbow,wrist];
   }
   function arm(root,poses,duration,delay=0,start=document.timeline.currentTime) {
-    const keys=poses.map(([offset,...point])=>({offset,angles:angles(point)}));
+    const keys=StagePhysics.sample(duration,t=>({angles:angles([1,2,3].map(col=>StagePhysics.curve(poses,t,col)))}));
     return joints(state(root)).map((joint,i)=>{
       const frames=keys.map(key=>({offset:key.offset,transform:rotation(key.angles[i])}));
       const track=joint.animate(frames,{duration,delay,fill:'forwards',easing:'linear'});
@@ -114,7 +115,7 @@ const Guardian = (() => {
     // Coordinates are the centre of each painted grip in its fitted square.
     const [gripX,gripY] = item.grip;
     StagePhysics.prepareWeapon(item);
-    const size = 19 + (item.scale - .46) * 47;
+    const size = weaponSize(item);
     view.weapon.dataset.weapon = item.name;
     for (const image of [view.whole,view.hilt,view.tip]) {
       image.setAttribute('x',-size * gripX);
@@ -150,7 +151,8 @@ const Guardian = (() => {
       anims.push(animation);
     }
     function rotate(node,angles) {
-      play(node,angles.map((angle,i) => ({offset:positions[i],transform:'rotate('+angle+'deg)'})));
+      const keys=angles.map((angle,i)=>[positions[i],angle]);
+      play(node,StagePhysics.sample(duration,t=>({transform:rotation(StagePhysics.curve(keys,t))})));
     }
     const armed = kind !== 'flinch';
     const guard = armed
@@ -179,5 +181,5 @@ const Guardian = (() => {
     }
     return action;
   }
-  return {mount,update,opponent,defend,arm,ready};
+  return {mount,update,opponent,defend,arm,ready,weaponSize};
 })();

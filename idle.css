@@ -37,9 +37,12 @@
 }
 @keyframes scoundrel-liquid-bubble {
   0% { opacity: 0; top: var(--bubble-y); transform: translate(-50%,-50%) scale(.4); }
-  36% { opacity: .84; }
-  82% { opacity: .5; }
-  100% { opacity: 0; top: calc(var(--bubble-y) - var(--bubble-rise)); transform: translate(-50%,-50%) scale(.9); }
+  18% {opacity:.48;transform:translate(-45%,-48%) scale(.51);}
+  36% {opacity:.84;transform:translate(-26%,-49%) scale(.71);}
+  63% {opacity:.72;transform:translate(-48%,-48%) scale(.8);}
+  82% {opacity:.5;transform:translate(-61%,-50%) scale(.92);}
+  94% {opacity:.35;transform:translate(-55%,-50%) scale(1.02,.89);}
+  100% {opacity:0;top:calc(var(--bubble-y) - var(--bubble-rise));transform:translate(-50%,-50%) scale(1.13,.77);}
 }
 @keyframes scoundrel-metal-glint {
   0% { opacity: 0; background-position: 100% center; }
