@@ -7,9 +7,9 @@ const GameMenu = (() => {
   dialog.setAttribute('aria-labelledby','scoundrel-menu-heading');
   dialog.innerHTML = `
     <header class="menu-page-head">
-      <button type="button" class="menu-back" data-menu-back aria-label="Back to menu" hidden><span aria-hidden="true">‹</span> Menu</button>
       <div class="menu-home-seal" aria-hidden="true"><span>♠</span></div>
       <h2 id="scoundrel-menu-heading" tabindex="-1">Scoundrel</h2>
+      <button type="button" class="menu-close" data-menu-back aria-label="Close and return to main menu" hidden><span aria-hidden="true">×</span></button>
     </header>
     <div class="menu-body">
       <section class="menu-page menu-home" data-menu-page="home">
@@ -160,8 +160,8 @@ const GameMenu = (() => {
     dialog.dataset.page = key;
     const back = find('[data-menu-back]');
     back.hidden = key === 'home';
-    back.lastChild.textContent = key === 'plays' ? ' Result' : ' Menu';
-    back.setAttribute('aria-label',key === 'plays' ? 'Back to result' : 'Back to menu');
+    back.title = key === 'plays' ? 'Close and return to run summary' : 'Close and return to main menu';
+    back.setAttribute('aria-label',back.title);
     find('[data-page-prev]').setAttribute('aria-label',key === 'plays' ? 'Previous room' : 'Previous page');
     find('[data-page-next]').setAttribute('aria-label',key === 'plays' ? 'Next room' : 'Next page');
     pager.hidden = true;
@@ -195,7 +195,10 @@ const GameMenu = (() => {
     }
     if (!dialog.open) dialog.showModal();
     if (key === 'scores') paginate();
-    const backTarget = key === 'home' && home.querySelector('[data-menu-next="' + previous + '"]');
+    let backTarget;
+    if (key === 'home') backTarget = previous === 'replace' ? find('[data-menu-new]') :
+      home.querySelector('[data-menu-next="' + previous + '"]');
+    if (key === 'history' && previous === 'plays' && !entry) backTarget = find('[data-menu-next="plays"]');
     const target = backTarget && !backTarget.hidden ? backTarget : key === 'home' ?
       find(activeRun ? '[data-menu-resume]' : '[data-menu-new]') : heading;
     target.focus({preventScroll:true});

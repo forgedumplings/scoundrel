@@ -21,11 +21,16 @@
   font:500 clamp(22px,4.5vw,30px)/1.05 Georgia,serif; letter-spacing:-.035em;
 }
 #scoundrel-card-table .menu-page-head h2:focus { outline:none; }
-#scoundrel-card-table .menu-back {
-  position:absolute; inset-inline-start:0; top:0; bottom:10px; display:flex; gap:3px; align-items:center;
-  background:transparent; border:0; padding:0 2px; color:var(--gold); font:500 14px/1.1 Georgia,serif;
+#scoundrel-card-table .menu-close {
+  position:absolute; inset-inline-end:0; top:0; display:grid; place-items:center;
+  width:44px; height:44px; padding:0; border:0; border-radius:50%;
+  background:transparent; color:var(--gold); touch-action:manipulation;
 }
-#scoundrel-card-table .menu-back span { font-size:24px; }
+#scoundrel-card-table .menu-close span {
+  display:grid; place-items:center; width:32px; height:32px; border-radius:50%;
+  border:1px solid #b4946299; background:#452532; font:400 26px/1 Arial,sans-serif;
+}
+#scoundrel-card-table .menu-close:is(:hover,:focus-visible) span { border-color:currentColor; background:#583140; }
 #scoundrel-card-table .menu-home-seal { display:none; }
 #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head {
   flex-direction:column; min-height:120px; justify-content:center; gap:9px; padding:8px 0 14px;
@@ -116,7 +121,7 @@
 @media (max-height:480px) and (orientation:landscape), (max-height:420px) {
   #scoundrel-card-table .game-menu-dialog { padding:10px 20px; }
   #scoundrel-card-table .menu-page-head { min-height:40px; padding-bottom:5px; }
-  #scoundrel-card-table .menu-back { bottom:4px; }
+  #scoundrel-card-table .menu-close { top:-5px; }
   #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head { min-height:58px; flex-direction:row; padding:0 0 6px; gap:12px; }
   #scoundrel-card-table .game-menu-dialog[data-page="home"] h2 { font-size:36px; padding:0; }
   #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-home-seal { width:auto; }
