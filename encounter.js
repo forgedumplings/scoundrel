@@ -8,7 +8,7 @@ const Encounter = (() => {
     return el;
   }
 
-  function play({root,source,card,before,result,status,large,duel,endingHoldMs=0}) {
+  function play({root,source,card,before,result,status,large,duel,holdFinalPose=false}) {
     const enemy = EnemyArt.get(card);
     const item = ItemArt.get(card);
     const lost = status === 'lost', won = status === 'won';
@@ -80,8 +80,9 @@ const Encounter = (() => {
     }
     let reading;
     if (enemy) {
-      reading = result.breaks ? 'Weapon broken · −' + result.damage + ' HP' :
-        result.damage ? '−' + result.damage + ' HP' + (result.blocked ? ' · ' + result.blocked + ' blocked' : '') :
+      const healthLost = before.health - result.next.health;
+      reading = result.breaks ? 'Weapon broken · −' + healthLost + ' HP' :
+        healthLost ? '−' + healthLost + ' HP' + (result.blocked ? ' · ' + result.blocked + ' blocked' : '') :
         result.blocked + ' blocked';
       burst(49,47,result.damage ? 'ember' : 'brass',contact);
       if (!lost) {
@@ -202,12 +203,11 @@ const Encounter = (() => {
       stage.dataset.phase = 'won';
       if (caption) caption.textContent = 'Dungeon cleared';
     });
-    // Keep the final pose on the same animation clock. Item scenes run at a
-    // different pace, but the pause before the score is always real time.
+    // The result banner owns its own clock, even when combat motion is off.
+    // Keep the cast in its final pose until opening the summary clears it.
     const fade = [{opacity:1},{offset:1-155/duration,opacity:1},{opacity:0}];
-    const end = motion(field,endingHoldMs ? [{opacity:1},{opacity:1}] : fade,
-      duration + endingHoldMs / pace,0,'linear');
-    const finished = end.finished.then(cancel,cancel);
+    const end = motion(field,holdFinalPose ? [{opacity:1},{opacity:1}] : fade,duration,0,'linear');
+    const finished = holdFinalPose ? end.finished.catch(cancel) : end.finished.then(cancel,cancel);
     let stopped = false;
     function cancel() {
       if (stopped) return;

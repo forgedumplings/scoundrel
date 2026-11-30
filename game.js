@@ -14,6 +14,8 @@
   // Rules return new states, so the real room can stay intact while we try moves.
   let realRoom = null;
   let gesture = null;
+  const verdict = document.querySelector("[data-run-verdict]");
+  const tableContent = find(".table-content");
 
   function node(tag, className, content) {
     const el = document.createElement(tag);
@@ -40,10 +42,10 @@
     const result = DeckGame.project(before,card), after = result.next, marks = [];
     function add(key,text,chip,tone) { marks.push({key,text,chip,tone}); }
     const hp = after.health - before.health;
-    if (hp) add("health",signed(hp),"HP " + signed(hp),hp > 0 ? "gain" : "loss");
+    if (hp) add("health",signed(hp),after.health === 0 ? "HP " + before.health + " → 0" : "HP " + signed(hp),hp > 0 ? "gain" : "loss");
     else if (card.kind !== "Weapon") {
       const heal = card.kind === "Potion";
-      add("health",heal ? "+0" : "±0",heal ? "HP +0" : "HP ±0","steady");
+      add("health",heal ? "+0" : "±0",heal ? "HP +0" : result.blocked + " blocked","steady");
     }
     if (before.power !== after.power) {
       const n = after.power - before.power;
@@ -203,7 +205,7 @@
   function render() {
     const simulating = realRoom !== null;
     root.toggleAttribute("data-no-run",!game);
-    GameMenu.refresh(game,simulating,Boolean(game));
+    GameMenu.refresh(realRoom || game,simulating);
     if (!game) return;
     Guardian.update(root,game.player.power);
     Guardian.update(find(".encounter-cast"),game.player.power);
@@ -276,9 +278,9 @@
   }
   function release(event,invalid) {
     const g = gesture;
-    const quick = !invalid && !g.held && event.timeStamp - g.time < 400;
+    const shouldPlay = !invalid && !g.held && (!GameMenu.tipsEnabled() || event.timeStamp - g.time < 400);
     cancel();
-    if (quick) play(g.id,g.pointer === null);
+    if (shouldPlay) play(g.id,g.pointer === null);
   }
   function outside(e,g) {
     const b = g.face.getBoundingClientRect();
@@ -316,17 +318,28 @@
     const action = realRoom ? "Practised " : "Played ";
     const nextStep = realRoom && game.status !== "playing" ? ". Press Practice again to play for real." : "";
     announce(action + cardName(c) + ". " + description + ". " + find("[data-progress]").textContent + nextStep);
-    const played = game;
-    const ended = !realRoom && (played.status === "won" || played.status === "lost");
-    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,
-      status:played.status,endingHoldMs:ended ? 2000 : 0});
+    const scene = {root,source,sourceRect,card:c,before:previous.player,result,status:game.status};
+    if (!realRoom && (game.status === "won" || game.status === "lost")) {
+      finishRun(game,scene);
+      return;
+    }
+    TableMotion.play(scene);
     if (game.room !== previous.room) TableMotion.deal({root,faces:newFaces(previous.hand)});
     if (keyboard) focusNext();
-    if (ended) {
-      const show = () => { if (game === played) showResult(); };
-      if (finished) Promise.resolve(finished).then(show,show);
-      else show();
+  }
+  async function finishRun(played,scene) {
+    tableContent.inert = true;
+    try {
+      await TableMotion.play({...scene,holdFinalPose:true});
+    } catch (error) {
+      console.warn("The final animation could not finish.",error);
+      TableMotion.clear(root);
     }
+    if (game !== played) return;
+    verdict.dataset.outcome = played.status;
+    verdict.firstElementChild.textContent = played.status === "lost" ? "Defeat" : "Victory";
+    verdict.hidden = false;
+    window.setTimeout(() => { if (game === played) showResult(); },1000);
   }
   function skip() {
     if (!game || realRoom || DeckGame.skipReason(game)) return;
@@ -335,9 +348,9 @@
     TableMotion.deal({root,faces:[...find(".room-cards").querySelectorAll(".playing-face")]});
     announce("Room skipped. Room " + game.room + ". " + game.deck.length + " in deck.");
   }
-  function load() {
+  function load(serialized) {
     try {
-      const record = JSON.parse(window.localStorage.getItem(saveKey));
+      const record = JSON.parse(serialized === undefined ? window.localStorage.getItem(saveKey) : serialized);
       const restored = record?.version === 1 && DeckGame.restore(record.game);
       return restored ? {game:restored,runId:record.runId,resultSeen:record.resultSeen === true} : null;
     } catch {
@@ -355,6 +368,8 @@
   }
   function showResult() {
     GameMenu.result(RunLedger.result(game));
+    verdict.hidden = true;
+    tableContent.inert = false;
     try {
       const record = JSON.parse(localStorage.getItem(saveKey));
       if (record?.runId === RunLedger.id() && record.game.status === game.status) {
@@ -363,6 +378,23 @@
       }
     } catch { /* The result is still available in this session. */ }
   }
+  function acceptFinishedRun(record) {
+    if ((realRoom || game)?.status !== "playing" || !record || record.runId !== RunLedger.id() ||
+        record.game.status === "playing") return;
+    cancel();
+    TableMotion.clear(root);
+    realRoom = null;
+    game = record.game;
+    RunLedger.start(game,record.runId,true);
+    render();
+    showResult();
+  }
+  // Another tab may have finished the same deal while this table was open
+  // or suspended. Its terminal save also settles this copy of the run.
+  window.addEventListener("storage",event => {
+    if (event.key === saveKey && event.newValue) acceptFinishedRun(load(event.newValue));
+  });
+  window.addEventListener("pageshow",() => acceptFinishedRun(load()));
   function setSimulation(on) {
     if (!game || on === Boolean(realRoom)) return;
     if (on && (!GameMenu.simulationEnabled() || game.status !== "playing")) return;
@@ -397,8 +429,12 @@
     announce("Run ended. Your score and plays are ready.");
   });
   function newRun() {
-    retireRun();
+    if (realRoom) setSimulation(false);
+    if (game?.status === "playing" && !DeckGame.hasProgress(game)) RunLedger.discard();
+    else retireRun();
     cancel(); TableMotion.clear(root);
+    verdict.hidden = true;
+    tableContent.inert = false;
     game = DeckGame.start(); RunLedger.start(game); save(); render(); focusNext();
     TableMotion.deal({root,faces:[...find(".room-cards").querySelectorAll(".playing-face")],onFirst:face=>{
       if(document.activeElement===document.body && !root.hasAttribute("data-menu-open")) face.focus({preventScroll:true});

@@ -63,7 +63,7 @@ const GameMenu = (() => {
         <div><button type="button" data-menu-keep>Keep playing</button><button type="button" data-menu-quit>Quit run</button></div>
       </section>
       <section class="menu-page menu-question" data-menu-page="replace" hidden>
-        <p>Your current run will be saved as Quit. Start a new deal?</p>
+        <p data-replace-detail></p>
         <div><button type="button" data-menu-next="home">Back</button><button type="button" data-menu-replace>New Game</button></div>
       </section>
     </div>
@@ -78,10 +78,12 @@ const GameMenu = (() => {
   const home = find('[data-menu-page="home"]');
   const pager = find('[data-menu-pager]');
   const heading = find('h2');
-  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Last game',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
+  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
   const guidePages = [...find('.menu-guide').children];
   let currentPage = 'home';
-  let resumable = false;
+  let activeRun = null;
+  let pressedButton = null;
+  let lastVerdictTap = null;
   let simulation = false;
   let page = 0;
   let slices = [];
@@ -113,11 +115,11 @@ const GameMenu = (() => {
   const focusEnabled = preference('scoundrel-web.combat-focus.v1',find('[data-focus-toggle]'),'combat-focus');
   const simulationEnabled = preference('scoundrel-web.simulation-feature.v1',find('[data-sim-feature]'),'simulation-feature');
 
-  function refresh(game,simulating,hasRun=Boolean(game)) {
+  function refresh(realGame,simulating) {
     simulation = Boolean(simulating);
-    resumable = Boolean(hasRun && game && (game.status === 'playing' || simulation));
-    find('[data-menu-resume]').hidden = !resumable;
-    home.querySelector('[data-menu-next="quit"]').hidden = !resumable;
+    activeRun = realGame?.status === 'playing' ? realGame : null;
+    find('[data-menu-resume]').hidden = !activeRun;
+    home.querySelector('[data-menu-next="quit"]').hidden = !activeRun;
   }
   function setSlice(index) {
     page = Math.max(0,Math.min(index,slices.length-1));
@@ -151,6 +153,7 @@ const GameMenu = (() => {
   }
   function select(key,entry) {
     const previous = currentPage;
+    pressedButton = null;
     currentPage = key;
     page = 0;
     heading.textContent = titles[key];
@@ -169,13 +172,12 @@ const GameMenu = (() => {
       RunLedger.render(find('[data-local-scores]'));
       // The guide's scoring chapter carries the permanent ranking rules.
       find('[data-local-scores]').querySelectorAll('table ~ .ledger-note').forEach(note => note.remove());
-      paginate();
     } else if (key === 'history') {
       lastEntry = entry || (previous === 'plays' ? lastEntry : RunLedger.recent());
       history = RunLedger.review(lastEntry);
       RunLedger.renderResult(find('[data-last-history]'),lastEntry,history);
       find('[data-menu-next="plays"]').hidden = !lastEntry.spent.length && !lastEntry.skips?.length;
-      find('[data-result-new]').hidden = resumable;
+      find('[data-result-new]').hidden = Boolean(activeRun);
     } else if (key === 'plays') {
       entries = RunLedger.renderPlays(find('[data-room-history]'),history);
       slices = entries.map(room => [room]);
@@ -187,10 +189,15 @@ const GameMenu = (() => {
     } else if (key === 'quit') {
       find('[data-quit-detail]').textContent = simulation ? 'Quit the real run behind this simulation and save its plays?' :
         'End this run and save your result and plays?';
+    } else if (key === 'replace') {
+      find('[data-replace-detail]').textContent = (simulation ? 'Your real run is paused in room ' :
+        'You have a run in progress in room ') + activeRun.room + '. Starting a new game will save it as Quit.';
     }
+    if (!dialog.open) dialog.showModal();
+    if (key === 'scores') paginate();
     const backTarget = key === 'home' && home.querySelector('[data-menu-next="' + previous + '"]');
     const target = backTarget && !backTarget.hidden ? backTarget : key === 'home' ?
-      find(resumable ? '[data-menu-resume]' : '[data-menu-new]') : heading;
+      find(activeRun ? '[data-menu-resume]' : '[data-menu-new]') : heading;
     target.focus({preventScroll:true});
   }
   function open(key='home',entry) {
@@ -198,12 +205,11 @@ const GameMenu = (() => {
       table.setAttribute('data-menu-open','');
       RunLedger.pause('menu',true);
       table.dispatchEvent(new CustomEvent('scoundrel:menu',{detail:true}));
-      dialog.showModal();
     }
     select(key,entry);
   }
   function returnToTable() {
-    if (!resumable) return;
+    if (!activeRun) return;
     returnFocus = table.querySelector('.playing-face:enabled') || trigger;
     dialog.close();
   }
@@ -212,14 +218,45 @@ const GameMenu = (() => {
     returnToTable();
   }
   trigger.addEventListener('click',() => open());
-  find('[data-menu-new]').addEventListener('click',() => resumable ? select('replace') : newGame());
-  find('[data-result-new]').addEventListener('click',newGame);
+  const requestNew = () => activeRun && DeckGame.hasProgress(activeRun) ? select('replace') : newGame();
+  find('[data-menu-new]').addEventListener('click',requestNew);
+  find('[data-result-new]').addEventListener('click',requestNew);
   find('[data-menu-replace]').addEventListener('click',newGame);
   find('[data-menu-resume]').addEventListener('click',returnToTable);
   find('[data-menu-keep]').addEventListener('click',returnToTable);
   find('[data-menu-quit]').addEventListener('click',() => {
-    if (resumable) table.dispatchEvent(new CustomEvent('scoundrel:quit'));
+    if (activeRun) table.dispatchEvent(new CustomEvent('scoundrel:quit'));
   });
+  // A touch begun on a card or the verdict can deliver its click after the
+  // summary appears. Only a press begun on this page can activate a button.
+  function rememberVerdictTap(event) {
+    lastVerdictTap = {time:event.timeStamp,x:event.clientX,y:event.clientY,type:event.pointerType};
+  }
+  document.querySelector('[data-run-verdict]').addEventListener('pointerup',rememberVerdictTap);
+  dialog.addEventListener('pointerdown',event => {
+    // A player still tapping the same card position can also begin the next
+    // tap just after the banner disappears. Let that burst finish on the table.
+    if (currentPage === 'history' && lastVerdictTap && lastVerdictTap.type === event.pointerType &&
+        event.timeStamp - lastVerdictTap.time < 350 &&
+        Math.hypot(event.clientX-lastVerdictTap.x,event.clientY-lastVerdictTap.y) < 24) {
+      rememberVerdictTap(event);
+      pressedButton = null;
+      return;
+    }
+    lastVerdictTap = null;
+    pressedButton = event.isPrimary && event.button === 0 ? event.target.closest('button') : null;
+  },true);
+  dialog.addEventListener('pointercancel',() => { pressedButton = null; },true);
+  dialog.addEventListener('click',event => {
+    if (event.detail || event.pointerType) {
+      const button = event.target.closest('button');
+      if (button && pressedButton !== button) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }
+    pressedButton = null;
+  },true);
   for (const link of dialog.querySelectorAll('[data-menu-next]')) {
     link.addEventListener('click',() => select(link.dataset.menuNext));
   }
@@ -244,5 +281,5 @@ const GameMenu = (() => {
     deferredSize = requestAnimationFrame(paginate);
   });
   return {tipsEnabled,simulationEnabled,focusEnabled,refresh,home:() => open(),result:entry => open('history',entry),
-    confirmQuit:() => { if (resumable) open('quit'); }};
+    confirmQuit:() => { if (activeRun) open('quit'); }};
 })();

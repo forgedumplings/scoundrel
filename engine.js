@@ -124,6 +124,10 @@ const DeckGame = (() => {
     return state.status === 'playing' ? { ...state, status: 'quit' } : state;
   }
 
+  function hasProgress(state) {
+    return state.spent.length > 0 || state.room > 1;
+  }
+
   function restore(saved) {
     if (!saved || !Array.isArray(saved.hand) || saved.hand.length !== 4) return null;
     if (!Array.isArray(saved.deck) || !Array.isArray(saved.spent) || !saved.player) return null;
@@ -159,5 +163,5 @@ const DeckGame = (() => {
     };
   }
 
-  return { cards, start, play, skip, quit, skipReason, project, restore };
+  return { cards, start, play, skip, quit, skipReason, project, restore, hasProgress };
 })();

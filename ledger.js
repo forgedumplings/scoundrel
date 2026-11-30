@@ -87,6 +87,12 @@ const RunLedger = (() => {
     syncClock();
   }
 
+  function discard() {
+    stopClock();
+    try { storage?.removeItem(clocksKey + run.id); } catch { /* A fresh deal can still start. */ }
+    run = null;
+  }
+
   function start(game, savedId, recovered = false) {
     stopClock();
     const resume = validId(savedId);
@@ -381,5 +387,5 @@ const RunLedger = (() => {
       stopClock();
     }
   });
-  return { start, update, skipped, pause, id: () => run?.id, render, recent, result, review, renderResult, renderPlays };
+  return { start, update, skipped, pause, discard, id: () => run?.id, render, recent, result, review, renderResult, renderPlays };
 })();

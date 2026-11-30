@@ -12,7 +12,7 @@ Choose **New Game** to deal a fresh hand, or **Resume** to return to a saved gam
 
 Press **Practice** to try the current room. Press it again to restore your real hand and stats. Practice stops when you finish the room or run out of health. The **Practice rooms** setting controls whether the button appears on the table. Practice rooms, hold tips and motion start enabled. Your browser remembers your choices.
 
-Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Your duelist stands in the gallery above your hand, carrying the diamond you equipped. Fights, healing and equipment changes play out there. Health, power and weapon limit update as soon as you play. Choosing another card starts its animation immediately. A surviving duelist counters the enemy. A lethal hit or dungeon clear plays through its final pose before the menu opens. The **Combat stage** setting starts enabled. Switch it off for miniature duels in the Weapon power box.
+Clubs are woodland fighters, spades belong to the iron court, and each Joker has its own act. Your duelist stands in the gallery above your hand, carrying the diamond you equipped. Fights, healing and equipment changes play out there. Health, power and weapon limit update as soon as you play. Choosing another card starts its animation immediately. A surviving duelist counters the enemy. A lethal hit or dungeon clear ends with a one-second verdict at the centre of the screen, followed by your run summary. With motion enabled, the verdict appears after the final combat animation. The **Combat stage** setting starts enabled. Switch it off for miniature duels in the Weapon power box.
 
 Diamonds range from a sewing needle to a two-handed greatsword. Hearts range from a single dewdrop to a crowned decanter. Each item has its own illustration, and the same item appears when you equip it or heal.
 
@@ -32,7 +32,7 @@ On a keyboard, Tab between cards. Enter or a quick Space press plays the focused
 
 Finishing a real run records the date, active play time, remaining cards on the table and in the deck, health, and equipped weapon power. Scores stay in this browser on this device. The clock pauses in the menu, during practice and while the game is in the background.
 
-You can end a run from the menu. Its result and card history, including room skips, remain available to review. Starting a new game during a run also saves the previous run as a quit after confirmation. Wins and losses enter the leaderboard.
+You can end a run from the menu. Its result and card history, including room skips, remain available to review. Starting a new game asks for confirmation once you have played a card or skipped a room in the current run. After a finished run, New Game deals immediately. Wins and losses enter the leaderboard.
 
 Clears rank first. Ties go to fewer remaining cards, higher health, higher weapon power, then a faster time. A run already in progress when timing was introduced shows a plus beside its recorded time.
 

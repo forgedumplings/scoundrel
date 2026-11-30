@@ -169,7 +169,7 @@ const TableMotion = (() => {
     });
     setPreference();
   }
-  function play({root,source,sourceRect,card,before,result,status,endingHoldMs=0}) {
+  function play({root,source,sourceRect,card,before,result,status,holdFinalPose=false}) {
     const layer = root && root.querySelector('.fx-layer');
     if (!layer || !sourceRect || !card || !result) return;
     const bounds = layer.getBoundingClientRect();
@@ -182,7 +182,8 @@ const TableMotion = (() => {
     const large = full && GameMenu.focusEnabled();
     const terminal = status === 'won' || status === 'lost';
     if (full && (large || card.kind === 'Enemy' || terminal)) {
-      hold.gesture = Encounter.play({root,source,card,before,result,status,large,duel,endingHoldMs});
+      hold.gesture = Encounter.play({root,source,card,before,result,status,large,duel,holdFinalPose});
+      if (holdFinalPose) return hold.gesture.finished;
       return hold.gesture.finished.then(() => {
         if (active.get(root) === hold) {
           scene.remove();
