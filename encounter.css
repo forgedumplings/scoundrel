@@ -22,6 +22,9 @@
 .encounter-cast .guardian-backdrop {visibility:hidden;}
 #scoundrel-card-table .encounter-cast .guardian-player {bottom:2.4%; height:79%; right:44%;}
 #scoundrel-card-table .encounter-cast .guardian-opponent {bottom:8%; right:8%; width:45%; height:79%;}
+/* Frame the whole duel from the opening strike, with room for the raised steel. */
+#scoundrel-card-table .guardian-stage[data-falling] .guardian-opponent {max-height:71%;}
+#scoundrel-card-table .guardian-stage[data-falling][data-dueling="6s"] .guardian-opponent {right:15%;}
 #scoundrel-card-table .duel-enemy .duel-print {object-position:center bottom;}
 .fallen-steel {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
 .encounter-fall {position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}

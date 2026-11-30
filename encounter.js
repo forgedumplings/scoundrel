@@ -31,6 +31,7 @@ const Encounter = (() => {
     stage.dataset.encounter = card.kind;
     if (board) Guardian.update(host,enemy ? result.next.power : before.power);
     const victoryStart = lost ? document.timeline.currentTime ?? performance.now() : null;
+    if (lost) stage.setAttribute('data-falling','');
     const fight = enemy ? duel(host,source,card,enemy,before,result,strike,victoryStart) : null;
     const lead = stage.querySelector('.guardian-lead-leg');
     const rear = stage.querySelector('.guardian-rear-leg');
@@ -189,10 +190,12 @@ const Encounter = (() => {
       FighterRig.chantBeats.forEach((beat,index) => {
         cue(strike+beat,() => ScoundrelAudio.chant(card,index));
       });
-      stage.setAttribute('data-falling','');
-      arm([[0,...Guardian.ready],[.24,11,8,-112],[.57,18,15,-72],[.75,22,10,-68],[.88,16,7,-87],[1,13,2,-99]],1000,strike);
+      // The open hand reaches to break the fall. Let the elbow yield on
+      // contact and settle the forearm beside the chest.
+      arm([[0,...Guardian.ready],[.20,14,9,-104],[.46,19,13,-84],[.66,22,13,-71],
+        [.77,18,14,-74],[.90,15.5,14,-78],[1,15,14,-78]],1000,strike);
       rotate(torso,[0,-6,3,10,5],900,strike);
-      rotate(offhand,[0,-12,-16,8,39],940,strike);
+      rotate(offhand,[0,-10,-14,6,19],940,strike);
       const shadow=stage.querySelector('.guardian-shadow');
       motion(shadow,[{transform:'none',opacity:.22},{offset:.5,transform:'translateX(1px) scaleX(1.03)',opacity:.23},
         {transform:'translateX(8px) scaleX(1.45)',opacity:.33}],820,strike);

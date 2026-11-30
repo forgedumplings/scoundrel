@@ -93,25 +93,75 @@ const FighterRig = (() => {
     ['23,11 51,21 26,34','1,20 52,19.5']);
   rigs.jk1.knives = '0,2 43,0 39,24 15,35 5,34';
 
-  // Shoulder, weapon hand, raised hand and wrist turn in the original engraving.
-  // The bows have a separate stave pivot, so their elbow is marked explicitly.
-  const salute = (shoulder,hand,raised,turn,elbow) => ({shoulder,hand,raised,turn,elbow});
+  // Shoulder, elbow and wrist are marked on the print. The palm and steel move
+  // together around the wrist; a weapon's axis is independent of the forearm.
+  const armJoints = (shoulder,elbow,wrist) => ({shoulder,elbow,wrist});
+  const salute = (arm,hand,raised,turn,held,other=null) => ({arm,hand,raised,turn,held,other});
   const salutes = {
-    '2c':salute([46,37],[23,56],[31,-4],57), '3c':salute([64,34],[62,9],[50,-6],-12),
-    '4c':salute([53,32],[14,38],[39,-5],84,[41,39]), '5c':salute([37,30],[14,31],[40,-3],59),
-    '6c':salute([48,34],[34,42],[40,-5],-17), '7c':salute([44,32],[18,52],[30,-6],100),
-    '8c':salute([50,32],[36,45],[39,-5],-22), '9c':salute([49,31],[14,37],[50,-4],83,[40,39]),
-    tc:salute([51,33],[38,44],[41,-4],-16), jc:salute([57,28],[29,43],[45,-1],45),
-    qc:salute([53,27],[21,33],[48,-4],77), kc:salute([46,29],[20,25],[45,-4],65),
-    ac:salute([58,35],[42,39],[44,-4],-26),
-    '2s':salute([47,29],[27,46],[21,-4],70), '3s':salute([51,27],[24,52],[46,-5],35),
-    '4s':salute([51,33],[37,25],[35,-4],8,[37,27]), '5s':salute([44,26],[18,31],[46,-4],70),
-    '6s':salute([39,30],[21,33],[41,-5],-54), '7s':salute([56,31],[34,33],[45,-5],14),
-    '8s':salute([43,27],[25.2,45.2],[24,-8],74), '9s':salute([53,24],[14,33],[41,-5],85,[41,33]),
-    ts:salute([48,27],[33,35],[38,-5],-36), js:salute([70,31],[59,47],[69,-5],-31,[64,46]),
-    qs:salute([48,32],[18,40],[45,-4],76), ks:salute([56,27],[50,47],[44,-4],-13),
-    as:salute([47,31],[33,37],[38,-5],-22), jk1:salute([71,42],[87,47],[66,-3],-53),
-    jk2:salute([45,36],[20,45],[28,-5],77)
+    '2c':salute(armJoints([44,36],[37,50],[27,53]),[22,55],[26,-3],12,
+      '0,22 28,46 28,53 32,60 20,66 0,54'),
+    '3c':salute(armJoints([56,27],[72,25],[65,13]),[62,9],[47,-5],-8,
+      '35,0 100,0 100,16 72,13 66,17 57,14 54,10 38,14'),
+    '4c':salute(armJoints([52,38],[35,41],[19,39]),[14,38],[39,-4],84,
+      '0,0 34,0 34,17 20,29 21,45 29,62 34,81 0,81'),
+    '5c':salute(armJoints([33,37],[21,45],[12,35]),[12,30],[34,-2],54,
+      '0,0 40,0 38,18 21,29 17,36 12,39 3,48 0,46'),
+    '6c':salute(armJoints([49,36],[42,51],[37,46]),[34,42],[38,-4],-17,
+      '0,17 40,34 42,42 100,56 100,65 40,47 32,48 0,38',
+      armJoints([78,33],[88,42],[82,51])),
+    '7c':salute(armJoints([34,31],[28,42],[23,47]),[19,51],[25,-4],97,
+      '0,57 17,45 24,44 26,49 20,57 0,71'),
+    '8c':salute(armJoints([45,31],[48,44],[40,46]),[36,46],[25,-3],-22,
+      '0,15 34,18 31,35 38,39 42,40 44,45 59,51 62,49 69,51 70,57 83,62 81,69 66,62 59,64 54,61 53,56 41,51 34,53 25,48 23,54 0,55',
+      armJoints([76,25],[76,39],[67,51])),
+    '9c':salute(armJoints([48,37],[33,38],[19,37]),[14,37],[36,-3],83,
+      '0,0 35,0 34,14 21,28 21,44 33,72 30,81 0,81'),
+    tc:salute(armJoints([48,30],[43,47],[41,44]),[38,44],[41,-3],-20,
+      '0,30 29,32 35,38 41,39 43,43 100,57 100,65 42,49 33,49 23,45 0,45',
+      armJoints([78,30],[85,43],[84,52])),
+    jc:salute(armJoints([56,30],[46,41],[33,43]),[29,44],[42,-2],37,
+      '0,24 15,26 13,36 23,40 30,37 35,36 36,48 33,55 0,49'),
+    qc:salute(armJoints([54,33],[39,35],[24,33]),[20,33],[40,-3],71,
+      '0,0 36,0 32,28 23,30 25,38 23,62 33,96 24,100 8,64'),
+    kc:salute(armJoints([47,35],[33,34],[23,26]),[20,23],[40,-3],65,
+      '0,0 49,0 48,22 28,23 25,30 19,30 10,42 0,41'),
+    ac:salute(armJoints([55,32],[48,46],[45,42]),[42,40],[41,-4],-25,
+      '0,7 28,10 37,30 45,35 48,37 51,40 100,62 100,70 47,46 41,47 34,38 24,36 0,35',
+      armJoints([72,31],[78,44],[77,53])),
+    '2s':salute(armJoints([44,28],[38,42],[31,44]),[27,46],[24,-3],74,
+      '0,53 23,42 31,39 33,47 28,54 0,64'),
+    '3s':salute(armJoints([43,27],[35,44],[28,50]),[24,52],[36,-3],-38,
+      '0,14 17,25 25,44 30,44 29,51 33,60 23,64 12,56 0,38'),
+    '4s':salute(armJoints([55,28],[42,36],[39,28]),[37,25],[38,-2],8,
+      '0,7 55,7 55,22 43,26 41,29 34,29 27,38 0,31'),
+    '5s':salute(armJoints([42,27],[27,40],[17,31]),[14,27],[36,-2],65,
+      '0,0 42,0 42,16 24,23 21,31 14,34 5,38 0,37'),
+    '6s':salute(armJoints([44,31],[21,41],[24,32]),[25,29],[37,-3],-31,
+      '3,0 25,0 28,23 32,26 31,34 76,100 64,100 27,38 18,34 18,23',
+      armJoints([67,30],[72,40],[48,49])),
+    '7s':salute(armJoints([59,33],[44,39],[39,34]),[34,33],[40,-3],21,
+      '0,24 31,28 30,23 40,22 40,39 34,45 28,42 0,35'),
+    '8s':salute(armJoints([39,28],[35,40],[31,45]),[25.2,45.2],[23,-5],70,
+      '20,38 29,38 33,43 36,47 37,53 31,56 23,53'),
+    '9s':salute(armJoints([51,32],[36,34],[19,33]),[14,33],[38,-4],82,
+      '0,0 41,0 35,15 22,25 20,40 32,64 29,74 0,74'),
+    ts:salute(armJoints([47,25],[34,41],[34,35]),[35,33],[38,-3],-34,
+      '0,0 39,0 37,21 35,27 41,29 42,36 99,67 99,74 37,40 30,41 27,34 18,27 0,42',
+      armJoints([75,24],[84,37],[71,49])),
+    js:salute(armJoints([65,30],[71,40],[61,44]),[57,46],[69,-4],-33,
+      '0,5 9,7 53,37 59,41 62,42 64,47 61,50 71,55 68,60 54,51 0,15'),
+    qs:salute(armJoints([49,32],[36,44],[22,41]),[18,40],[41,-4],76,
+      '0,0 30,0 28,30 21,33 24,43 34,100 25,100 14,45 11,30 0,21'),
+    ks:salute(armJoints([45,28],[43,40],[48,45]),[50,47],[44,-4],-15,
+      '0,26 47,39 56,39 60,47 73,55 68,63 51,54 42,60 38,54 39,50 0,41',
+      armJoints([68,26],[66,40],[58,47])),
+    as:salute(armJoints([43,28],[36,46],[36,39]),[33,37],[37,-3],-22,
+      '0,6 32,6 31,26 38,30 40,39 85,53 84,62 37,45 30,44 25,39 17,48 0,45',
+      armJoints([76,28],[73,40],[66,49])),
+    jk1:salute(armJoints([69,42],[79,55],[84,50]),[87,47],[76,-3],-58,
+      '80,40 90,35 97,17 100,18 100,34 93,48 90,54 84,55 81,50'),
+    jk2:salute(armJoints([44,37],[31,50],[23,45]),[20,45],[28,-4],74,
+      '0,2 33,2 32,28 23,35 24,40 26,45 26,52 29,63 22,66 16,49 12,29 0,25')
   };
   // Milliseconds after the strike ends. Both the vocal accents and the actor use this clock.
   const chantBeats = [960,1490];
@@ -121,6 +171,46 @@ const FighterRig = (() => {
     '2s':[29,20],'3s':[40,20],'4s':[52,19],'5s':[51,19],'6s':[41,20],'7s':[56,25],'8s':[35,19],
     '9s':[53,27],ts:[49,18],js:[41,22],qs:[43,22],ks:[47,16],as:[42,22],jk1:[47,28],jk2:[41,24]
   };
+
+  // Staff centres and widths where the shaft crosses the queens' robes.
+  // The portion visible above the hem is lifted out of the original engraving.
+  const staffs={
+    qc:[[37,19,2.8],[42,20.3,2.4],[47,17.8,2.5],[50,16.8,4.5],[55,20,3.1],
+      [59,19.9,2.6],[63,17.1,3.2],[66,17.5,2.8],[70,20,3],[73,21.1,2.5],
+      [78,20,2],[83,21,2],[88,21.2,1.6],[90,21.2,.9]],
+    qs:[[44,19.4,1.8],[53,20.5,1.7],[65,22.3,1.7],[78,24.4,1.6],[89,26.2,1.5],[98,27.8,.8]]
+  };
+
+  function uncoverRobe(id,portrait,body,weapon) {
+    const rows=staffs[id],w=body.width,h=body.height;
+    const start=Math.ceil(h*rows[0][0]/100);
+    const src=portrait.getContext('2d').getImageData(0,0,w,h).data;
+    const brush=body.getContext('2d'),robe=brush.getImageData(0,0,w,h);
+    const steel=weapon.getContext('2d'),shaft=steel.getImageData(0,0,w,h);
+    let row=0;
+    for (let y=start;y<h;y++) {
+      const pct=y*100/h;
+      while (row<rows.length-2 && pct>rows[row+1][0]) row++;
+      const [from,x1,r1]=rows[row],[to,x2,r2]=rows[row+1];
+      const t=Math.min(1,(pct-from)/(to-from));
+      const x=(x1+(x2-x1)*t)*w/100, r=(r1+(r2-r1)*t)*w/100;
+      const left=Math.floor(x-r),right=Math.ceil(x+r);
+      // The loose end of the Briar Queen's staff passes through open air.
+      const edge=id==='qc' && pct<87 ? left : right;
+      const begin=y*w*4;
+      robe.data.set(src.subarray(begin,begin+w*4),begin);
+      for(let col=0;col<w;col++) {
+        const at=(y*w+col)*4,inside=col>=left && col<=right && pct<=rows.at(-1)[0];
+        if(!inside) shaft.data[at+3]=0;
+        if(id==='qc' && pct<85 && col<24*w/100) {robe.data[at+3]=0;continue;}
+        if(!inside) continue;
+        const sample=2*edge-col+(edge===left ? -1 : 1);
+        const source=(y*w+sample)*4;
+        robe.data.set(src.subarray(source,source+4),at);
+      }
+    }
+    brush.putImageData(robe,0,0);steel.putImageData(shaft,0,0);
+  }
 
   // Negative space exposed by a fully raised limb, outside the remaining coat or armour.
   const clearSaluteInk = {
@@ -317,7 +407,7 @@ const FighterRig = (() => {
     }
     const masks=canvas(w,h), mc=masks.getContext('2d');
     const parts={rig,w,h};
-    if (rig.rear) parts.portrait=portrait;
+    if (rig.rear || staffs[id] || id==='8c') parts.portrait=portrait;
     const names=['main','second','other','rear','knives'].filter(name=>rig[name]);
     const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
     // The Chain Keeper holds one continuous chain in two hands. Separate its
@@ -623,46 +713,105 @@ const FighterRig = (() => {
     // The Bell Jester still has the spare knife in the other hand after his throw.
     const handPart=id==='jk1' ? 'second' : 'main';
     const base=parts[handPart];
+    const weapon=layer(base,matte(w,h,pose.held));
+    weapon.getContext('2d').globalCompositeOperation='source-over';
     const bodyMask=canvas(w,h);
-    function sleeve(shoulder,elbow) {
-      const mask=canvas(w,h),ctx=mask.getContext('2d');
-      ctx.lineCap='round';
-      ctx.lineWidth=Math.min(w,h)*.088;
-      ctx.beginPath();ctx.moveTo(...shoulder);ctx.lineTo(...elbow);ctx.stroke();
-      bodyMask.getContext('2d').drawImage(mask,0,0);
-      const ink=layer(parts.body,mask);
-      // A folded arm can hide the underside of its own sleeve in the print.
-      // Paint that lining behind the engraving so extending it never opens a gap.
-      const brush=ink.getContext('2d'),pixels=brush.getImageData(0,0,w,h).data;
-      const rgb=[0,0,0];let count=0;
+    const sleeves=canvas(w,h), sleeveBrush=sleeves.getContext('2d');
+    sleeveBrush.drawImage(parts.body,0,0);
+    sleeveBrush.drawImage(base,0,0);
+    if (parts.other) sleeveBrush.drawImage(parts.other,0,0);
+    if (pose.other) {
+      // Some prints have the far knuckles on the shaft; others have them on
+      // the second sleeve. Put both painted hands on the same rigid layer.
+      const wrist=pos(pose.other.wrist),grip=pos(rig.other.grip);
+      const mask=canvas(w,h),m=mask.getContext('2d');
+      m.translate(...wrist);m.rotate(Math.atan2(grip[1]-wrist[1],grip[0]-wrist[0]));
+      m.fillRect(0,-h*.043,Math.hypot(grip[0]-wrist[0],grip[1]-wrist[1])+h*.04,h*.086);
+      weapon.getContext('2d').drawImage(layer(parts.other,mask),0,0);
+    }
+    sleeveBrush.globalCompositeOperation='destination-out';
+    sleeveBrush.drawImage(weapon,0,0);
+    function bindSleeve(joints,outside) {
+      const arm=SalutePose.bind(pos(joints.shoulder),pos(joints.elbow),pos(joints.wrist),h,outside);
+      arm.upper=skinBone(arm.shoulder,arm.elbow,arm.a,.048,.036);
+      arm.lower=skinBone(arm.elbow,arm.wrist,arm.b,.036,.025);
+      return arm;
+    }
+    function skinBone(start,end,length,top,cuff) {
+      const dx=end[0]-start[0],dy=end[1]-start[1],axis=Math.atan2(dy,dx),rest=Math.hypot(dx,dy);
+      const radius=h*top,tip=h*cuff,pad=Math.ceil(radius+2);
+      const mask=bodyMask.getContext('2d');
+      mask.save();mask.translate(...start);mask.rotate(axis);
+      mask.beginPath();mask.moveTo(0,-radius);mask.lineTo(rest,-tip);
+      mask.arc(rest,0,tip,-Math.PI/2,Math.PI/2);mask.lineTo(0,radius);
+      mask.arc(0,0,radius,Math.PI/2,3*Math.PI/2);mask.fill();mask.restore();
+      // Keep a full-length skin for a sleeve whose elbow points out of the
+      // page. The lining fills the underside concealed in its foreshortened print.
+      const skin=canvas(Math.ceil(length)+2*pad,2*pad);
+      const c=skin.getContext('2d',{willReadFrequently:true});
+      c.translate(pad,pad);
+      c.beginPath();c.moveTo(0,-radius);c.quadraticCurveTo(length*.48,-radius*1.06,length,-tip);
+      c.arc(length,0,tip,-Math.PI/2,Math.PI/2);c.quadraticCurveTo(length*.44,radius,0,radius);
+      c.arc(0,0,radius,Math.PI/2,3*Math.PI/2);c.clip();
+      c.save();c.scale(length/rest,1);c.rotate(-axis);c.drawImage(sleeves,-start[0],-start[1]);c.restore();
+      const pixels=c.getImageData(0,0,skin.width,skin.height).data;
+      let rgb=[0,0,0],count=0;
       for (let i=0;i<pixels.length;i+=16) if (pixels[i+3]>160) {
         for (let k=0;k<3;k++) rgb[k]+=pixels[i+k];
         count++;
       }
-      const lining=rgb.map(v=>count ? Math.round(v/count) : 76);
-      const dx=elbow[0]-shoulder[0],dy=elbow[1]-shoulder[1],length=Math.hypot(dx,dy),r=Math.min(w,h)*.041;
-      brush.save();brush.globalCompositeOperation='destination-over';
-      brush.translate(...shoulder);brush.rotate(Math.atan2(dy,dx));
-      const shade=brush.createLinearGradient(0,-r,0,r);
-      for (const [at,light] of [[0,.62],[.32,1.20],[.64,1.04],[1,.66]]) {
-        shade.addColorStop(at,'rgb('+lining.map(v=>Math.round(v*light)).join(',')+')');
+      rgb=rgb.map(v=>count ? v/count : 78);
+      c.globalCompositeOperation='destination-over';
+      const shade=c.createLinearGradient(0,-radius,0,radius);
+      for (const [stop,light] of [[0,.55],[.28,1.20],[.63,.96],[1,.5]]) {
+        shade.addColorStop(stop,'rgb('+rgb.map(v=>Math.round(v*light)).join(',')+')');
       }
-      brush.fillStyle=shade;brush.beginPath();brush.moveTo(-r*.35,-r*.79);
-      brush.quadraticCurveTo(length*.45,-r*1.16,length+r*.20,-r*.69);
-      brush.lineTo(length+r*.25,r*.69);brush.quadraticCurveTo(length*.42,r*.96,-r*.35,r*.86);
-      brush.closePath();brush.fill();brush.restore();
-      return {shoulder,elbow,ink};
+      c.fillStyle=shade;c.fillRect(-pad,-pad,skin.width,skin.height);
+      return {skin,pad,length};
     }
-    const elbow=pos(pose.elbow || rig[handPart].pivot),hand=pos(pose.hand);
-    const upper=sleeve(pos(pose.shoulder),elbow);
-    let supportArm;
-    if (rig.other) {
-      const [x,y]=rig.other.pivot;
-      supportArm=sleeve(pos([x-11,y-12]),pos(rig.other.pivot));
-      supportArm.grip=pos(rig.other.grip);
-    }
+    const arm=bindSleeve(pose.arm,id==='jk1' || id==='js' || id==='3c' ? 1 : -1);
+    const supportArm=pose.other && bindSleeve(pose.other,1);
     const body=underneath(parts.body,bodyMask,matte(w,h,rig.body),true);
     const brush=body.getContext('2d');
+    let foreground,gloves;
+    if (id==='8c') {
+      // The far arm passes behind Oakbreaker's hood. Keep the face on that
+      // depth plane, and extend the bark tunic behind the original maul.
+      foreground=layer(parts.portrait,matte(w,h,'30,14 34,9 41,6 50,8 52,15 50,26 46,34 41,40 36,40 31,35 29,25'));
+      function mend(outline,dx,dy) {
+        const patch=canvas(w,h),ctx=patch.getContext('2d');
+        ctx.drawImage(parts.portrait,dx*w/100,dy*h/100);
+        ctx.globalCompositeOperation='destination-in';ctx.filter='blur('+h*.005+'px)';
+        ctx.drawImage(matte(w,h,outline),0,0);brush.drawImage(patch,0,0);
+      }
+      mend('65,33 76,29 82,33 81,41 75,50 68,55 62,50',-10,-17);
+      mend('42,42 53,45 63,44 73,49 70,57 58,60 48,56 43,52',-1,-18);
+      mend('55,53 67,53 81,60 81,67 73,66 62,61 55,61',0,-9);
+      // Let both fists turn palm-up while the shaft stays level. Replace
+      // the narrow piece of timber hidden under each painted fist.
+      const palms=['31,44 33,40 37,40 40,42 41,46 44,47 41,52 37,53 32,51',
+        '53.8,56 57,52 61,50 65,51 68.3,54 66.6,59 63.4,62.1 58.1,61.7 54.4,60.1'];
+      gloves=palms.map(outline=>layer(parts.portrait,matte(w,h,outline)));
+      arm.palm=pos(pose.hand);arm.roll=135*Math.PI/180;
+      supportArm.palm=pos([61.5,56.4]);
+      const ink=weapon.getContext('2d');
+      ink.globalCompositeOperation='destination-out';
+      ink.drawImage(matte(w,h,'30,38 43,38 45,46 42,54 30,53 | 53,47 68,44 73,49 68,64 53,63 | 22,10 31,10 31,26 25,26'),0,0);
+      ink.globalCompositeOperation='source-over';
+      const bearing=Math.atan2(supportArm.palm[1]-arm.palm[1],supportArm.palm[0]-arm.palm[0]);
+      const width=h*.042;
+      ink.save();ink.translate(...arm.palm);ink.rotate(bearing);
+      const wood=ink.createLinearGradient(0,-width/2,0,width/2);
+      for(const [stop,color] of [[0,'#382719'],[.2,'#9b794b'],[.44,'#cba677'],[.76,'#a77d4d'],[1,'#453220']]) wood.addColorStop(stop,color);
+      ink.fillStyle=wood;ink.fillRect(-w*.11,-width/2,w*.535,width);
+      ink.strokeStyle='#715232';ink.lineWidth=h*.002;
+      for (const y of [-.23,.08,.29]) {
+        ink.beginPath();ink.moveTo(-w*.11,width*y);
+        ink.quadraticCurveTo(w*.18,width*(y-.16),w*.425,width*y);ink.stroke();
+      }
+      ink.restore();
+      ink.globalCompositeOperation='source-over';
+    }
     if (clearSaluteInk[id]) {
       brush.globalCompositeOperation='destination-out';
       brush.drawImage(matte(w,h,clearSaluteInk[id]),0,0);
@@ -680,66 +829,44 @@ const FighterRig = (() => {
       brush.save();brush.scale(w/100,h/100);brush.beginPath();path(brush,faces[id]);brush.clip();
       brush.drawImage(parts.portrait,0,0,100,100);brush.restore();
     }
-    if (id==='qc' || id==='qs') {
-      // Repair the narrow strip behind the staff only where cloth borders both sides.
-      const pixels=brush.getImageData(0,0,w,h),rgba=pixels.data;
-      for (let y=Math.floor(h*.46);y<h;y++) {
-        for (let x=Math.floor(w*.12);x<w*.34;x++) {
-          const at=(y*w+x)*4;
-          if (rgba[at+3]>100) continue;
-          let right=x;
-          while (right<w*.41 && rgba[(y*w+right)*4+3]<=100) right++;
-          const n=right-x,left=at-4,end=at+n*4;
-          if (n<w*.076 && rgba[left+3]>128 && rgba[end+3]>128) {
-            for (let i=0;i<n;i++) for (let k=0;k<4;k++)
-              rgba[at+i*4+k]=rgba[left+k]+(rgba[end+k]-rgba[left+k])*(i+1)/(n+1);
-          }
-          x=right;
-        }
-      }
-      brush.putImageData(pixels,0,0);
-    }
-    let weapon=base;
+    if (staffs[id]) uncoverRobe(id,parts.portrait,body,weapon);
     if (rig.rear) {
-      // The fired bow goes up with its relaxed string, still fixed at both tips.
-      weapon=canvas(w,h);
       const c=weapon.getContext('2d');
+      c.save();c.globalCompositeOperation='destination-over';
       c.strokeStyle='#5c4a37';c.lineWidth=Math.max(.86,w*.0029);
-      c.beginPath();c.moveTo(...pos(rig.top));c.lineTo(...pos(rig.bottom));c.stroke();
-      c.drawImage(base,0,0);
+      c.beginPath();c.moveTo(...pos(rig.top));c.lineTo(...pos(rig.bottom));c.stroke();c.restore();
     }
-    return parts.salute={hand,raised:pos(pose.raised),mouth:pos(mouths[id]),angle:pose.turn*Math.PI/180,
-      body,upper,supportArm,weapon,spare:id==='jk1' ? parts.main : parts.second};
+    const hand=pos(pose.hand),goal=pos(pose.raised),angle=pose.turn*Math.PI/180;
+    const cuff=rotate(arm.wrist,hand,angle+(arm.roll || 0));
+    const raised=[goal[0]+cuff[0]-hand[0],goal[1]+cuff[1]-hand[1]];
+    return parts.salute={hand,raised,mouth:pos(mouths[id]),angle,arm,body,supportArm,weapon,foreground,gloves,
+      spare:id==='jk1' ? parts.main : parts.second};
   }
 
-  // Map the actual engraved sleeve between two joints, retaining its width.
-  function drawSleeve(c,ink,a,b,from,to) {
-    const dx=b[0]-a[0],dy=b[1]-a[1],tx=to[0]-from[0],ty=to[1]-from[1];
-    c.save();c.translate(...from);c.rotate(Math.atan2(ty,tx));
-    const length=Math.hypot(tx,ty),seam=ink.height*.029;
-    c.beginPath();c.rect(-seam,-ink.height,length+2*seam,2*ink.height);c.clip();
-    c.scale(length/Math.max(1,Math.hypot(dx,dy)),1);
-    c.rotate(-Math.atan2(dy,dx));c.drawImage(ink,-a[0],-a[1]);c.restore();
+  function drawArm(c,arm,pose) {
+    function segment(bone,from,to) {
+      const dx=to[0]-from[0],dy=to[1]-from[1];
+      c.save();c.translate(from[0],from[1]);c.rotate(Math.atan2(dy,dx));
+      c.scale(Math.hypot(dx,dy)/bone.length,1);
+      c.drawImage(bone.skin,-bone.pad,-bone.pad);c.restore();
+    }
+    segment(arm.upper,pose.root,pose.elbow);
+    segment(arm.lower,pose.elbow,pose.wrist);
   }
 
   function paintSalute(parts,c,id,after) {
     const {w,h}=parts;
-    const {body,upper,weapon,hand,angle,raised,supportArm,spare,mouth}=prepareSalute(parts,id);
+    const {body,arm,weapon,hand,angle,raised,supportArm,spare,mouth,foreground,gloves}=prepareSalute(parts,id);
     const lift=blend((after-120)/760);
     const accent=chantBeats.reduce((sum,beat)=>sum+amount(after-beat,
       [[-85,0],[-30,-.24],[72,1],[185,.5],[368,0]]),0);
-    const arc=Math.sin(Math.PI*lift);
-    const wrist=[hand[0]+(raised[0]-hand[0])*lift-w*.10*arc,
-      hand[1]+(raised[1]-hand[1])*lift-h*.023*accent];
-    const turn=angle*lift+.11*arc+.025*accent;
+    const pose=SalutePose.pose(arm,supportArm,raised,angle,lift,accent,h);
+    const {wrist,turn}=pose;
     function onWeapon(point) {
-      const q=rotate(point,hand,turn);
-      return [q[0]+wrist[0]-hand[0],q[1]+wrist[1]-hand[1]];
+      const q=rotate(point,arm.wrist,turn);
+      return [q[0]+wrist[0]-arm.wrist[0],q[1]+wrist[1]-arm.wrist[1]];
     }
     c.save();
-    // Ease the framing back around the planted feet to leave space for the weapon.
-    const fit=1-.19*lift;
-    c.translate(w*.5,h);c.scale(fit,fit*(1+.014*accent));c.translate(-w*.5,-h);
     c.drawImage(body,0,0);
     // Two woodcut breath marks open from the mouth on each voiced syllable.
     if (accent>.04) {
@@ -759,45 +886,43 @@ const FighterRig = (() => {
     if (parts.knives && lift<1) {
       c.save();c.globalAlpha=1-lift;c.drawImage(parts.knives,0,0);c.restore();
     }
-    const elbow=onWeapon(upper.elbow);
-    drawSleeve(c,upper.ink,upper.shoulder,upper.elbow,upper.shoulder,elbow);
-    if (supportArm) {
-      const {shoulder,elbow:rest,grip,ink}=supportArm;
-      const target=onWeapon(grip);
-      // Bend the supporting elbow on the same side of the shoulder–grip line
-      // as in the print. Both wrists follow the shaft through the entire arc.
-      const dx=target[0]-shoulder[0],dy=target[1]-shoulder[1],distance=Math.max(1,Math.hypot(dx,dy));
-      const a=Math.hypot(rest[0]-shoulder[0],rest[1]-shoulder[1]),b=Math.hypot(grip[0]-rest[0],grip[1]-rest[1]);
-      const along=inRange((a*a-b*b+distance*distance)/(2*distance),0,distance);
-      const side=Math.sign((grip[0]-shoulder[0])*(rest[1]-shoulder[1])-(grip[1]-shoulder[1])*(rest[0]-shoulder[0]));
-      const bend=side*Math.sqrt(Math.max(0,a*a-along*along));
-      const joint=[shoulder[0]+(dx*along-dy*bend)/distance,shoulder[1]+(dy*along+dx*bend)/distance];
-      drawSleeve(c,ink,shoulder,rest,shoulder,joint);
-      drawSleeve(c,parts.other,rest,grip,joint,target);
+    if (supportArm && !foreground) drawArm(c,supportArm,pose.other);
+    drawArm(c,arm,pose);
+    if (foreground) {
+      c.drawImage(foreground,0,0);
+      drawArm(c,supportArm,pose.other);
     }
     if (parts.weight) {
+      const grip=onWeapon(hand);
       const inner=onWeapon([w*.346,h*.494]),fixed=[w*.687,h*.503];
       chainSpan(c,w,inner,[(inner[0]+fixed[0])/2,Math.max(inner[1],fixed[1])+h*.048],fixed,8);
       const length=Math.hypot(w*.12,h*.296);
       const swing=chantBeats.reduce((sum,beat)=>sum+amount(after-beat,
         [[-240,0],[-120,.32],[110,1],[240,.87],[460,0]]),0);
-      const bearing=Math.atan2(-w*.12,h*.296)-1.25*arc-.32*lift-1.52*swing;
-      const ball=[wrist[0]+Math.sin(bearing)*length,wrist[1]+Math.cos(bearing)*length];
+      const bearing=Math.atan2(-w*.12,h*.296)-1.25*Math.sin(Math.PI*lift)-.32*lift-1.04*swing;
+      const ball=[grip[0]+Math.sin(bearing)*length,grip[1]+Math.cos(bearing)*length];
       const neck=[ball[0]-Math.sin(bearing)*h*.08,ball[1]-Math.cos(bearing)*h*.08];
-      chainSpan(c,w,wrist,[(wrist[0]+neck[0])/2-w*.042,(wrist[1]+neck[1])/2],neck,6);
+      chainSpan(c,w,grip,[(grip[0]+neck[0])/2-w*.042,(grip[1]+neck[1])/2],neck,6);
       c.save();c.translate(...ball);c.rotate(-bearing-.34);c.drawImage(parts.weight,-w*.132,-h*.748);c.restore();
     }
-    c.translate(...wrist);c.rotate(turn);c.drawImage(weapon,-hand[0],-hand[1]);
+    if (gloves) {
+      c.save();c.translate(...pose.palm);c.rotate(turn);c.drawImage(weapon,-hand[0],-hand[1]);c.restore();
+      for (const [index,bone] of [arm,supportArm].entries()) {
+        c.save();c.translate(...(index ? pose.other.wrist : wrist));c.rotate(pose.gloveTurn);
+        c.drawImage(gloves[index],-bone.wrist[0],-bone.wrist[1]);c.restore();
+      }
+    } else {
+      c.translate(...wrist);c.rotate(turn);c.drawImage(weapon,-arm.wrist[0],-arm.wrist[1]);
+    }
     c.restore();
   }
 
   const active=new WeakMap();
-  const padding=.27;
   function animate(mount,id,mode,duration=900,ending=null,startTime=null) {
     active.get(mount)?.cancel();
     const img=mount?.querySelector('img');
     if (!img || !rigs[id]) return {finished:Promise.resolve(), cancel(){}};
-    let frame, surface, observer, stopFall, pendingFall, paintFall, done=false, complete;
+    let frame, surface, observer, stopFall, pendingFall, paintFall, idle, done=false, complete;
     const finished=new Promise(resolve=>{complete=resolve;});
     const animation={finished,cancel,collapse(start,impact) {
       pendingFall={start,impact};
@@ -808,6 +933,7 @@ const FighterRig = (() => {
       if (done) return;
       done=true;
       cancelAnimationFrame(frame);
+      if (idle!==undefined) cancelIdleCallback(idle);
       stopFall?.();
       observer?.disconnect();
       surface?.remove();
@@ -819,7 +945,19 @@ const FighterRig = (() => {
       if (done || !mount.isConnected || !img.naturalWidth) { cancel(); return; }
       const parts=prepare(img,id);
       const {w,h}=parts;
-      const extraX=Math.ceil(w*padding), extraY=Math.ceil(h*padding);
+      let resting;
+      function readySalute() {
+        if (resting) return;
+        prepareSalute(parts,id);
+        resting=canvas(w,h);
+        paint(parts,resting.getContext('2d'),1,false,0,1.1);
+      }
+      if (ending==='victory' && typeof requestIdleCallback==='function') {
+        idle=requestIdleCallback(readySalute,{timeout:900});
+      }
+      // Grow the transparent drawing area without changing the printed figure.
+      const extraX=Math.ceil(w*(ending==='victory' ? .42 : .27));
+      const extraY=Math.ceil(h*(ending==='victory' ? .43 : .27));
       surface=canvas(w+extraX*2,h+extraY*2);
       surface.className='rig-surface';
       surface.dataset.figure=id;
@@ -857,7 +995,17 @@ const FighterRig = (() => {
         c.clearRect(-extraX,-extraY,surface.width,surface.height);
         const after=elapsed-duration;
         if (ending==='victory' && after>=120) {
+          readySalute();
           paintSalute(parts,c,id,after);
+          if (after<225) {
+            // Blend the overlapping paper cuts before the hands leave guard.
+            // Add premultiplied pixels so the silhouette keeps its density.
+            const mix=blend((after-120)/105);
+            c.save();c.globalCompositeOperation='destination-in';c.globalAlpha=mix;
+            c.fillRect(-extraX,-extraY,surface.width,surface.height);
+            c.globalCompositeOperation='lighter';c.globalAlpha=1-mix;c.drawImage(resting,0,0);
+            c.restore();
+          }
         } else paint(parts,c,t,mode==='idle',reaction,elapsed/duration);
         const moving=ending==='victory' ? after<chantBeats.at(-1)+370 : t<1 || (ending && aftermath<1);
         if (moving) frame=requestAnimationFrame(draw);
