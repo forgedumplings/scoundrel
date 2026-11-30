@@ -31,17 +31,15 @@ L 264 431 L 285 431 L 279 409 C 294 422 312 411 307 395
 C 303 383 283 372 275 361 Z
 """
 
-# The final ascender has a diamond pommel, a swept guard and a recessed fuller.
+# The blade rises from the heel of the l. Only its right foot forms a guard.
 DAGGER = """
-M 122 4 L 174 46 L 153 80 L 153 151
-Q 189 154 211 129 L 225 139 Q 213 183 174 197 L 174 615
-Q 174 679 202 694 L 237 681 L 244 700 L 145 768 L 112 796
-L 74 746 Q 54 720 54 680 L 54 199
-Q 30 184 8 196 L 2 182 Q 20 143 95 152 L 95 80 L 79 53 Z
-M 123 28 L 106 52 L 124 64 L 142 48 Z
-M 100 108 L 149 89 L 149 101 L 100 121 Z
-M 100 137 L 149 118 L 149 130 L 100 150 Z
-M 80 230 L 80 634 L 96 700 L 99 214 Z
+M 163 -10 L 164 645
+Q 186 658 216 646 L 288 608
+Q 264 659 234 678 L 163 716 L 162 749
+L 123 785 L 84 771 L 58 737 L 54 662 L 52 221 Z
+M 134 104 L 72 254 L 73 599 L 89 550 L 93 260 Z
+M 77 690 L 78 704 L 141 683 L 147 667 Z
+M 80 725 L 81 739 L 139 719 L 145 703 Z
 """
 
 
@@ -59,7 +57,7 @@ def replace_letter(font, letter, path, advance):
 def build(source):
     font = TTFont(source)
     replace_letter(font, "S", CAPITAL, 585)
-    replace_letter(font, "l", DAGGER, 270)
+    replace_letter(font, "l", DAGGER, 307)
     options = subset.Options()
     options.name_IDs = list(range(15))
     subsetter = subset.Subsetter(options=options)
