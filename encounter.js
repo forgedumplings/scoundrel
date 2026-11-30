@@ -80,6 +80,8 @@ const Encounter = (() => {
     }
     let reading;
     if (enemy) {
+      const drawnBow = enemy.style === 'bow' && enemy.weapon !== 'sling';
+      cue(strike * (drawnBow ? .496 : .468), () => ScoundrelAudio.draw(card));
       const healthLost = before.health - result.next.health;
       reading = result.breaks ? 'Weapon broken · −' + healthLost + ' HP' :
         healthLost ? '−' + healthLost + ' HP' + (result.blocked ? ' · ' + result.blocked + ' blocked' : '') :
@@ -106,10 +108,13 @@ const Encounter = (() => {
         motion(cut,[{opacity:0,transform:'rotate(-56deg) scale(.55)'},
           {offset:.35,opacity:.95},{opacity:0,transform:'rotate(28deg) scale(1.15)'}],260,hit-82);
         burst(66,47,'brass',hit);
-        cue(hit,()=>fight.collapse(start+hit,x=>{
-          burst(x,92,'dust',performance.now()-start);
-          stage.dataset.phase=won ? 'won' : 'fallen';
-        }));
+        cue(hit,()=>{
+          ScoundrelAudio.counter(card,result.next);
+          fight.collapse(start+hit,x=>{
+            burst(x,92,'dust',performance.now()-start);
+            stage.dataset.phase=won ? 'won' : 'fallen';
+          });
+        });
       }
     } else {
       const relic = element(opponent,'encounter-relic');
@@ -160,6 +165,7 @@ const Encounter = (() => {
     }
 
     cue(contact,() => {
+      ScoundrelAudio.contact(card,before,result);
       stage.dataset.phase = 'impact';
       if (result.breaks) release(['blade','hilt'],contact);
       if (card.kind==='Weapon') {

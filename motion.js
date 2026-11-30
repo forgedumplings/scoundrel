@@ -130,6 +130,7 @@ const TableMotion = (() => {
     deals.delete(root);
   }
   function finishPlay(root) {
+    ScoundrelAudio.stopAction();
     const current = active.get(root);
     if (current) {
       clearTimeout(current.timer);
@@ -171,9 +172,12 @@ const TableMotion = (() => {
   }
   function play({root,source,sourceRect,card,before,result,status,holdFinalPose=false}) {
     const layer = root && root.querySelector('.fx-layer');
-    if (!layer || !sourceRect || !card || !result) return;
-    const bounds = layer.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
+    if (!card || !result) return;
+    const bounds = layer?.getBoundingClientRect();
+    if (!sourceRect || !bounds?.width || !bounds.height) {
+      ScoundrelAudio.quickPlay(card,before,result);
+      return;
+    }
     const scene = create('table-fx',layer);
     scene.setAttribute('aria-hidden','true');
     const hold = {scene,timer:null};
@@ -191,6 +195,7 @@ const TableMotion = (() => {
         }
       });
     }
+    if (!full) ScoundrelAudio.quickPlay(card,before,result);
     if (card.kind === 'Enemy' || (terminal && !full)) {
       scene.remove();
       active.delete(root);
@@ -261,6 +266,7 @@ const TableMotion = (() => {
         move(actor,[waypoint(0,origin,0,.58,0),waypoint(.22,raised,3,.98),waypoint(.54,stop,-12),
           waypoint(.74,stop,-6,.93,.66),waypoint(1,at(stop,0,6),0,.80,0)],620,25);
         note('No healing',hp,360);
+        ScoundrelAudio.contact(card,before,result,360*itemPace/1000);
         return;
       }
       const life=result.healed/11;
@@ -289,6 +295,7 @@ const TableMotion = (() => {
         healingBeat=28+duration*.61+145;
       }
       impact(hp,'fx-mend',healingBeat,.52+life*.83);
+      ScoundrelAudio.contact(card,before,result,healingBeat*itemPace/1000);
       note(`+${result.healed} HP`,hp,healingBeat+16,'fx-gain');
     } else {
       const weight=(card.rank-2)/12;
@@ -301,6 +308,7 @@ const TableMotion = (() => {
         waypoint(.74,socket,2+weight*7,1.03),waypoint(.84,gear,-4*weight,1),waypoint(.90,gear,0,.98),
         waypoint(1,gear,0,.85,0)],duration,25);
       const equipBeat=25+duration*.74;
+      ScoundrelAudio.contact(card,before,result,equipBeat*itemPace/1000);
       for(const tilt of [-18,18]) {
         const band=effect('fx-bind');
         band.style.width=(28+weight*43)+'px';
@@ -311,6 +319,7 @@ const TableMotion = (() => {
     }
   }
   function deal({root,faces,onFirst}) {
+    if (faces?.length) ScoundrelAudio.deal(faces.length);
     if (!root || !faces || !Element.prototype.animate || compactMotion()) return;
     clearDeals(root);
     const layer = root.querySelector('.fx-layer');

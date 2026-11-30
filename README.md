@@ -16,6 +16,8 @@ Clubs are woodland fighters, spades belong to the iron court, and each Joker has
 
 Diamonds range from a sewing needle to a two-handed greatsword. Hearts range from a single dewdrop to a crowned decanter. Each item has its own illustration, and the same item appears when you equip it or heal.
 
+Seven original pieces play in sequence from the first deal, with plucked strings, bowed bass, reed and glass. The music softens when you open the menu and pauses when you leave the tab. Each clash pairs the attacking fighter’s weapon with the diamond you carry or an unarmed hit. A full block rings clear, a partial block adds a muffled impact, and a broken weapon snaps. **Music** and **Sound effects** have separate switches in Settings. [Open the soundtrack playlist](https://forgedumplings.github.io/scoundrel/assets/music/scoundrel.m3u)
+
 On a keyboard, Tab between cards. Enter or a quick Space press plays the focused card. Hold Space to preview it.
 
 | Card | Effect |

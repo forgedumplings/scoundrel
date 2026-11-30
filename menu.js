@@ -229,8 +229,10 @@ const GameMenu = (() => {
     if (!activeRun) return;
     returnFocus = table.querySelector('.playing-face:enabled') || trigger;
     dialog.close();
+    ScoundrelAudio.enterTable();
   }
   function newGame() {
+    ScoundrelAudio.enterTable();
     table.dispatchEvent(new CustomEvent('scoundrel:new-run'));
     returnToTable();
   }
