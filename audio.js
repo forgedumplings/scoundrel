@@ -90,7 +90,7 @@ const ScoundrelAudio = (() => {
   function loadBank() {
     if (!bankRequest) {
       const read = async (url, method) => {
-        const response = await fetch('./assets/sound/' + url);
+        const response = await fetch('./assets/sound/' + url + '?v=2');
         if (!response.ok) throw new Error(String(response.status));
         return response[method]();
       };
@@ -159,9 +159,17 @@ const ScoundrelAudio = (() => {
   }
   function draw(card) { mix([['draw-' + card.id, .33]]); }
   function contact(card, before, result, delay) { mix(contactSounds(card, before, result), action, delay); }
+  function chant(card, beat, delay = 0, speed = 1) {
+    const pitch = 1.065 - card.rank * .008 + (card.id === 'jk2' ? .10 : 0);
+    mix([['chant-' + card.suit + '-' + beat, beat ? .35 : .32, pitch * speed]], action, delay);
+  }
   function quickPlay(card, before, result) {
     if (card.kind === 'Enemy') draw(card);
     contact(card, before, result, card.kind === 'Enemy' ? .085 : 0);
+    if (card.kind === 'Enemy' && result.next.health === 0) {
+      chant(card, 0, .19, 1.13);
+      chant(card, 1, .53, 1.13);
+    }
   }
   function counter(card, player) {
     const surface = card.suit === 'joker' ? 'hit-' + card.id : card.suit === 'spade' ? 'plate' : 'leather';
@@ -200,5 +208,5 @@ const ScoundrelAudio = (() => {
   });
   musicLevel();
   if (GameMenu.soundEffectsEnabled()) loadBank();
-  return {enterTable, draw, contact, quickPlay, counter, deal, stopAction:() => silence(action)};
+  return {enterTable, draw, contact, quickPlay, counter, chant, deal, stopAction:() => silence(action)};
 })();

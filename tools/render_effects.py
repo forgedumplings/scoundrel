@@ -145,6 +145,30 @@ def blades():
     ]
 
 
+def chant(pitch, resonance, second):
+    """A short, breath-led call followed by an open, falling answer."""
+    t = clock(0.43 if second else 0.34)
+    duration = t[-1]
+    attack = 1 - np.exp(-t / 0.026)
+    release = np.minimum(1, (duration - t) / 0.10) ** 1.5
+    contour = np.interp(t / duration, [0, 0.16, 0.36, 0.76, 1],
+                        [0.97, 1.08, 1.04, 0.91, 0.86] if second else [0.89, 0.98, 1.10, 1.08, 1.01])
+    f0 = pitch * contour * (1 + 0.008 * np.sin(TAU * 5.1 * t))
+    phase = TAU * np.cumsum(f0) / SR
+    opening = 1 - np.exp(-t / 0.047)
+    formants = [(350 + (355 if second else 145) * opening, 85, 1.0),
+                (790 + (430 if second else 105) * opening, 115, 0.72), (2470, 190, 0.30)]
+    voice = np.zeros_like(t)
+    for n in range(1, 39):
+        hz = n * f0
+        colour = sum(gain * np.exp(-0.5 * ((hz - center * resonance) / width) ** 2)
+                     for center, width, gain in formants)
+        voice += (0.065 + colour) * np.sin(n * phase + 0.12 * n) / n ** 0.68
+    breath = noise(t, 420, 2000) * (0.095 * np.exp(-t / 0.045) + 0.014)
+    dry = (voice * (0.95 + 0.05 * np.sin(phase * 0.5)) + breath) * attack * release
+    return dry + echo(dry, 0.035, 0.105)
+
+
 def main():
     layers = {}
     for id, profile in fighters.items():
@@ -179,6 +203,9 @@ def main():
     layers["deal"] = noise(t, 880, 3080) * np.exp(-(((t - 0.046) / 0.022) ** 2)) + echo(
         layers["felt"], 0.072, 0.40
     )
+    for suit, pitch, resonance in [("club", 121, 1.03), ("spade", 102, 0.91), ("joker", 166, 1.17)]:
+        for beat in range(2):
+            layers[f"chant-{suit}-{beat}"] = chant(pitch, resonance, beat)
     path = Path(__file__).resolve().parents[1] / "assets" / "sound"
     path.mkdir(parents=True, exist_ok=True)
     manifest = {}

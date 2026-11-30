@@ -30,13 +30,14 @@ const Encounter = (() => {
     const field = element(stage,'encounter-effects');
     stage.dataset.encounter = card.kind;
     if (board) Guardian.update(host,enemy ? result.next.power : before.power);
-    const fight = enemy ? duel(host,source,card,enemy,before,result,strike) : null;
+    const victoryStart = lost ? document.timeline.currentTime ?? performance.now() : null;
+    const fight = enemy ? duel(host,source,card,enemy,before,result,strike,victoryStart) : null;
     const lead = stage.querySelector('.guardian-lead-leg');
     const rear = stage.querySelector('.guardian-rear-leg');
     const offhand = stage.querySelector('.guardian-offhand');
     const torso = stage.querySelector('.guardian-torso');
     const opponent = stage.querySelector('.guardian-opponent');
-    const start = document.timeline.currentTime;
+    const start = victoryStart ?? document.timeline.currentTime ?? performance.now();
     const stopCloth=StagePhysics.followCloak(stage);
     const grip=before.power && (result.breaks || lost) ? StagePhysics.trackGrip(stage) : null;
     let stopFall,equipFrame;
@@ -51,7 +52,7 @@ const Encounter = (() => {
       const keys=angles.map((angle,i)=>[i/(angles.length-1),angle]);
       return motion(node,StagePhysics.sample(length*pace,t=>({transform:'rotate('+StagePhysics.curve(keys,t)+'deg)'})),length,delay,'linear');
     }
-    function cue(time, fn) { timers.push(setTimeout(fn,time*pace)); }
+    function cue(time, fn) { timers.push(setTimeout(fn,Math.max(0,start+time*pace-performance.now()))); }
     function arm(poses,length,delay) {
       animations.push(...Guardian.arm(host,poses,length*pace,delay*pace,start));
     }
@@ -185,6 +186,9 @@ const Encounter = (() => {
       if (caption) caption.textContent = reading;
     });
     if (lost) {
+      FighterRig.chantBeats.forEach((beat,index) => {
+        cue(strike+beat,() => ScoundrelAudio.chant(card,index));
+      });
       stage.setAttribute('data-falling','');
       arm([[0,...Guardian.ready],[.24,11,8,-112],[.57,18,15,-72],[.75,22,10,-68],[.88,16,7,-87],[1,13,2,-99]],1000,strike);
       rotate(torso,[0,-6,3,10,5],900,strike);

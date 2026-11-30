@@ -93,6 +93,54 @@ const FighterRig = (() => {
     ['23,11 51,21 26,34','1,20 52,19.5']);
   rigs.jk1.knives = '0,2 43,0 39,24 15,35 5,34';
 
+  // Shoulder, weapon hand, raised hand and wrist turn in the original engraving.
+  // The bows have a separate stave pivot, so their elbow is marked explicitly.
+  const salute = (shoulder,hand,raised,turn,elbow) => ({shoulder,hand,raised,turn,elbow});
+  const salutes = {
+    '2c':salute([46,37],[23,56],[31,-4],57), '3c':salute([64,34],[62,9],[50,-6],-12),
+    '4c':salute([53,32],[14,38],[39,-5],84,[41,39]), '5c':salute([37,30],[14,31],[40,-3],59),
+    '6c':salute([48,34],[34,42],[40,-5],-17), '7c':salute([44,32],[18,52],[30,-6],100),
+    '8c':salute([50,32],[36,45],[39,-5],-22), '9c':salute([49,31],[14,37],[50,-4],83,[40,39]),
+    tc:salute([51,33],[38,44],[41,-4],-16), jc:salute([57,28],[29,43],[45,-1],45),
+    qc:salute([53,27],[21,33],[48,-4],77), kc:salute([46,29],[20,25],[45,-4],65),
+    ac:salute([58,35],[42,39],[44,-4],-26),
+    '2s':salute([47,29],[27,46],[21,-4],70), '3s':salute([51,27],[24,52],[46,-5],35),
+    '4s':salute([51,33],[37,25],[35,-4],8,[37,27]), '5s':salute([44,26],[18,31],[46,-4],70),
+    '6s':salute([39,30],[21,33],[41,-5],-54), '7s':salute([56,31],[34,33],[45,-5],14),
+    '8s':salute([43,27],[25.2,45.2],[24,-8],74), '9s':salute([53,24],[14,33],[41,-5],85,[41,33]),
+    ts:salute([48,27],[33,35],[38,-5],-36), js:salute([70,31],[59,47],[69,-5],-31,[64,46]),
+    qs:salute([48,32],[18,40],[45,-4],76), ks:salute([56,27],[50,47],[44,-4],-13),
+    as:salute([47,31],[33,37],[38,-5],-22), jk1:salute([71,42],[87,47],[66,-3],-53),
+    jk2:salute([45,36],[20,45],[28,-5],77)
+  };
+  // Milliseconds after the strike ends. Both the vocal accents and the actor use this clock.
+  const chantBeats = [960,1490];
+  const mouths = {
+    '2c':[24,38],'3c':[32,30],'4c':[48,34],'5c':[32,29],'6c':[40,32],'7c':[27,26],'8c':[34,21],
+    '9c':[50,30],tc:[38,25],jc:[60,23],qc:[50,24],kc:[52,31],ac:[50,24],
+    '2s':[29,20],'3s':[40,20],'4s':[52,19],'5s':[51,19],'6s':[41,20],'7s':[56,25],'8s':[35,19],
+    '9s':[53,27],ts:[49,18],js:[41,22],qs:[43,22],ks:[47,16],as:[42,22],jk1:[47,28],jk2:[41,24]
+  };
+
+  // Negative space exposed by a fully raised limb, outside the remaining coat or armour.
+  const clearSaluteInk = {
+    '2c':'0,39 17,40 28,44 32,50 32,59 24,67 0,67',
+    '4c':'0,28 39,28 43,34 41,39 40,50 0,50',
+    '5c':'0,0 27,0 29,16 25,22 28,26 23,33 27,42 34,47 33,52 0,52',
+    '6c':'0,24 35,24 38,38 41,42 40,55 30,59 0,57 | 84,40 93,32 100,32 100,69 77,66 76,55',
+    '9c':'0,28 43,28 46,34 41,43 38,49 0,48',
+    kc:'0,14 41,14 45,26 40,34 33,41 8,40 0,45',
+    '2s':'0,34 33,34 37,41 32,48 14,57 0,63',
+    '3s':'0,25 31,25 32,33 27,42 31,48 24,56 17,61 0,60',
+    '4s':'0,10 44,10 45,19 48,24 41,27 37,34 0,33',
+    '5s':'0,9 35,9 39,23 34,33 39,40 40,47 0,48',
+    '6s':'0,1 25,1 30,21 30,31 29,41 34,45 29,50 0,52',
+    ts:'0,2 33,2 39,19 35,32 36,40 43,44 40,50 0,51',
+    as:'0,10 34,10 37,23 33,34 33,45 38,50 34,54 0,52',
+    '9s':'0,25 42,25 46,31 44,42 41,48 0,48',
+    jk2:'0,12 35,12 36,26 36,34 41,40 45,49 40,56 32,63 12,65 0,61'
+  };
+
   function canvas(width,height) {
     const result = document.createElement('canvas');
     result.width = width;
@@ -247,6 +295,7 @@ const FighterRig = (() => {
     const h=Math.max(1,Math.round(img.naturalHeight*scale));
     let src=canvas(w,h);
     src.getContext('2d').drawImage(img,0,0,w,h);
+    const portrait=src;
     const body=matte(w,h,rig.body);
     if (rig.oldInk) {
       // Remove the original static string and shaft. The new bowstring is
@@ -268,6 +317,7 @@ const FighterRig = (() => {
     }
     const masks=canvas(w,h), mc=masks.getContext('2d');
     const parts={rig,w,h};
+    if (rig.rear) parts.portrait=portrait;
     const names=['main','second','other','rear','knives'].filter(name=>rig[name]);
     const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
     // The Chain Keeper holds one continuous chain in two hands. Separate its
@@ -566,9 +616,184 @@ const FighterRig = (() => {
     turn(parts.main,rig.main,angle);
   }
 
+  function prepareSalute(parts,id) {
+    if (parts.salute) return parts.salute;
+    const {w,h,rig}=parts,pose=salutes[id];
+    const pos=([x,y])=>[x*w/100,y*h/100];
+    // The Bell Jester still has the spare knife in the other hand after his throw.
+    const handPart=id==='jk1' ? 'second' : 'main';
+    const base=parts[handPart];
+    const bodyMask=canvas(w,h);
+    function sleeve(shoulder,elbow) {
+      const mask=canvas(w,h),ctx=mask.getContext('2d');
+      ctx.lineCap='round';
+      ctx.lineWidth=Math.min(w,h)*.088;
+      ctx.beginPath();ctx.moveTo(...shoulder);ctx.lineTo(...elbow);ctx.stroke();
+      bodyMask.getContext('2d').drawImage(mask,0,0);
+      const ink=layer(parts.body,mask);
+      // A folded arm can hide the underside of its own sleeve in the print.
+      // Paint that lining behind the engraving so extending it never opens a gap.
+      const brush=ink.getContext('2d'),pixels=brush.getImageData(0,0,w,h).data;
+      const rgb=[0,0,0];let count=0;
+      for (let i=0;i<pixels.length;i+=16) if (pixels[i+3]>160) {
+        for (let k=0;k<3;k++) rgb[k]+=pixels[i+k];
+        count++;
+      }
+      const lining=rgb.map(v=>count ? Math.round(v/count) : 76);
+      const dx=elbow[0]-shoulder[0],dy=elbow[1]-shoulder[1],length=Math.hypot(dx,dy),r=Math.min(w,h)*.041;
+      brush.save();brush.globalCompositeOperation='destination-over';
+      brush.translate(...shoulder);brush.rotate(Math.atan2(dy,dx));
+      const shade=brush.createLinearGradient(0,-r,0,r);
+      for (const [at,light] of [[0,.62],[.32,1.20],[.64,1.04],[1,.66]]) {
+        shade.addColorStop(at,'rgb('+lining.map(v=>Math.round(v*light)).join(',')+')');
+      }
+      brush.fillStyle=shade;brush.beginPath();brush.moveTo(-r*.35,-r*.79);
+      brush.quadraticCurveTo(length*.45,-r*1.16,length+r*.20,-r*.69);
+      brush.lineTo(length+r*.25,r*.69);brush.quadraticCurveTo(length*.42,r*.96,-r*.35,r*.86);
+      brush.closePath();brush.fill();brush.restore();
+      return {shoulder,elbow,ink};
+    }
+    const elbow=pos(pose.elbow || rig[handPart].pivot),hand=pos(pose.hand);
+    const upper=sleeve(pos(pose.shoulder),elbow);
+    let supportArm;
+    if (rig.other) {
+      const [x,y]=rig.other.pivot;
+      supportArm=sleeve(pos([x-11,y-12]),pos(rig.other.pivot));
+      supportArm.grip=pos(rig.other.grip);
+    }
+    const body=underneath(parts.body,bodyMask,matte(w,h,rig.body),true);
+    const brush=body.getContext('2d');
+    if (clearSaluteInk[id]) {
+      brush.globalCompositeOperation='destination-out';
+      brush.drawImage(matte(w,h,clearSaluteInk[id]),0,0);
+      brush.globalCompositeOperation='source-over';
+    }
+    if (rig.rear) {
+      // Recover the face above the string from the original print. At rest the
+      // bow hand and an arrow overlap this small patch of underpainting.
+      const faces={
+        '4c':'44,21 54,16 60,19 58,29 53,34 46,32 43,28',
+        '9c':'48,21 57,19 63,23 62,30 55,33 50,30',
+        '9s':'49,18 56,14 63,17 63,23 60,29 54,29 51,26',
+        '4s':'48,13 54,11 63,15 62,22 57,24 51,21 48,19'
+      };
+      brush.save();brush.scale(w/100,h/100);brush.beginPath();path(brush,faces[id]);brush.clip();
+      brush.drawImage(parts.portrait,0,0,100,100);brush.restore();
+    }
+    if (id==='qc' || id==='qs') {
+      // Repair the narrow strip behind the staff only where cloth borders both sides.
+      const pixels=brush.getImageData(0,0,w,h),rgba=pixels.data;
+      for (let y=Math.floor(h*.46);y<h;y++) {
+        for (let x=Math.floor(w*.12);x<w*.34;x++) {
+          const at=(y*w+x)*4;
+          if (rgba[at+3]>100) continue;
+          let right=x;
+          while (right<w*.41 && rgba[(y*w+right)*4+3]<=100) right++;
+          const n=right-x,left=at-4,end=at+n*4;
+          if (n<w*.076 && rgba[left+3]>128 && rgba[end+3]>128) {
+            for (let i=0;i<n;i++) for (let k=0;k<4;k++)
+              rgba[at+i*4+k]=rgba[left+k]+(rgba[end+k]-rgba[left+k])*(i+1)/(n+1);
+          }
+          x=right;
+        }
+      }
+      brush.putImageData(pixels,0,0);
+    }
+    let weapon=base;
+    if (rig.rear) {
+      // The fired bow goes up with its relaxed string, still fixed at both tips.
+      weapon=canvas(w,h);
+      const c=weapon.getContext('2d');
+      c.strokeStyle='#5c4a37';c.lineWidth=Math.max(.86,w*.0029);
+      c.beginPath();c.moveTo(...pos(rig.top));c.lineTo(...pos(rig.bottom));c.stroke();
+      c.drawImage(base,0,0);
+    }
+    return parts.salute={hand,raised:pos(pose.raised),mouth:pos(mouths[id]),angle:pose.turn*Math.PI/180,
+      body,upper,supportArm,weapon,spare:id==='jk1' ? parts.main : parts.second};
+  }
+
+  // Map the actual engraved sleeve between two joints, retaining its width.
+  function drawSleeve(c,ink,a,b,from,to) {
+    const dx=b[0]-a[0],dy=b[1]-a[1],tx=to[0]-from[0],ty=to[1]-from[1];
+    c.save();c.translate(...from);c.rotate(Math.atan2(ty,tx));
+    const length=Math.hypot(tx,ty),seam=ink.height*.029;
+    c.beginPath();c.rect(-seam,-ink.height,length+2*seam,2*ink.height);c.clip();
+    c.scale(length/Math.max(1,Math.hypot(dx,dy)),1);
+    c.rotate(-Math.atan2(dy,dx));c.drawImage(ink,-a[0],-a[1]);c.restore();
+  }
+
+  function paintSalute(parts,c,id,after) {
+    const {w,h}=parts;
+    const {body,upper,weapon,hand,angle,raised,supportArm,spare,mouth}=prepareSalute(parts,id);
+    const lift=blend((after-120)/760);
+    const accent=chantBeats.reduce((sum,beat)=>sum+amount(after-beat,
+      [[-85,0],[-30,-.24],[72,1],[185,.5],[368,0]]),0);
+    const arc=Math.sin(Math.PI*lift);
+    const wrist=[hand[0]+(raised[0]-hand[0])*lift-w*.10*arc,
+      hand[1]+(raised[1]-hand[1])*lift-h*.023*accent];
+    const turn=angle*lift+.11*arc+.025*accent;
+    function onWeapon(point) {
+      const q=rotate(point,hand,turn);
+      return [q[0]+wrist[0]-hand[0],q[1]+wrist[1]-hand[1]];
+    }
+    c.save();
+    // Ease the framing back around the planted feet to leave space for the weapon.
+    const fit=1-.19*lift;
+    c.translate(w*.5,h);c.scale(fit,fit*(1+.014*accent));c.translate(-w*.5,-h);
+    c.drawImage(body,0,0);
+    // Two woodcut breath marks open from the mouth on each voiced syllable.
+    if (accent>.04) {
+      c.save();c.translate(...mouth);c.globalAlpha=.78*accent;
+      c.fillStyle='#70513e';
+      for (const rise of [-.039,.006]) {
+        const len=w*(.041+.082*accent);
+        c.beginPath();c.moveTo(-w*.035,h*rise*.28);
+        c.quadraticCurveTo(-len*.74,h*rise*.84-h*.014,-len,h*rise);
+        c.quadraticCurveTo(-len*.74,h*rise*.84-h*.027,-w*.035,h*rise*.28);
+        c.fill();
+      }
+      c.restore();
+    }
+    if (parts.rear) c.drawImage(parts.rear,0,0);
+    if (spare) c.drawImage(spare,0,0);
+    if (parts.knives && lift<1) {
+      c.save();c.globalAlpha=1-lift;c.drawImage(parts.knives,0,0);c.restore();
+    }
+    const elbow=onWeapon(upper.elbow);
+    drawSleeve(c,upper.ink,upper.shoulder,upper.elbow,upper.shoulder,elbow);
+    if (supportArm) {
+      const {shoulder,elbow:rest,grip,ink}=supportArm;
+      const target=onWeapon(grip);
+      // Bend the supporting elbow on the same side of the shoulder–grip line
+      // as in the print. Both wrists follow the shaft through the entire arc.
+      const dx=target[0]-shoulder[0],dy=target[1]-shoulder[1],distance=Math.max(1,Math.hypot(dx,dy));
+      const a=Math.hypot(rest[0]-shoulder[0],rest[1]-shoulder[1]),b=Math.hypot(grip[0]-rest[0],grip[1]-rest[1]);
+      const along=inRange((a*a-b*b+distance*distance)/(2*distance),0,distance);
+      const side=Math.sign((grip[0]-shoulder[0])*(rest[1]-shoulder[1])-(grip[1]-shoulder[1])*(rest[0]-shoulder[0]));
+      const bend=side*Math.sqrt(Math.max(0,a*a-along*along));
+      const joint=[shoulder[0]+(dx*along-dy*bend)/distance,shoulder[1]+(dy*along+dx*bend)/distance];
+      drawSleeve(c,ink,shoulder,rest,shoulder,joint);
+      drawSleeve(c,parts.other,rest,grip,joint,target);
+    }
+    if (parts.weight) {
+      const inner=onWeapon([w*.346,h*.494]),fixed=[w*.687,h*.503];
+      chainSpan(c,w,inner,[(inner[0]+fixed[0])/2,Math.max(inner[1],fixed[1])+h*.048],fixed,8);
+      const length=Math.hypot(w*.12,h*.296);
+      const swing=chantBeats.reduce((sum,beat)=>sum+amount(after-beat,
+        [[-240,0],[-120,.32],[110,1],[240,.87],[460,0]]),0);
+      const bearing=Math.atan2(-w*.12,h*.296)-1.25*arc-.32*lift-1.52*swing;
+      const ball=[wrist[0]+Math.sin(bearing)*length,wrist[1]+Math.cos(bearing)*length];
+      const neck=[ball[0]-Math.sin(bearing)*h*.08,ball[1]-Math.cos(bearing)*h*.08];
+      chainSpan(c,w,wrist,[(wrist[0]+neck[0])/2-w*.042,(wrist[1]+neck[1])/2],neck,6);
+      c.save();c.translate(...ball);c.rotate(-bearing-.34);c.drawImage(parts.weight,-w*.132,-h*.748);c.restore();
+    }
+    c.translate(...wrist);c.rotate(turn);c.drawImage(weapon,-hand[0],-hand[1]);
+    c.restore();
+  }
+
   const active=new WeakMap();
   const padding=.27;
-  function animate(mount,id,mode,duration=900,ending=null) {
+  function animate(mount,id,mode,duration=900,ending=null,startTime=null) {
     active.get(mount)?.cancel();
     const img=mount?.querySelector('img');
     if (!img || !rigs[id]) return {finished:Promise.resolve(), cancel(){}};
@@ -613,7 +838,7 @@ const FighterRig = (() => {
       c.translate(extraX,extraY);
       mount.append(surface);
       img.classList.add('rig-underprint');
-      const start=performance.now();
+      const start=startTime ?? performance.now();
       const slot=mount.closest('.guardian-opponent'),stage=slot?.parentElement;
       paintFall=()=>{
         cancelAnimationFrame(frame);
@@ -628,14 +853,18 @@ const FighterRig = (() => {
         const elapsed=now-start;
         const t=inRange(elapsed/duration,0,1);
         const aftermath=ending ? inRange((elapsed-duration-160)/520,0,1) : 0;
-        const reaction=(ending==='victory' ? .78 : -.72)*aftermath*aftermath*(3-2*aftermath);
+        const reaction=ending==='fallen' ? -.72*blend(aftermath) : 0;
         c.clearRect(-extraX,-extraY,surface.width,surface.height);
-        paint(parts,c,t,mode==='idle',reaction,elapsed/duration);
-        if (t<1 || (ending && aftermath<1)) frame=requestAnimationFrame(draw);
+        const after=elapsed-duration;
+        if (ending==='victory' && after>=120) {
+          paintSalute(parts,c,id,after);
+        } else paint(parts,c,t,mode==='idle',reaction,elapsed/duration);
+        const moving=ending==='victory' ? after<chantBeats.at(-1)+370 : t<1 || (ending && aftermath<1);
+        if (moving) frame=requestAnimationFrame(draw);
         else if (ending) complete();
         else cancel();
       }
-      if(pendingFall) paintFall(); else draw(start);
+      if(pendingFall) paintFall(); else draw(performance.now());
     }
     if (img.complete && img.naturalWidth) begin();
     else img.decode().then(begin,cancel);
@@ -650,5 +879,5 @@ const FighterRig = (() => {
     }
     return false;
   }
-  return {animate,warmNext};
+  return {animate,warmNext,chantBeats};
 })();

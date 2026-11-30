@@ -56,6 +56,17 @@ test('each equipped diamond and each healing heart uses its own sound', () => {
   assert.equal(signatures.size, 20);
 });
 
+test('each enemy suit has two short vocal samples for its victory chant', () => {
+  const suits = new Set(Object.values(rules.cards).filter(card => card.kind === 'Enemy').map(card => card.suit));
+  for (const suit of suits) {
+    for (const beat of [0, 1]) {
+      const key = 'chant-' + suit + '-' + beat;
+      assert.ok(samples[key], key);
+      assert.ok(samples[key][1] > .25 && samples[key][1] < .5, key);
+    }
+  }
+});
+
 test('sample slices are audible, unique, separated and inside the PCM bank', () => {
   const wav = read('assets/sound/table.wav');
   const rate = wav.readUInt32LE(24);

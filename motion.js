@@ -43,7 +43,7 @@ const TableMotion = (() => {
     });
     return node.animate(frames,{duration:length,delay:delay*itemPace,easing:'linear',fill:'both'});
   }
-  function duel(root,source,card,enemy,before,result,duration) {
+  function duel(root,source,card,enemy,before,result,duration,start) {
     const opponent=Guardian.opponent(root);
     const stage=opponent?.closest('.guardian-stage');
     if (!stage) return {cancel(){}};
@@ -59,7 +59,7 @@ const TableMotion = (() => {
     mount.append(print);
     const field=create('duel-field',stage);
     field.setAttribute('aria-hidden','true');
-    const fighter=FighterRig.animate(mount,card.id,'strike',duration,result.next.health ? 'fallen' : 'victory');
+    const fighter=FighterRig.animate(mount,card.id,'strike',duration,result.next.health ? 'fallen' : 'victory',start);
     const guardian=Guardian.defend(root,before.power,result,duration);
     const animations=[];
     const mark=enemy.weapon.toLowerCase();
@@ -94,7 +94,7 @@ const TableMotion = (() => {
     }
     // Keep the two fighters and missile on the same clock on a cold draw,
     // when separating the original engraving may take a rendering frame.
-    const startTime=performance.now();
+    const startTime=start ?? performance.now();
     for (const animation of [...animations,...stage.querySelector('.guardian-player').getAnimations({subtree:true})]) animation.startTime=startTime;
     let stopped=false;
     function cancel() {
