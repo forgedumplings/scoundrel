@@ -173,10 +173,28 @@ const StagePhysics = (() => {
     }
     kx=mix(leg.knee.x,kx,load);ky=mix(leg.knee.y,ky,load);
     footX=mix(leg.ankle.x,footX,load);footY=mix(leg.ankle.y,footY,load);
-    return {
-      thigh:Math.atan2(ky-hip.y,kx-hip.x)-Math.atan2(leg.knee.y-leg.hip.y,leg.knee.x-leg.hip.x),
-      shin:Math.atan2(footY-ky,footX-kx)-Math.atan2(leg.ankle.y-leg.knee.y,leg.ankle.x-leg.knee.x)
-    };
+    let shin=Math.atan2(footY-ky,footX-kx)-Math.atan2(leg.ankle.y-leg.knee.y,leg.ankle.x-leg.knee.x);
+    if(leg.kneeClearance && (leg.kneeSupport || ky>floorY-leg.kneeClearance)) {
+      // Once the knee lands it bears weight through the rest of the fall.
+      // Carry the contact pose forward as the boot rolls onto its sole.
+      leg.kneeSupport ??= {side:Math.sign(kx-hip.x) || bendSide,shin};
+      ky=floorY-leg.kneeClearance;
+      kx=hip.x+leg.kneeSupport.side*Math.sqrt(Math.max(0,leg.thigh**2-(ky-hip.y)**2));
+      shin=leg.kneeSupport.shin;
+      for(let i=0;i<3;i++) {
+        const sn=Math.sin(shin),cs=Math.cos(shin);
+        let bottom=-Infinity,lever=0;
+        for(const p of leg.sole) {
+          const dx=leg.ankle.x-leg.knee.x+p.x,dy=leg.ankle.y-leg.knee.y+p.y;
+          const y=ky+dx*sn+dy*cs;
+          if(y>bottom) {bottom=y;lever=dx*cs-dy*sn;}
+        }
+        if(Math.abs(lever)<1 || Math.abs(floorY-bottom)<.02) break;
+        shin+=clamp((floorY-bottom)/lever,-.22,.22);
+      }
+      leg.kneeSupport.shin=shin;
+    }
+    return {thigh:Math.atan2(ky-hip.y,kx-hip.x)-Math.atan2(leg.knee.y-leg.hip.y,leg.knee.x-leg.hip.x),shin};
   }
 
   function fallingPlayer(stage,start,onLanding) {
@@ -184,7 +202,7 @@ const StagePhysics = (() => {
     const grab=name=>stage.querySelector('.guardian-'+name);
     function leg(name,points,sole) {
       const [hip,knee,ankle]=points.map(([x,y])=>({x,y}));
-      return {upper:grab(name+'-leg'),lower:grab(name+'-shin'),hip,knee,ankle,
+      return {upper:grab(name+'-leg'),lower:grab(name+'-shin'),hip,knee,ankle,kneeClearance:3,
         thigh:Math.hypot(knee.x-hip.x,knee.y-hip.y),shin:Math.hypot(ankle.x-knee.x,ankle.y-knee.y),
         sole:sole.map(([x,y])=>({x:x-ankle.x,y:y-ankle.y}))};
     }
@@ -215,9 +233,11 @@ const StagePhysics = (() => {
       figure.style.transform='translate('+dx+'px,'+drop+'px) rotate('+a+'rad)';
       for(const [i,l] of legs.entries()) {
         const hip={x:37+dx+(l.hip.x-37)*cs-(l.hip.y-42)*sn,y:42+drop+(l.hip.x-37)*sn+(l.hip.y-42)*cs};
-        const slide=curve([[0,0],[.22,0],[.78,1],[1,1]],t);
-        const footX=l.ankle.x+(37+dx-(i ? 21 : 33)-l.ankle.x)*slide;
-        const pose=groundedLeg(l,hip,footX,floorY,1,Math.min(1,t/.12));
+        // The trailing boot slides out as the pelvis drops. The forward knee
+        // folds first, then its boot follows. Keep each knee on its drawn side.
+        const slide=curve([[0,0],[i ? .15 : .10,0],[i ? .72 : .80,1],[1,1]],t);
+        const footX=l.ankle.x+(37+dx-(i ? 29 : 38)-l.ankle.x)*slide;
+        const pose=groundedLeg(l,hip,footX,floorY,i ? 1 : -1,Math.min(1,t/.12));
         l.upper.style.transform='rotate('+(pose.thigh-a)+'rad)';
         l.lower.style.transform='rotate('+(pose.shin-pose.thigh)+'rad)';
       }
@@ -272,7 +292,7 @@ const StagePhysics = (() => {
       const dt=prior ? Math.min(.04,(now-prior)/1000) : 0;
       const steps=Math.max(1,Math.ceil(dt*480)),tick=dt/steps;
       // The fabric can hinge at the clasp before its free edge settles.
-      const bend=depth=>angle*(1-fall)+(.32-.68*depth)*fall;
+      const bend=depth=>angle+(.32-.68*depth-angle)*fall*clamp(depth*3,0,1);
       for(let s=0;s<steps;s++) {
         const rest=-angle*.40-fall*.95;
         featherSpeed+=((rest-featherAngle)*95-13*featherSpeed)*tick;

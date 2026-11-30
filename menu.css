@@ -5,8 +5,8 @@
   width:min(29rem,calc(100vw - 18px)); height:min(29.75rem,calc(var(--menu-screen-h) - 18px));
   max-width:calc(100vw - 18px); max-height:calc(var(--menu-screen-h) - 18px);
   padding:20px 26px 18px; margin:auto; overflow:clip; border:1px solid #bda373; border-radius:10px;
-  box-shadow:inset 0 0 0 3px #3e222b,inset 0 0 0 4px #b392625e,0 14px 55px #100910b0;
-  background:linear-gradient(155deg,#25131dd6,#401c2bde 54%,#21141ee0),var(--cloth-print) center / cover,#361b28;
+  box-shadow:inset 0 0 0 3px #301822,inset 0 0 0 4px #c9a26880,inset 0 0 32px #1c0e1673,0 14px 55px #100910b0;
+  background:radial-gradient(ellipse at 48% 8%,#76404b55,transparent 62%),linear-gradient(155deg,#341a26df,#40202de6 54%,#21141ee6),var(--cloth-print) center / cover,#361b28;
   color:var(--menu-ink); color-scheme:dark; font:400 15px/1.45 "Segoe UI",Arial,sans-serif;
 }
 @supports(height:100dvh) { #scoundrel-card-table .game-menu-dialog { --menu-screen-h:100dvh; } }
@@ -31,26 +31,48 @@
   border:1px solid #b4946299; background:#452532; font:400 26px/1 Arial,sans-serif;
 }
 #scoundrel-card-table .menu-close:is(:hover,:focus-visible) span { border-color:currentColor; background:#583140; }
-#scoundrel-card-table .menu-home-seal { display:none; }
+#scoundrel-card-table .menu-court,#scoundrel-card-table .menu-edition { display:none; }
+#scoundrel-card-table .game-menu-dialog[data-page="home"] {
+  width:min(32rem,calc(100vw - 18px)); height:min(32rem,calc(var(--menu-screen-h) - 18px));
+}
 #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head {
-  flex-direction:column; min-height:120px; justify-content:center; gap:9px; padding:8px 0 14px;
+  isolation:isolate; flex-direction:column; gap:3px; padding:9px 0 17px;
+}
+#scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head::before {
+  content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
+  background:url("./assets/duel-gallery.svg") center / auto 110% repeat-x;
+  mask-image:linear-gradient(transparent,#000 16%,#000 61%,transparent);
 }
 #scoundrel-card-table .game-menu-dialog[data-page="home"] h2 {
-  padding:0 10px; font:500 clamp(39px,8vw,50px)/1 Georgia,serif; letter-spacing:-.055em;
-  text-shadow:0 2px 5px #150912;
+  padding:0 5px; font:500 clamp(38px,9vw,53px)/1 Georgia,serif; letter-spacing:-.055em;
+  color:#fff0d0; text-shadow:0 2px #5d3640,0 3px 8px #180c14;
 }
-#scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-home-seal {
-  display:flex; align-items:center; gap:14px; width:55%; justify-content:center; color:var(--gold);
+#scoundrel-card-table [data-page="home"] .menu-edition {
+  display:flex; align-items:center; gap:9px; margin-top:3px; color:#e6c197;
+  font:500 11px/1.3 Georgia,serif; letter-spacing:.14em; text-transform:uppercase;
 }
-#scoundrel-card-table .menu-home-seal::before,#scoundrel-card-table .menu-home-seal::after {
-  content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#b79457);
+#scoundrel-card-table .menu-edition::before,#scoundrel-card-table .menu-edition::after {
+  content:""; width:1.8em; height:1px; background:#aa8556;
 }
-#scoundrel-card-table .menu-home-seal::after { transform:scaleX(-1); }
-#scoundrel-card-table .menu-home-seal span {
-  display:grid; place-items:center; width:24px; height:32px; border:1px solid #e9c786; border-radius:3px;
-  box-shadow:inset 0 0 0 2px #42202c,inset 0 0 0 3px #a58756,2px 1px #442532,3px 2px #ab8a54;
-  transform:rotate(-8deg); font:400 19px/1 Georgia,serif;
-  background:repeating-linear-gradient(45deg,transparent 0 3px,#c4a05e22 3px 4px),#4c2936;
+#scoundrel-card-table [data-page="home"] .menu-court {
+  display:grid; place-items:center; width:100%; height:104px; margin-bottom:4px;
+}
+#scoundrel-card-table .menu-court > span {
+  grid-area:1 / 1; position:relative; display:block; width:63px; height:87px; overflow:hidden;
+  border:1px solid #e5c68f; border-radius:4px; background:radial-gradient(at 40% 25%,#fff4d7,#d9bd8e);
+  box-shadow:inset 0 0 0 2px #eddaae,inset 0 0 0 3px #b49666,0 3px 7px #190a12a0;
+}
+#scoundrel-card-table .menu-court b { position:absolute; top:4px; left:5px; z-index:1; color:#33282b; font:600 12px/1 Georgia,serif; }
+#scoundrel-card-table .menu-court img { position:absolute; inset:16% 5% 5%; width:90%; height:79%; object-fit:contain; }
+#scoundrel-card-table .menu-court .court-jack { transform:translate(-59%,5%) rotate(-17deg); }
+#scoundrel-card-table .menu-court .court-king { transform:translate(59%,5%) rotate(17deg); }
+#scoundrel-card-table .court-king b { left:auto; right:5px; }
+#scoundrel-card-table .menu-court .court-queen { transform:translateY(-4%); }
+#scoundrel-card-table .menu-home .menu-starts button {
+  border-block:1px solid #dfc38e; letter-spacing:.015em;
+}
+#scoundrel-card-table .menu-home .menu-links button {
+  border-color:#a8855b80; background:linear-gradient(165deg,#59343f88,#291923aa);
 }
 #scoundrel-card-table .menu-body {
   flex:1; min-width:0; min-height:0; padding:15px 5px 6px; overflow:clip;
@@ -81,13 +103,15 @@
 }
 #scoundrel-card-table .menu-links button:hover,#scoundrel-card-table .menu-action:hover,
 #scoundrel-card-table .menu-question button:hover { filter:brightness(1.12); }
-#scoundrel-card-table .menu-settings { display:flex; flex-direction:column; justify-content:center; }
+#scoundrel-card-table .menu-settings {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:center; column-gap:15px;
+}
 #scoundrel-card-table .menu-setting {
-  width:100%; min-height:57px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  grid-column:1/-1; width:100%; min-height:57px; display:flex; align-items:center; justify-content:space-between; gap:12px;
   padding:10px 1px; text-align:start; background:transparent; border:0; border-bottom:1px solid var(--menu-line); border-radius:0;
   color:var(--menu-ink);
 }
-#scoundrel-card-table .menu-setting:last-child { border-bottom:0; }
+#scoundrel-card-table .menu-setting.menu-audio { grid-column:auto; min-height:48px; gap:5px; border-bottom:0; }
 #scoundrel-card-table .menu-setting:disabled { opacity:.58; }
 #scoundrel-card-table .menu-setting strong { display:block; font:500 18px/1.2 Georgia,serif; }
 #scoundrel-card-table .menu-setting small { display:block; margin-top:3px; color:var(--menu-muted); font:400 13px/1.35 "Segoe UI",Arial,sans-serif; }
@@ -122,10 +146,10 @@
   #scoundrel-card-table .game-menu-dialog { padding:10px 20px; }
   #scoundrel-card-table .menu-page-head { min-height:40px; padding-bottom:5px; }
   #scoundrel-card-table .menu-close { top:-5px; }
-  #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head { min-height:58px; flex-direction:row; padding:0 0 6px; gap:12px; }
-  #scoundrel-card-table .game-menu-dialog[data-page="home"] h2 { font-size:36px; padding:0; }
-  #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-home-seal { width:auto; }
-  #scoundrel-card-table .menu-home-seal::before,#scoundrel-card-table .menu-home-seal::after { display:none; }
+  #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head { padding:0 0 6px; }
+  #scoundrel-card-table .game-menu-dialog[data-page="home"] h2 { font-size:33px; }
+  #scoundrel-card-table [data-page="home"] .menu-court { height:62px; }
+  #scoundrel-card-table .menu-court > span { width:38px; height:53px; }
   #scoundrel-card-table .menu-body { padding-block:7px 4px; }
   #scoundrel-card-table .menu-home { gap:6px; }
   #scoundrel-card-table .menu-starts,#scoundrel-card-table .menu-links { gap:5px; }
@@ -137,6 +161,20 @@
   #scoundrel-card-table .menu-guide p { margin-bottom:6px; font-size:14px; line-height:1.35; }
   #scoundrel-card-table .menu-pager { padding-top:4px; }
   #scoundrel-card-table .menu-pager button { min-height:34px; }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #scoundrel-card-table .game-menu-dialog[data-page="home"][open] {
+    flex-direction:row; width:min(43rem,calc(100vw - 18px)); gap:16px; align-items:stretch;
+  }
+  #scoundrel-card-table .game-menu-dialog[data-page="home"] .menu-page-head {
+    flex:0 0 41%; border:0; border-inline-end:1px solid var(--menu-line); padding:0 12px 0 0;
+  }
+  #scoundrel-card-table [data-page="home"] .menu-court { height:93px; }
+  #scoundrel-card-table .menu-court > span { width:54px; height:75px; }
+  #scoundrel-card-table .menu-edition::before,#scoundrel-card-table .menu-edition::after { width:.8em; }
+  #scoundrel-card-table .game-menu-dialog[data-page="settings"] { width:min(39rem,calc(100vw - 18px)); }
+  #scoundrel-card-table .menu-settings { column-gap:18px; }
+  #scoundrel-card-table .menu-settings .menu-setting { grid-column:auto; }
 }
 @media (forced-colors:active) {
   #scoundrel-card-table .game-menu-dialog,#scoundrel-card-table .menu-switch { border:1px solid ButtonText; }

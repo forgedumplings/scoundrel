@@ -44,15 +44,22 @@ const Guardian = (() => {
         <defs>
           <clipPath id="${id}-hilt" clipPathUnits="objectBoundingBox"><path d="M0 0.11 .45 .52 .49 .48 .53 .56 1 .98V1H0Z"/></clipPath>
           <clipPath id="${id}-tip" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.98L.53 .56 .49 .48 .45 .52 0 .11Z"/></clipPath>
-          <clipPath id="${id}-rear-thigh"><path d="M0 0H89V51L25 54 20 54 0 48Z"/></clipPath>
-          <clipPath id="${id}-rear-shin"><path d="M0 49 21 51 25 51 89 48V85H0Z"/></clipPath>
-          <clipPath id="${id}-lead-thigh"><path d="M0 0H89V49L55 53.4 48 55 0 60Z"/></clipPath>
-          <clipPath id="${id}-lead-shin"><path d="M0 57 49 52 54 50.3 89 46V85H0Z"/></clipPath>
+          <clipPath id="${id}-rear-thigh"><path d="M0 0H89V51L25 53 20 53 0 48Z"/><circle cx="22" cy="52" r="2.2"/></clipPath>
+          <clipPath id="${id}-rear-shin"><path d="M0 49 21 51 25 51 89 48V85H0Z"/><circle cx="22" cy="52" r="2.2"/></clipPath>
+          <clipPath id="${id}-lead-thigh"><path d="M0 0H89V49L55 53.4 48 54 0 60Z"/><circle cx="52.5" cy="52.5" r="2.3"/></clipPath>
+          <clipPath id="${id}-lead-shin"><path d="M0 57 49 52 54 50.3 89 46V85H0Z"/><circle cx="52.5" cy="52.5" r="2.3"/></clipPath>
           <clipPath id="${id}-plume"><path d="${feather}"/></clipPath>
-          <clipPath id="${id}-coat"><path clip-rule="evenodd" d="M0 0H89V85H0Z ${feather}"/></clipPath>
+          <clipPath id="${id}-coat"><path clip-rule="evenodd" d="M0 0H89V85H0Z ${feather} M22.9 41.35h2.9v2.5h-2.9Z"/><circle cx="39.5" cy="6.1" r="1.4"/></clipPath>
+          <linearGradient id="${id}-breeches" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#231c22"/><stop offset=".45" stop-color="#514345"/><stop offset="1" stop-color="#30252a"/>
+          </linearGradient>
         </defs>
         <ellipse class="guardian-shadow" cx="37" cy="79" rx="26" ry="1.7" fill="#493829" opacity=".22"/>
         <g class="guardian-figure">
+          <g class="guardian-waist">
+            <path d="M29.4 36.3Q35 37.4 42 36.4Q45 37.6 45.9 42.6L43.2 45.1Q39 45.8 36.7 43.9Q33.7 46 30.6 44.9Q28.3 42 29.4 36.3Z" fill="url(#${id}-breeches)" stroke="#30242a" stroke-width=".55"/>
+            <path d="m32 39 2 3.5m6.5-3-.9 3.9" fill="none" stroke="#796354" stroke-width=".55"/>
+          </g>
           <g class="guardian-rear-leg">
             <g class="guardian-rear-shin"><image clip-path="url(#${id}-rear-shin)" href="./assets/duelist/rear-boot.webp" x="8.84" y="38.46" width="28.49" height="41.20"/></g>
             <image clip-path="url(#${id}-rear-thigh)" href="./assets/duelist/rear-boot.webp" x="8.84" y="38.46" width="28.49" height="41.20"/>

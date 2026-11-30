@@ -7,8 +7,13 @@ const GameMenu = (() => {
   dialog.setAttribute('aria-labelledby','scoundrel-menu-heading');
   dialog.innerHTML = `
     <header class="menu-page-head">
-      <div class="menu-home-seal" aria-hidden="true"><span>♠</span></div>
-      <h2 id="scoundrel-menu-heading" tabindex="-1">Scoundrel</h2>
+      <div class="menu-court" aria-hidden="true">
+        <span class="court-jack"><b>J♣</b><img src="./assets/enemies/jc.webp" alt=""></span>
+        <span class="court-king"><b>K♠</b><img src="./assets/enemies/ks.webp" alt=""></span>
+        <span class="court-queen"><b>Q♠</b><img src="./assets/enemies/qs.webp" alt=""></span>
+      </div>
+      <h2 id="scoundrel-menu-heading" tabindex="-1">Thorncourt</h2>
+      <span class="menu-edition">Scoundrel solitaire</span>
       <button type="button" class="menu-close" data-menu-back aria-label="Close and return to main menu" hidden><span aria-hidden="true">×</span></button>
     </header>
     <div class="menu-body">
@@ -37,6 +42,12 @@ const GameMenu = (() => {
         </button>
         <button type="button" class="menu-setting" data-focus-toggle aria-pressed="true" aria-labelledby="menu-focus-name" aria-describedby="menu-focus-detail">
           <span><strong id="menu-focus-name">Combat stage</strong><small id="menu-focus-detail">Keep the duelist on stage above your cards.</small></span><i class="menu-switch" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="menu-setting menu-audio" data-music-toggle aria-pressed="true">
+          <strong>Music</strong><i class="menu-switch" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="menu-setting menu-audio" data-sound-toggle aria-pressed="true">
+          <strong>Sound effects</strong><i class="menu-switch" aria-hidden="true"></i>
         </button>
       </section>
       <section class="menu-page menu-guide" data-menu-page="guide" hidden>
@@ -78,7 +89,7 @@ const GameMenu = (() => {
   const home = find('[data-menu-page="home"]');
   const pager = find('[data-menu-pager]');
   const heading = find('h2');
-  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
+  const titles = {home:'Thorncourt',settings:'Settings',guide:'How to play',scores:'Scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
   const guidePages = [...find('.menu-guide').children];
   let currentPage = 'home';
   let activeRun = null;
@@ -114,6 +125,8 @@ const GameMenu = (() => {
   const tipsEnabled = preference('scoundrel-web.hold-tips.v1',find('[data-hold-tips]'),'tips');
   const focusEnabled = preference('scoundrel-web.combat-focus.v1',find('[data-focus-toggle]'),'combat-focus');
   const simulationEnabled = preference('scoundrel-web.simulation-feature.v1',find('[data-sim-feature]'),'simulation-feature');
+  const musicEnabled = preference('scoundrel-web.music.v1',find('[data-music-toggle]'),'music');
+  const soundEffectsEnabled = preference('scoundrel-web.sound-effects.v1',find('[data-sound-toggle]'),'sound-effects');
 
   function refresh(realGame,simulating) {
     simulation = Boolean(simulating);
@@ -284,6 +297,6 @@ const GameMenu = (() => {
     cancelAnimationFrame(deferredSize);
     deferredSize = requestAnimationFrame(paginate);
   });
-  return {tipsEnabled,simulationEnabled,focusEnabled,refresh,home:() => open(),result:entry => open('history',entry),
+  return {tipsEnabled,simulationEnabled,focusEnabled,musicEnabled,soundEffectsEnabled,refresh,home:() => open(),result:entry => open('history',entry),
     confirmQuit:() => { if (activeRun) open('quit'); }};
 })();
