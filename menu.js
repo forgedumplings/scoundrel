@@ -8,9 +8,10 @@ const GameMenu = (() => {
   dialog.innerHTML = `
     <header class="menu-page-head">
       <div class="menu-court" aria-hidden="true">
-        <span class="court-jack"><b>J♣</b><img src="./assets/enemies/jc.webp" alt=""></span>
-        <span class="court-king"><b>K♠</b><img src="./assets/enemies/ks.webp" alt=""></span>
-        <span class="court-queen"><b>Q♠</b><img src="./assets/enemies/qs.webp" alt=""></span>
+        <span data-suit="club"><b>K♣</b><img src="./assets/enemies/kc.webp" alt=""></span>
+        <span data-suit="heart"><b>J♥</b><img src="./assets/items/jh.webp" alt=""></span>
+        <span data-suit="spade"><b>Q♠</b><img src="./assets/enemies/qs.webp" alt=""></span>
+        <span data-suit="diamond"><b>A♦</b><img src="./assets/items/ad.webp" alt=""></span>
       </div>
       <h2 id="scoundrel-menu-heading" tabindex="-1">Scoundrel</h2>
       <span class="menu-edition">Dungeon solitaire</span>

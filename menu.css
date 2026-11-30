@@ -74,10 +74,11 @@
 }
 #scoundrel-card-table .menu-court b { position:absolute; top:4px; left:5px; z-index:1; color:#33282b; font:600 12px/1 Georgia,serif; }
 #scoundrel-card-table .menu-court img { position:absolute; inset:16% 5% 5%; width:90%; height:79%; object-fit:contain; }
-#scoundrel-card-table .menu-court .court-jack { transform:translate(-59%,5%) rotate(-17deg); }
-#scoundrel-card-table .menu-court .court-king { transform:translate(59%,5%) rotate(17deg); }
-#scoundrel-card-table .court-king b { left:auto; right:5px; }
-#scoundrel-card-table .menu-court .court-queen { transform:translateY(-4%); }
+#scoundrel-card-table .menu-court [data-suit="club"] { transform:translate(-103%,5%) rotate(-18deg); }
+#scoundrel-card-table .menu-court [data-suit="heart"] { transform:translate(-35%,-4%) rotate(-6deg); }
+#scoundrel-card-table .menu-court [data-suit="spade"] { transform:translate(35%,-4%) rotate(6deg); }
+#scoundrel-card-table .menu-court [data-suit="diamond"] { transform:translate(103%,5%) rotate(18deg); }
+#scoundrel-card-table .menu-court :is([data-suit="heart"],[data-suit="diamond"]) b { color:#942e3a; }
 #scoundrel-card-table .menu-home .menu-starts button {
   border-block:1px solid #dfc38e; letter-spacing:.015em;
 }
@@ -180,7 +181,7 @@
     flex:0 0 41%; border:0; border-inline-end:1px solid var(--menu-line); padding:0 12px 0 0;
   }
   #scoundrel-card-table [data-page="home"] .menu-court { height:93px; }
-  #scoundrel-card-table .menu-court > span { width:54px; height:75px; }
+  #scoundrel-card-table .menu-court > span { width:min(54px,28cqi); height:auto; aspect-ratio:54/75; }
   #scoundrel-card-table .menu-edition::before,#scoundrel-card-table .menu-edition::after { width:.8em; }
   #scoundrel-card-table .game-menu-dialog[data-page="settings"] { width:min(39rem,calc(100vw - 18px)); }
   #scoundrel-card-table .menu-settings { column-gap:18px; }
