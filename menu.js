@@ -12,8 +12,8 @@ const GameMenu = (() => {
         <span class="court-king"><b>K♠</b><img src="./assets/enemies/ks.webp" alt=""></span>
         <span class="court-queen"><b>Q♠</b><img src="./assets/enemies/qs.webp" alt=""></span>
       </div>
-      <h2 id="scoundrel-menu-heading" tabindex="-1">Thorncourt</h2>
-      <span class="menu-edition">Scoundrel solitaire</span>
+      <h2 id="scoundrel-menu-heading" tabindex="-1">Scoundrel</h2>
+      <span class="menu-edition">Dungeon solitaire</span>
       <button type="button" class="menu-close" data-menu-back aria-label="Close and return to main menu" hidden><span aria-hidden="true">×</span></button>
     </header>
     <div class="menu-body">
@@ -89,7 +89,7 @@ const GameMenu = (() => {
   const home = find('[data-menu-page="home"]');
   const pager = find('[data-menu-pager]');
   const heading = find('h2');
-  const titles = {home:'Thorncourt',settings:'Settings',guide:'How to play',scores:'Scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
+  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
   const guidePages = [...find('.menu-guide').children];
   let currentPage = 'home';
   let activeRun = null;

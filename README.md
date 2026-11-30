@@ -1,8 +1,8 @@
-# Thorncourt
+# Scoundrel
 
-[Play Thorncourt in your browser](https://forgedumplings.github.io/scoundrel/)
+[Play Scoundrel in your browser](https://forgedumplings.github.io/scoundrel/)
 
-Thorncourt is an illustrated version of Scoundrel solitaire. Survive a shuffled deck of 48 playing cards with 20 health. Each room deals four cards. Play three in any order and carry the fourth into the next room. Clear the last card alive to win. Your browser saves your run after each move.
+Survive a shuffled deck of 48 illustrated playing cards with 20 health. Each room deals four cards. Play three in any order and carry the fourth into the next room. Clear the last card alive to win. Your browser saves your run after each move.
 
 ## At the table
 
