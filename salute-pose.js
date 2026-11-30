@@ -20,11 +20,11 @@ const SalutePose = (() => {
       min:Math.min(rest,Math.abs(a-b)+height*.075),max:Math.max(rest,(a+b)*.97)};
   }
 
-  function elbowAt(arm,root,wrist,lift) {
+  function elbowAt(arm,root,wrist,lift,outside=arm.outside) {
     const r=distance(root,wrist),dx=(wrist[0]-root[0])/r,dy=(wrist[1]-root[1])/r;
     const along=(arm.a**2-arm.b**2+r*r)/(2*r);
     const radius=Math.sqrt(Math.max(0,arm.a**2-along**2));
-    const swivel=mix(arm.swivel,arm.outside*.89,lift);
+    const swivel=mix(arm.swivel,outside*.89,lift);
     const across=swivel*radius;
     return [root[0]+dx*along-dy*across,root[1]+dy*along+dx*across,
       radius*Math.sqrt(Math.max(0,1-swivel*swivel))];
@@ -61,28 +61,26 @@ const SalutePose = (() => {
     }
     return closest;
   }
-  function pose(arm,other,raised,angle,lift,accent,height) {
+  function pose(arm,raised,angle,lift,accent,height) {
     const shift=-height*(.025*lift+.005*accent);
     const root=[arm.shoulder[0],arm.shoulder[1]+shift];
-    let want;
-    if (other) {
-      // A broad two-hand grip cannot fold through the shoulder. Sweep it
-      // around the shoulder at its working distance as the shaft goes up.
-      const from=Math.atan2(arm.wrist[1]-arm.shoulder[1],arm.wrist[0]-arm.shoulder[0]);
-      const to=Math.atan2(raised[1]-root[1],raised[0]-root[0]);
-      const direction=from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*lift;
-      const reach=mix(arm.rest,distance(raised,root),lift)+height*(.012*accent-.037*Math.sin(Math.PI*lift));
-      want=[root[0]+reach*Math.cos(direction),root[1]+reach*Math.sin(direction)];
-    } else {
-      // First bring the wrist beside the head at chest level, then lift.
-      // The two components overlap so the fist follows a continuous arc.
-      const lateral=1-(1-lift)**2.5,rise=lift**1.85;
-      want=[mix(arm.wrist[0],raised[0],lateral),mix(arm.wrist[1],raised[1],rise)-height*.012*accent];
-    }
+    // Bring the wrist beside the head at chest level, then lift.
+    const lateral=1-(1-lift)**2.5,rise=lift**1.85;
+    const want=[mix(arm.wrist[0],raised[0],lateral),mix(arm.wrist[1],raised[1],rise)-height*.012*accent];
     const turn=angle*lift+.08*Math.sin(Math.PI*lift)+.027*accent;
-    const otherRoot=other && [other.shoulder[0],other.shoulder[1]+shift];
-    const gloveTurn=turn+(arm.roll || 0)*lift;
-    return hold(arm,other,root,otherRoot,want,turn,gloveTurn,lift);
+    const wrist=nearest(want,root,arm);
+    return {root,wrist,elbow:elbowAt(arm,root,wrist,lift),turn};
+  }
+
+  // Withdraw below the shaft before bringing the hand back to the hip.
+  // The far shoulder stays planted while the lead shoulder drives the chant.
+  function release(arm,hip,t,height) {
+    const root=arm.shoulder,u=1-t;
+    const wrist=nearest([
+      u*u*arm.wrist[0]+2*u*t*(arm.wrist[0]-height*.018)+t*t*hip[0],
+      u*u*arm.wrist[1]+2*u*t*(arm.wrist[1]+height*.083)+t*t*hip[1]
+    ],root,arm);
+    return {root,wrist,elbow:elbowAt(arm,root,wrist,t,-1)};
   }
 
   function hold(arm,other,root,otherRoot,want,turn,gloveTurn,bend) {
@@ -185,5 +183,5 @@ const SalutePose = (() => {
     if (ground.angles) ground.angles.coupled={time:ground.time,pose:best};
     return best;
   }
-  return {bind,pose,swing,lower,crossed};
+  return {bind,pose,release,swing,lower,crossed};
 })();

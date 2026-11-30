@@ -11,7 +11,7 @@ const ItemArt = (() => {
   const weapons = new Map();
   // Centre each bubble in the painted liquid, relative to the scaled item square.
   const liquid = [[50,66],[49,85],[49,73],[40,80],[60,80],[43,84],[51,74],[52,79],[63,68],[50,68]];
-  const grips = [[.18,.81],[.27,.68],[.22,.76],[.24,.73],[.19,.79],
+  const grips = [[.261,.715],[.27,.68],[.22,.76],[.24,.73],[.19,.79],
     [.16,.82],[.17,.81],[.21,.76],[.18,.78],[.22,.76]];
   for (const card of Object.values(DeckGame.cards)) {
     const series = names[card.suit];

@@ -103,25 +103,25 @@ const FighterRig = (() => {
       '0,0 34,0 34,17 20,29 21,45 29,62 34,81 0,81'),
     '5c':salute(armJoints([33,37],[21,45],[12,35]),[12,30],[13,3],54,
       '0,0 40,0 38,18 21,29 17,36 12,39 3,48 0,46'),
-    '6c':salute(armJoints([49,36],[42,51],[37,46]),[34,42],[27,-8],-17,
+    '6c':salute(armJoints([49,36],[42,51],[37,46]),[34,42],[23,11],38,
       '0,17 40,34 42,42 100,56 100,65 40,47 32,48 0,38',
       armJoints([78,33],[88,42],[82,51])),
     '7c':salute(armJoints([34,31],[28,42],[23,47]),[19,51],[3,23],123,
       '0,57 17,45 24,44 26,49 20,57 0,71'),
-    '8c':salute(armJoints([45,31],[48,44],[40,46]),[36,46],[33,-7],-22,
+    '8c':salute(armJoints([45,31],[48,44],[40,46]),[36,46],[23,13],83,
       '0,15 34,18 31,35 38,39 42,40 44,45 59,51 62,49 69,51 70,57 83,62 81,69 66,62 59,64 54,61 53,56 41,51 34,53 25,48 23,54 0,55',
       armJoints([76,25],[76,39],[67,51])),
     '9c':salute(armJoints([48,37],[33,38],[19,37]),[14,37],[24,1],83,
       '0,0 35,0 34,14 21,28 21,44 33,72 30,81 0,81'),
-    tc:salute(armJoints([48,30],[43,47],[41,44]),[38,44],[28,-10],-20,
+    tc:salute(armJoints([48,30],[43,47],[41,44]),[38,44],[22,8],42,
       '0,30 29,32 35,38 41,39 43,43 100,57 100,65 42,49 33,49 23,45 0,45',
       armJoints([78,30],[85,43],[84,52])),
-    jc:salute(armJoints([56,30],[46,41],[33,43]),[29,44],[42,-2],37,
+    jc:salute(armJoints([56,30],[46,41],[37,43]),[34.2,44.7],[42,-2],37,
       '0,24 15,26 13,36 23,40 30,37 35,36 36,48 33,55 0,49'),
     qc:salute(armJoints([54,33],[39,35],[24,33]),[20,33],[24,-1],71),
     kc:salute(armJoints([47,35],[33,34],[23,26]),[20,23],[40,-3],65,
       '0,0 49,0 48,22 28,23 25,30 19,30 10,42 0,41'),
-    ac:salute(armJoints([55,32],[48,46],[45,42]),[42,40],[35,-7],-25,
+    ac:salute(armJoints([55,32],[48,46],[46,43]),[46.4,40.7],[30,12],29,
       '0,7 28,10 37,30 45,35 48,37 51,40 100,62 100,70 47,46 41,47 34,38 24,36 0,35',
       armJoints([72,31],[78,44],[77,53])),
     '2s':salute(armJoints([44,28],[38,42],[31,44]),[27,46],[9,5],74,
@@ -132,25 +132,25 @@ const FighterRig = (() => {
       '0,7 55,7 55,22 43,26 41,29 34,29 27,38 0,31'),
     '5s':salute(armJoints([42,27],[27,40],[17,31]),[14,27],[36,-2],65,
       '0,0 42,0 42,16 24,23 21,31 14,34 5,38 0,37'),
-    '6s':salute(armJoints([44,31],[21,41],[24,32]),[25,29],[30,1],-31,
+    '6s':salute(armJoints([44,31],[21,41],[24,32]),[27.3,29.2],[21,8],7,
       '3,0 25,0 28,23 32,26 31,34 76,100 64,100 27,38 18,34 18,23',
       armJoints([67,30],[72,40],[48,49])),
-    '7s':salute(armJoints([59,33],[44,39],[39,34]),[34,33],[33,0],21,
+    '7s':salute(armJoints([59,33],[44,39],[39,34]),[36.4,33],[33,0],21,
       '0,24 31,28 30,23 40,22 40,39 34,45 28,42 0,35'),
     '8s':salute(armJoints([39,28],[35,40],[31,45]),[25.2,45.2],[18,2],70,
       '20,38 29,38 33,43 36,47 37,53 31,56 23,53'),
     '9s':salute(armJoints([51,32],[36,34],[19,33]),[14,33],[33,-1],82,
       '0,0 41,0 35,15 22,25 20,40 32,64 29,74 0,74'),
-    ts:salute(armJoints([47,25],[34,41],[34,35]),[35,33],[33,-5],-34,
+    ts:salute(armJoints([47,25],[34,41],[34,35]),[35,33],[23,11],18,
       '0,0 39,0 37,21 35,27 41,29 42,36 99,67 99,74 37,40 30,41 27,34 18,27 0,42',
       armJoints([75,24],[84,37],[71,49])),
     js:salute(armJoints([65,30],[71,40],[61,44]),[57,46],[69,-4],-33,
       '0,5 9,7 53,37 59,41 62,42 64,47 61,50 71,55 68,60 54,51 0,15'),
     qs:salute(armJoints([49,32],[36,44],[22,41]),[18,40],[19,0],76),
-    ks:salute(armJoints([45,28],[43,40],[48,45]),[50,47],[41,-7],13,
+    ks:salute(armJoints([45,28],[43,40],[48,45]),[52.5,49],[28,10],32,
       '0,26 47,39 56,39 60,47 73,55 68,63 51,54 42,60 38,54 39,50 0,41',
       armJoints([68,26],[66,40],[58,47])),
-    as:salute(armJoints([43,28],[36,46],[36,39]),[33,37],[27,0],-22,
+    as:salute(armJoints([43,28],[36,46],[36,39]),[33,37],[19,9],23,
       '0,6 32,6 31,26 38,30 40,39 85,53 84,62 37,45 30,44 25,39 17,48 0,45',
       armJoints([76,28],[73,40],[66,49])),
     jk1:salute(armJoints([69,42],[77,54.6],[84,51.6]),[87.5,49.3],[76,-3],-58,
@@ -500,7 +500,7 @@ const FighterRig = (() => {
     }
     const masks=canvas(w,h), mc=masks.getContext('2d');
     const parts={id,rig,w,h};
-    if (rig.rear || id==='8c') parts.portrait=portrait;
+    if (rig.rear || rig.other) parts.portrait=portrait;
     const names=['main','second','other','rear'].filter(name=>rig[name]);
     const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
     // The Chain Keeper holds one continuous chain in two hands. Separate its
@@ -915,12 +915,11 @@ const FighterRig = (() => {
       mend('65,33 76,29 82,33 81,41 75,50 68,55 62,50',-10,-17);
       mend('42,42 53,45 63,44 73,49 70,57 58,60 48,56 43,52',-1,-18);
       mend('55,53 67,53 81,60 81,67 73,66 62,61 55,61',0,-9);
-      // Let both fists turn palm-up while the shaft stays level. Replace
-      // the narrow piece of timber hidden under each painted fist.
+      // The combat rig places both original fists over a continuous shaft.
       const palms=['31,44 33,40 37,40 40,42 41,46 44,47 41,52 37,53 32,51',
         '53.8,56 57,52 61,50 65,51 68.3,54 66.6,59 63.4,62.1 58.1,61.7 54.4,60.1'];
       gloves=palms.map(outline=>layer(parts.portrait,matte(w,h,outline)));
-      arm.palm=pos(pose.hand);arm.roll=135*Math.PI/180;
+      arm.palm=pos(pose.hand);
       supportArm.palm=pos([61.5,56.4]);
       const ink=weapon.getContext('2d');
       ink.globalCompositeOperation='destination-out';
@@ -953,7 +952,7 @@ const FighterRig = (() => {
       c.beginPath();c.moveTo(...pos(rig.top));c.lineTo(...pos(rig.bottom));c.stroke();c.restore();
     }
     const hand=pos(pose.hand),goal=pos(pose.raised),angle=pose.turn*Math.PI/180;
-    const cuff=rotate(arm.wrist,hand,angle+(arm.roll || 0));
+    const cuff=rotate(arm.wrist,hand,angle);
     const raised=[goal[0]+cuff[0]-hand[0],goal[1]+cuff[1]-hand[1]];
     const faceMask=matte(w,h,saluteHeads[id]);
     const headSource=rig.rear ? parts.portrait : id==='5c' ? parts.body : body;
@@ -1017,17 +1016,23 @@ const FighterRig = (() => {
     const {w,h}=parts;
     const figure=prepareSalute(parts,id);
     const {body,arm,hand,angle,raised,supportArm,spare,mouth,foreground}=figure;
-    const lift=blend((after-120)/760);
+    const solo=supportArm && (figure.solo??=VictoryGrip.prepare(parts,figure));
+    const lift=solo ? blend((after-295)/605) : blend((after-120)/760);
     const accent=chantBeats.reduce((sum,beat)=>sum+amount(after-beat,
       [[-85,0],[-30,-.24],[72,1],[185,.5],[368,0]]),0);
-    const pose=SalutePose.pose(arm,supportArm,raised,angle,lift,accent,h);
+    const pose=SalutePose.pose(arm,raised,angle,lift,accent,h);
+    function freeArm() {
+      const relaxed=SalutePose.release(supportArm,solo.hip,blend((after-140)/485),h);
+      drawArm(c,solo.rearSleeve,relaxed);
+      VictoryGrip.hand(c,solo,relaxed,blend((after-120)/185));
+    }
     const {wrist,turn}=pose;
     function onWeapon(point) {
       const q=rotate(point,arm.wrist,turn);
       return [q[0]+wrist[0]-arm.wrist[0],q[1]+wrist[1]-arm.wrist[1]];
     }
     c.save();
-    c.drawImage(body,0,0);
+    c.drawImage(solo?.body || body,0,0);
     // Two woodcut breath marks open from the mouth on each voiced syllable.
     if (accent>.04) {
       c.save();c.translate(...mouth);c.globalAlpha=.78*accent;
@@ -1054,13 +1059,13 @@ const FighterRig = (() => {
       const between=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
       QueenPrints.sleeve(c,parts,between(pose.wrist,pose.elbow,.33),between(pose.root,pose.elbow,.16),Math.sin(turn));
     }
-    if (supportArm && !foreground) drawArm(c,supportArm,pose.other);
+    if (solo && !foreground) freeArm();
     if (parts.throwing) BellJester.raisedSleeve(c,parts,pose);
-    else drawArm(c,arm,pose);
+    else drawArm(c,solo?.leadSleeve || arm,pose);
     if (parts.face) c.drawImage(parts.face,0,0);
     if (foreground) {
       c.drawImage(foreground,0,0);
-      drawArm(c,supportArm,pose.other);
+      freeArm();
     }
     if (parts.weight) {
       const grip=onWeapon(hand);
@@ -1075,7 +1080,10 @@ const FighterRig = (() => {
       chainSpan(c,w,grip,[(grip[0]+neck[0])/2-w*.042,(grip[1]+neck[1])/2],neck,6);
       c.save();c.translate(...ball);c.rotate(-bearing-.34);c.drawImage(parts.weight,-w*.132,-h*.748);c.restore();
     }
-    paintGrip(c,figure,pose);
+    if (solo) {
+      c.save();c.translate(...wrist);c.rotate(turn);
+      c.drawImage(solo.weapon,-arm.wrist[0],-arm.wrist[1]);c.restore();
+    } else paintGrip(c,figure,pose);
     c.drawImage(figure.head,0,0);
     c.restore();
   }
@@ -1143,6 +1151,7 @@ const FighterRig = (() => {
       function readySalute() {
         if (resting) return;
         const figure=prepareSalute(parts,id);
+        if (figure.supportArm) figure.solo??=VictoryGrip.prepare(parts,figure);
         resting=canvas(w,h);
         const brush=resting.getContext('2d');
         paint(parts,brush,1,false,0,1.1);

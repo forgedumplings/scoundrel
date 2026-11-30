@@ -18,7 +18,7 @@ test('a foreshortened arm starts on its painted joints and can lift without stre
   const arm = rig.bind([51,32],[36,34],[19,33],100,-1);
   let previous;
   for (let i=0;i<=120;i++) {
-    const pose = rig.pose(arm,null,[38,-4],1.43,i/120,0,100);
+    const pose = rig.pose(arm,[38,-4],1.43,i/120,0,100);
     checkBones(arm,pose);
     if (previous) assert.ok(distance(pose.elbow,previous)<1.5);
     else {
@@ -30,30 +30,30 @@ test('a foreshortened arm starts on its painted joints and can lift without stre
   }
 });
 
-test('both arms keep their length and both grips stay on the same shaft through the chant', () => {
-  for (const rollPalms of [false,true]) {
-    const arm=rig.bind([45,31],[48,44],[40,46],100,-1);
-    const far=rig.bind([76,25],[76,39],[67,51],100,1);
-    if (rollPalms) {
-      arm.palm=[36,46];far.palm=[61.5,56.4];arm.roll=135*Math.PI/180;
+test('the rear hand clears the shaft and settles at the hip independently of the lifted weapon', () => {
+  const front=rig.bind([45,31],[48,44],[40,46],100,-1);
+  const rear=rig.bind([76,25],[76,39],[67,51],100,1);
+  const hip=[80,59], raised=[23,12];
+  const smooth=n=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t);};
+  let last;
+  for (let ms=120;ms<=1840;ms+=5) {
+    const free=rig.release(rear,hip,smooth((ms-140)/485),100);
+    const accent=ms>900 ? .5+.5*Math.sin(ms/60) : 0;
+    const lead=rig.pose(front,raised,1.45,smooth((ms-295)/605),accent,100);
+    checkBones(rear,free);checkBones(front,lead);
+    assert.equal(rig.crossed({...lead,other:free}),false);
+    if (ms<=140) near(distance(free.wrist,rear.wrist),0);
+    if (ms===295) {
+      near(distance(lead.wrist,front.wrist),0);
+      assert.ok(free.wrist[1]>rear.wrist[1]+3);
     }
-    for (let i=0;i<=180;i++) {
-      const lift=Math.min(1,i/100),accent=i<100 ? 0 : Math.sin((i-100)*Math.PI/20);
-      const pose=rig.pose(arm,far,[25,-3],-.384,lift,accent,100);
-      checkBones(arm,pose);checkBones(far,pose.other);
-      function grip(bone,joint) {
-        if (!bone.palm) return joint.wrist;
-        const x=bone.palm[0]-bone.wrist[0],y=bone.palm[1]-bone.wrist[1];
-        const c=Math.cos(pose.gloveTurn),s=Math.sin(pose.gloveTurn);
-        return [joint.wrist[0]+c*x-s*y,joint.wrist[1]+s*x+c*y];
-      }
-      const front=grip(arm,pose),back=grip(far,pose.other);
-      const a=arm.palm || arm.wrist,b=far.palm || far.wrist;
-      const dx=b[0]-a[0],dy=b[1]-a[1];
-      near(back[0]-front[0],dx*Math.cos(pose.turn)-dy*Math.sin(pose.turn));
-      near(back[1]-front[1],dx*Math.sin(pose.turn)+dy*Math.cos(pose.turn));
-      if (rollPalms) near(distance(front,pose.palm),0);
+    if (ms>=625) {
+      assert.ok(distance(free.wrist,hip)<3.5);
+      near(distance(free.root,free.wrist),rear.max);
     }
+    if (ms>=900) assert.ok(lead.wrist[1]<lead.root[1]);
+    if (last) assert.ok(distance(free.elbow,last)<1);
+    last=free.elbow;
   }
 });
 
