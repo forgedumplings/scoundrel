@@ -145,7 +145,7 @@ const Encounter = (() => {
           burst(34,53,'mint',contact);
         }
       } else {
-        reading = item.name + ' equipped';
+        reading = 'Equipped · Power ' + result.next.power;
         arm([[0,...Guardian.ready],[.3,21,9,-90],[.58,20,4,-113],[.78,15,4,-126],[1,...Guardian.ready]],990,390);
         const socket=stage.querySelector('.guardian-weapon').parentNode;
         function catchWeapon(now) {

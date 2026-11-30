@@ -3,12 +3,12 @@
   if (!table) return;
 
   const rules = {
-    health: 'You start with 20 health. An enemy costs you the damage your weapon leaves unblocked. At zero health the run ends. Hearts can restore your health up to 20.',
-    power: 'Weapon power is the damage your weapon can block in one fight. Equip a diamond to gain its printed power. With power 6 against an eligible 8, you lose 2 health.',
-    limit: 'The limit is the strongest enemy your weapon can block. Blocking a 7 sets the limit to 6. A stronger enemy breaks the weapon and deals full damage. A fresh diamond resets the limit to Any.',
-    potion: 'A heart restores up to its printed value, up to 20 health. After playing a heart, fight an enemy or equip a diamond before another heart can heal.',
-    room: 'Play three of the four cards in any order. The fourth stays for the next room. Once the deck is empty, play every remaining card to win.',
-    deck: 'This counts the face-down cards left to draw. The cards on the table are already dealt. When the count reaches zero, clear the cards still on the table to win.'
+    health: 'Unblocked damage costs you health. At 0 you lose. Hearts can heal you up to 20.',
+    power: 'You’re unarmed. Equip a diamond to block up to its value in damage each fight.',
+    limit: 'Equip a diamond to start with a limit of Any. After a block, the next enemy must be weaker.',
+    potion: 'A heart restores its value in health, up to 20.',
+    room: 'Choose three cards in any order. The fourth stays for the next room. In the last room, play every card.',
+    deck: 'Cards left to draw. When the deck is empty, clear the table to win.'
   };
   const labels = { health: 'Health', power: 'Weapon power', limit: 'Weapon limit', potion: 'Healing', room: 'Room', deck: 'Cards in deck' };
   const targets = new Map();
@@ -37,19 +37,19 @@
   function currentRule(target, key) {
     const value = target.querySelector('.stat-value')?.textContent;
     if (key === 'limit' && value === 'Any') {
-      return 'Your weapon can block an enemy of any strength. After a block, its limit drops to one below that enemy’s strength. For example, blocking a 7 sets the limit to 6. Above that limit, the weapon breaks and you take the full hit.';
+      return 'Any enemy can be your first fight with this weapon. Block a 7, for example, and your next limit is 6.';
     }
     if (key === 'limit' && Number(value) > 0) {
-      return `Your weapon can block an enemy of strength ${value} or lower. A stronger enemy breaks it and deals full damage. Each block sets the next limit to one below that enemy’s strength. Equipping a diamond resets it to Any.`;
+      return `Your weapon can block enemies worth ${value} or less. A stronger enemy breaks it and deals full damage. Equip a diamond to reset the limit.`;
     }
     if (key === 'power' && Number(value) > 0) {
-      return `Your weapon blocks up to ${value} damage against an enemy within its limit. Any damage left over comes out of your health. A diamond replaces the weapon with one of the printed power.`;
+      return `Your weapon blocks up to ${value} damage per fight within its limit. You lose health for the rest.`;
     }
     if (key === 'potion' && value === 'Blocked') {
       const full = target.querySelector('.stat-note')?.textContent === 'Health is full';
       return full
-        ? 'Your health is full. A heart played now restores zero and still uses your healing opportunity. After a heart, play an enemy or a weapon before another heart can heal.'
-        : 'You already played a heart. Another heart restores zero. Fight an enemy or equip a diamond to allow healing again.';
+        ? 'You already have 20 health. A heart played now is used up and restores 0.'
+        : 'Your last card was a heart. Fight an enemy or equip a diamond before playing another heart to heal.';
     }
     return rules[key];
   }

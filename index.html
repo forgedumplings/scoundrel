@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./stat-help.css?v=4">
   <link rel="stylesheet" href="./idle.css?v=9">
   <link rel="stylesheet" href="./guardian.css?v=8">
-  <link rel="stylesheet" href="./menu.css?v=19">
+  <link rel="stylesheet" href="./menu.css?v=20">
   <link rel="stylesheet" href="./encounter.css?v=12">
   <link rel="stylesheet" href="./ledger.css?v=10">
   <script src="./engine.js?v=11" defer></script>
@@ -29,13 +29,13 @@
   <script src="./jester.js?v=1" defer></script>
   <script src="./fighter-rig.js?v=25" defer></script>
   <script src="./guardian.js?v=14" defer></script>
-  <script src="./encounter.js?v=23" defer></script>
+  <script src="./encounter.js?v=24" defer></script>
   <script src="./motion.js?v=21" defer></script>
-  <script src="./ledger.js?v=11" defer></script>
-  <script src="./menu.js?v=19" defer></script>
+  <script src="./ledger.js?v=12" defer></script>
+  <script src="./menu.js?v=20" defer></script>
   <script src="./audio.js?v=21" defer></script>
-  <script src="./game.js?v=11" defer></script>
-  <script src="./stat-help.js?v=4" defer></script>
+  <script src="./game.js?v=12" defer></script>
+  <script src="./stat-help.js?v=5" defer></script>
   <script src="./idle.js?v=9" defer></script>
 </head>
 <body>
@@ -58,7 +58,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h6"/></svg><span>Menu</span>
         </button>
       </div>
-      <span class="sr" id="simulation-detail">Try this room. Press again to return to your real hand and stats.</span>
+      <span class="sr" id="simulation-detail">Try moves in this room. Press again to restore your cards and stats.</span>
       <span class="sr" id="scoundrel-skip-detail"></span>
     </header>
     <span class="sr" data-simulation-status hidden></span>
@@ -67,7 +67,7 @@
       <span class="encounter-name"></span><span class="encounter-caption"></span>
     </div>
     <div class="stat-rail" role="group" aria-label="Player stats"></div>
-    <span id="scoundrel-card-keys" class="sr">Tap or press Enter to play. Hold the card or the Space key to preview until release.</span>
+    <span id="scoundrel-card-keys" class="sr"></span>
     <div class="room-cards" role="group" aria-label="Room cards"></div>
     <noscript>Enable JavaScript to deal the cards.</noscript>
     <span class="sr" data-progress></span>

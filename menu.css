@@ -135,6 +135,11 @@
 #scoundrel-card-table .menu-guide article { padding:8px 1px; }
 #scoundrel-card-table .menu-guide h3 { margin:0 0 13px; color:var(--gold); font:500 22px/1.16 Georgia,serif; }
 #scoundrel-card-table .menu-guide p,#scoundrel-card-table .menu-question p { margin:0 0 10px; }
+#scoundrel-card-table .suit-key { list-style:none; padding:0; margin:0 0 10px; }
+#scoundrel-card-table .suit-key li { display:flex; align-items:baseline; gap:8px; }
+#scoundrel-card-table .suit-key b { flex:none; width:2em; text-align:center; color:var(--gold); }
+#scoundrel-card-table .suit-key li:nth-child(n+2) b { color:#ffb5ab; }
+#scoundrel-card-table .menu-guide .guide-ranks { color:var(--menu-muted); font-size:.91em; }
 #scoundrel-card-table .menu-question { display:flex; flex-direction:column; justify-content:center; gap:7px; }
 #scoundrel-card-table .menu-question p { font-size:16px; }
 #scoundrel-card-table .menu-pager {
@@ -152,6 +157,10 @@
 #scoundrel-card-table .menu-page .run-ledger th,#scoundrel-card-table .menu-page .run-ledger td { padding:6px 3px; }
 @media (max-width:390px) {
   #scoundrel-card-table .game-menu-dialog { padding:12px 16px 11px; }
+  #scoundrel-card-table .game-menu-dialog[data-page="guide"] { height:min(33rem,calc(var(--menu-screen-h) - 18px)); }
+}
+@media (max-width:390px) and (max-height:520px) {
+  #scoundrel-card-table .menu-guide { font-size:14px; line-height:1.4; }
 }
 @media (max-height:480px) and (orientation:landscape), (max-height:420px) {
   #scoundrel-card-table .game-menu-dialog { padding:10px 20px; }
@@ -174,6 +183,9 @@
   #scoundrel-card-table .menu-pager button { min-height:34px; }
 }
 @media (orientation:landscape) and (max-height:480px) {
+  #scoundrel-card-table .game-menu-dialog[data-page="guide"] { width:min(41rem,calc(100vw - 18px)); }
+  #scoundrel-card-table .guide-room:not([hidden]) { display:grid; grid-template-columns:1.1fr 1fr; column-gap:18px; }
+  #scoundrel-card-table .guide-room h3 { grid-column:1/-1; }
   #scoundrel-card-table .game-menu-dialog[data-page="home"][open] {
     flex-direction:row; width:min(43rem,calc(100vw - 18px)); gap:16px; align-items:stretch;
   }

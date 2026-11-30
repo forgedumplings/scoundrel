@@ -20,7 +20,7 @@ const GameMenu = (() => {
     <div class="menu-body">
       <section class="menu-page menu-home" data-menu-page="home">
         <div class="menu-starts">
-          <button type="button" class="menu-action" data-menu-new>New Game</button>
+          <button type="button" class="menu-action" data-menu-new>New game</button>
           <button type="button" class="menu-action" data-menu-resume hidden>Resume</button>
         </div>
         <nav class="menu-links" aria-label="Game menu">
@@ -32,17 +32,17 @@ const GameMenu = (() => {
         <button type="button" class="menu-end-link" data-menu-next="quit" hidden>Quit run</button>
       </section>
       <section class="menu-page menu-settings" data-menu-page="settings" hidden>
-        <button type="button" class="menu-setting" data-sim-feature aria-pressed="true" aria-labelledby="menu-sim-name" aria-describedby="menu-sim-detail">
-          <span><strong id="menu-sim-name">Practice rooms</strong><small id="menu-sim-detail">Show the Practice button on the table.</small></span><i class="menu-switch" aria-hidden="true"></i>
+        <button type="button" class="menu-setting" data-sim-feature aria-pressed="true">
+          <strong>Show Practice button</strong><i class="menu-switch" aria-hidden="true"></i>
         </button>
         <button type="button" class="menu-setting" data-hold-tips aria-pressed="true" aria-labelledby="menu-tips-name" aria-describedby="menu-tips-detail">
-          <span><strong id="menu-tips-name">Hold tips</strong><small id="menu-tips-detail">Hold a card for its outcome or a stat for its rule.</small></span><i class="menu-switch" aria-hidden="true"></i>
+          <span><strong id="menu-tips-name">Hold for tips</strong><small id="menu-tips-detail">Hold a card to preview it or a stat to see its rule.</small></span><i class="menu-switch" aria-hidden="true"></i>
         </button>
-        <button type="button" class="menu-setting" data-motion-toggle aria-pressed="true" aria-labelledby="menu-motion-name" aria-describedby="menu-motion-detail">
-          <span><strong id="menu-motion-name">Motion</strong><small id="menu-motion-detail">Animate duels, potions and card deals.</small></span><i class="menu-switch" aria-hidden="true"></i>
+        <button type="button" class="menu-setting" data-motion-toggle aria-pressed="true">
+          <strong>Animations</strong><i class="menu-switch" aria-hidden="true"></i>
         </button>
         <button type="button" class="menu-setting" data-focus-toggle aria-pressed="true" aria-labelledby="menu-focus-name" aria-describedby="menu-focus-detail">
-          <span><strong id="menu-focus-name">Combat stage</strong><small id="menu-focus-detail">Keep the duelist on stage above your cards.</small></span><i class="menu-switch" aria-hidden="true"></i>
+          <span><strong id="menu-focus-name">Combat stage</strong><small id="menu-focus-detail">Show fights above the cards.</small></span><i class="menu-switch" aria-hidden="true"></i>
         </button>
         <button type="button" class="menu-setting menu-audio" data-music-toggle aria-pressed="true">
           <strong>Music</strong><i class="menu-switch" aria-hidden="true"></i>
@@ -52,14 +52,38 @@ const GameMenu = (() => {
         </button>
       </section>
       <section class="menu-page menu-guide" data-menu-page="guide" hidden>
-        <article><h3>Play a room</h3><p>Survive all 48 cards. You start unarmed with 20 health. Play three of the four cards in any order. The fourth stays when three new cards are dealt.</p><p>Once the deck runs out, clear the table to win.</p></article>
-        <article><h3>♠ ♣ &nbsp;Enemies</h3><p>Black cards and Jokers attack. You lose health equal to their strength after your weapon’s block.</p><p>Jacks are 11, queens 12, kings 13, aces 14 and Jokers 15. At zero health, your run ends.</p></article>
-        <article><h3>♦ &nbsp;Weapons</h3><p>A diamond equips a weapon. Its power is the damage it can block. A fresh weapon can block any enemy.</p><p>After each block, your weapon can only block a weaker enemy. The weapon limit shows the strongest one you can face next.</p></article>
-        <article><h3>A block in action</h3><p>A 6♦ against an 8 blocks six damage. You lose two health, and your weapon limit becomes seven.</p><p>Face another 8 and the weapon breaks. You take all eight damage. Equip a new diamond to reset the limit.</p></article>
-        <article><h3>♥ &nbsp;Healing</h3><p>A heart restores its value in health, up to 20. After playing one, fight an enemy or equip a weapon before another heart can heal.</p></article>
-        <article><h3>Skip or practise</h3><p>Skip an untouched room to shuffle it back into the deck. You can skip once between played rooms, while cards remain to draw.</p><p>Use Practice on the table to try this room. Switch it off to return to your real hand.</p></article>
-        <article><h3>Card controls</h3><p>Tap to play. With hold tips enabled, hold a card to preview the changes or a stat to read its rule. Release to dismiss.</p><p>On a keyboard, Tab between cards, Enter to play, or hold Space to preview.</p></article>
-        <article><h3>Scoring a run</h3><p>Each card you play counts toward a score of 48. Clears rank first, followed by cards played, health, weapon power and active play time.</p><p>A plus beside a time means timing began mid-run. Quitting saves a recap. Only real wins and defeats enter the local leaderboard.</p></article>
+        <article class="guide-room">
+          <h3>Your first room</h3>
+          <div>
+            <p>You start unarmed with 20 health. Play all 48 cards before your health reaches 0.</p>
+            <p>Tap three of the four cards in any order. The fourth stays for the next room. When the deck runs out, clear the table to win.</p>
+          </div>
+          <div>
+            <ul class="suit-key">
+              <li><b aria-hidden="true">♣ ♠</b>Clubs, spades and jokers are enemies.</li>
+              <li><b aria-hidden="true">♦</b>Diamonds are weapons.</li>
+              <li><b aria-hidden="true">♥</b>Hearts restore health.</li>
+            </ul>
+            <p class="guide-ranks">J 11 · Q 12 · K 13 · A 14 · Joker 15</p>
+          </div>
+        </article>
+        <article>
+          <h3>Weapon power and limit</h3>
+          <p>Unarmed, you lose the enemy’s value in health. A diamond replaces your weapon. Its value is your <strong>power</strong>, the most damage you can block.</p>
+          <p>Each diamond resets the <strong>limit</strong> to <strong>Any</strong>. After a block, your weapon can only block a weaker enemy. Exceed the limit and it breaks.</p>
+          <p>With <strong>6♦</strong>, an <strong>8♣</strong> costs 2 health and sets your limit to 7. Fight an <strong>8♠</strong> next and you take the full 8 damage.</p>
+        </article>
+        <article>
+          <h3>Healing and skipping</h3>
+          <p>A <strong>heart</strong> heals its value, up to 20 health. Play an enemy or diamond between hearts. A second heart in a row heals 0, even across rooms.</p>
+          <p><strong>Skip</strong> shuffles the room back into the deck and deals again. Skip before playing a card. You can’t skip twice in a row or with an empty deck.</p>
+        </article>
+        <article>
+          <h3>Try a move</h3>
+          <p>With <strong>Hold for tips</strong> on, hold a card to preview it. Let go and the card stays on the table. Hold a stat to see its rule.</p>
+          <p><strong>Practice</strong> lets you try this room. Tap it again to undo your practice moves and return to your run.</p>
+          <p>On a keyboard, <strong>Tab</strong> between cards. Press <strong>Enter</strong> to play. With tips on, hold <strong>Space</strong> to preview.</p>
+        </article>
       </section>
       <section class="menu-page" data-menu-page="scores" hidden><div data-local-scores></div></section>
       <section class="menu-page menu-result" data-menu-page="history" hidden>
@@ -76,7 +100,7 @@ const GameMenu = (() => {
       </section>
       <section class="menu-page menu-question" data-menu-page="replace" hidden>
         <p data-replace-detail></p>
-        <div><button type="button" data-menu-next="home">Back</button><button type="button" data-menu-replace>New Game</button></div>
+        <div><button type="button" data-menu-next="home">Back</button><button type="button" data-menu-replace>New game</button></div>
       </section>
     </div>
     <nav class="menu-pager" data-menu-pager aria-label="Pages" hidden>
@@ -90,7 +114,7 @@ const GameMenu = (() => {
   const home = find('[data-menu-page="home"]');
   const pager = find('[data-menu-pager]');
   const heading = find('h2');
-  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
+  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Local scores',history:'Run summary',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
   const guidePages = [...find('.menu-guide').children];
   let currentPage = 'home';
   let activeRun = null;
@@ -184,8 +208,6 @@ const GameMenu = (() => {
       home.querySelector('[data-menu-next="history"]').hidden = !RunLedger.recent();
     } else if (key === 'scores') {
       RunLedger.render(find('[data-local-scores]'));
-      // The guide's scoring chapter carries the permanent ranking rules.
-      find('[data-local-scores]').querySelectorAll('table ~ .ledger-note').forEach(note => note.remove());
     } else if (key === 'history') {
       lastEntry = entry || (previous === 'plays' ? lastEntry : RunLedger.recent());
       history = RunLedger.review(lastEntry);
@@ -202,11 +224,11 @@ const GameMenu = (() => {
       slices = entries.map(article => [article]);
       setSlice(0);
     } else if (key === 'quit') {
-      find('[data-quit-detail]').textContent = simulation ? 'Quit the real run behind this simulation and save its plays?' :
-        'End this run and save your result and plays?';
+      find('[data-quit-detail]').textContent = (simulation ? 'Quitting ends your real run. ' : '') +
+        'Your plays will be saved in Last game. Only wins and defeats go on the leaderboard.';
     } else if (key === 'replace') {
-      find('[data-replace-detail]').textContent = (simulation ? 'Your real run is paused in room ' :
-        'You have a run in progress in room ') + activeRun.room + '. Starting a new game will save it as Quit.';
+      find('[data-replace-detail]').textContent = 'Starting over will end your ' + (simulation ? 'real ' : '') +
+        'run in room ' + activeRun.room + ' and save it as Quit.';
     }
     if (!dialog.open) dialog.showModal();
     if (key === 'scores') paginate();

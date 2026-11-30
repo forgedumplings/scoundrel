@@ -62,7 +62,7 @@
       const healing = value(after,"potion");
       add("potion","→ " + healing,"Healing → " + healing,healing === "Allowed" ? "gain" : "loss");
     }
-    if (after.health === 0) add("end","Ends run","Ends run","loss");
+    if (after.health === 0) add("end","Defeat","Defeat","loss");
     return marks;
   }
   function available(id) { return game?.status === "playing" && game.hand.includes(id) && Boolean(id); }
@@ -195,9 +195,9 @@
     return place;
   }
   function progressLabel() {
-    if (game.status === "quit") return "Run ended · Quit";
-    if (game.status === "lost") return "Out of health";
-    if (game.status === "won") return "Dungeon cleared";
+    if (game.status === "quit") return "Quit";
+    if (game.status === "lost") return "Defeat";
+    if (game.status === "won") return "Victory";
     if (game.status === "room-complete") return "Room complete";
     if (game.deck.length === 0) return game.hand.filter(Boolean).length + " left on table";
     return game.picks + " of 3 played";
@@ -220,14 +220,14 @@
     simStatus.hidden = !simulating;
     simStatus.textContent = "";
     if (simulating) {
-      simStatus.textContent = game.status === "playing" ? "Practising this room · Your real run is paused." :
-        "Practice finished. Press Practice again to return to your real room.";
+      simStatus.textContent = game.status === "playing" ? "Practice on." :
+        "Practice finished. Press Practice again to return to your run.";
     }
     const reason = simulating ? "Practice stays in the current room." : DeckGame.skipReason(game);
     find("[data-skip]").disabled = Boolean(reason);
     find("#scoundrel-skip-detail").textContent = reason;
     find("#scoundrel-card-keys").textContent = GameMenu.tipsEnabled() ?
-      "Tap or press Enter to play. Hold the card or the Space key to preview until release." :
+      "Tap or press Enter to play. Hold the card or hold Space to preview." :
       "Tap or press Enter to play.";
     find("[data-progress]").textContent = progressLabel();
     const room = find(".room-cards");
@@ -316,7 +316,7 @@
     cancel(); TableMotion.finishPlay(root);
     game = DeckGame.play(previous,id,{dealNextRoom: realRoom === null}); render(); save();
     const action = realRoom ? "Practised " : "Played ";
-    const nextStep = realRoom && game.status !== "playing" ? ". Press Practice again to play for real." : "";
+    const nextStep = realRoom && game.status !== "playing" ? ". Press Practice again to return to your run." : "";
     announce(action + cardName(c) + ". " + description + ". " + find("[data-progress]").textContent + nextStep);
     const scene = {root,source,sourceRect,card:c,before:previous.player,result,status:game.status};
     if (!realRoom && (game.status === "won" || game.status === "lost")) {
@@ -403,10 +403,10 @@
     if (realRoom) {
       game = realRoom;
       realRoom = null;
-      announce("Practice off. Your real room is ready to play.");
+      announce("Practice off. Cards and stats restored.");
     } else {
       realRoom = game;
-      announce("Practice on. Try cards in this room. Your real run is paused.");
+      announce("Practice on. Your run is paused.");
     }
     RunLedger.pause("simulation",Boolean(realRoom));
     render();
@@ -426,7 +426,7 @@
   }
   root.addEventListener("scoundrel:quit",() => {
     retireRun(); render(); showResult();
-    announce("Run ended. Your score and plays are ready.");
+    announce("Run ended. Summary saved.");
   });
   function newRun() {
     if (realRoom) setSimulation(false);

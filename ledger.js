@@ -216,11 +216,11 @@ const RunLedger = (() => {
     const rows = Number.isInteger(limit) && limit > 0 ? scores().slice(0,limit) : scores();
     container.classList.add('run-ledger');
     container.replaceChildren();
-    if (!storage || !canSave) container.append(element('p', 'Device storage is unavailable. New scores last for this session.', 'ledger-note'));
+    if (!storage || !canSave) container.append(element('p', 'Storage unavailable. Scores last until you close this game.', 'ledger-note'));
     const table = element('table');
     table.setAttribute('aria-label', 'Local high scores');
     const headings = table.createTHead().insertRow();
-    for (const name of ['Run & date', 'Time', 'Cards left', 'Health', 'Attack']) {
+    for (const name of ['Result & date', 'Time', 'Cards left', 'Health', 'Weapon power']) {
       const cell = element('th', name);
       cell.scope = 'col';
       headings.append(cell);
@@ -231,7 +231,7 @@ const RunLedger = (() => {
       const empty = body.insertRow().insertCell();
       empty.colSpan = headings.cells.length;
       empty.className = 'ledger-empty';
-      empty.textContent = 'Finish a run to record your first score.';
+      empty.textContent = 'Win or lose a run to record your first score.';
       return;
     }
     for (const [index, entry] of rows.entries()) {
@@ -239,7 +239,7 @@ const RunLedger = (() => {
       const label = element('th');
       label.scope = 'row';
       label.append(element('span', '#' + (index + 1), 'ledger-rank'),
-        element('span', entry.result === 'won' ? 'Cleared' : 'Fell', 'ledger-result'));
+        element('span', entry.result === 'won' ? 'Victory' : 'Defeat', 'ledger-result'));
       const date = new Date(entry.finishedAt);
       const stamp = element('time', dateFormat.format(date));
       stamp.dateTime = date.toISOString();
@@ -251,9 +251,9 @@ const RunLedger = (() => {
     }
     if (limit) return;
     container.append(element('p',
-      'Clears rank first, then fewer cards left, higher health, higher attack and shorter play time. Cards left includes the table.', 'ledger-note'));
+      'Wins rank first, then fewer cards left (deck and table), higher health, higher weapon power and shorter play time.', 'ledger-note'));
     if (rows.some(row => row.partialTime)) container.append(element('p',
-      'A + marks a run already in progress when timing began. When other stats match, fully timed runs rank first.', 'ledger-note'));
+      'A + marks a partial time. Fully timed runs rank first when the other stats match.', 'ledger-note'));
   }
 
   function review(entry) {
@@ -278,12 +278,12 @@ const RunLedger = (() => {
       }
       const {next,blocked,damage,healed,breaks} = DeckGame.project(player,card);
       let action;
-      if (card.kind === 'Weapon') action = 'Equipped · Power ' + player.power + ' → ' + next.power +
+      if (card.kind === 'Weapon') action = 'Power ' + player.power + ' → ' + next.power +
         (player.limit !== null ? ' · Limit reset' : '');
       else if (card.kind === 'Potion') action = healed ? 'Healed ' + healed :
-        player.health === 20 ? 'Health already full' : 'No heal · consecutive hearts';
+        player.health === 20 ? 'Health full' : 'No healing · second heart in a row';
       else action = [breaks ? 'Weapon broke' : blocked ? blocked + ' blocked' : '',
-        damage ? damage + ' damage' : 'No damage',blocked ? 'Limit ' + next.limit : ''].filter(Boolean).join(' · ');
+        damage ? damage + ' damage' : '',blocked ? 'Limit ' + next.limit : ''].filter(Boolean).join(' · ');
       group.plays.push({card,number:i+1,action,before:player.health,after:next.health});
       player = next;
       if (group.plays.length === 3) { group = null; number++; }
@@ -314,7 +314,7 @@ const RunLedger = (() => {
   function renderResult(container,entry,history) {
     container.replaceChildren();
     const head = element('div',undefined,'recap-head');
-    head.append(element('h3',{won:'Dungeon cleared',lost:'Defeated',quit:'Run quit'}[entry.result]));
+    head.append(element('h3',{won:'Victory',lost:'Defeat',quit:'Quit'}[entry.result]));
     if (Number.isFinite(entry.finishedAt)) {
       const date = new Date(entry.finishedAt);
       const stamp = element('time',dateFormat.format(date) + ' · ' + timeFormat.format(date));
@@ -334,8 +334,8 @@ const RunLedger = (() => {
       score.append(place);
     }
     const stats = element('dl',undefined,'recap-stats');
-    const elapsed = Number.isFinite(entry.elapsedMs) ? duration(entry.elapsedMs) + (entry.partialTime ? '+' : '') : '—';
-    for (const [name,val] of [['Health',entry.health + ' / 20'],['Weapon power',entry.attack],['Cards left',entry.cardsLeft],['Play time',elapsed]]) {
+    const elapsed = Number.isFinite(entry.elapsedMs) ? duration(entry.elapsedMs) : '—';
+    for (const [name,val] of [['Health',entry.health + ' / 20'],['Weapon power',entry.attack],['Cards left',entry.cardsLeft],[entry.partialTime ? 'Partial time' : 'Play time',elapsed]]) {
       const pair = element('div');
       pair.append(element('dt',name),element('dd',val));
       stats.append(pair);
@@ -369,7 +369,7 @@ const RunLedger = (() => {
           list.append(item);
         }
         panel.append(list);
-      } else panel.append(element('p',group.skipped ? 'Skipped · Four new cards dealt.' : 'Run quit before playing a card here.'));
+      } else panel.append(element('p',group.skipped ? 'Room skipped.' : 'Quit before playing a card in this room.'));
       container.append(panel);
       return panel;
     });
