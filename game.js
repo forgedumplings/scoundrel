@@ -317,14 +317,16 @@
     const nextStep = realRoom && game.status !== "playing" ? ". Press Practice again to play for real." : "";
     announce(action + cardName(c) + ". " + description + ". " + find("[data-progress]").textContent + nextStep);
     const played = game;
-    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,status:played.status});
+    const ended = !realRoom && (played.status === "won" || played.status === "lost");
+    const finished = TableMotion.play({root,source,sourceRect,card:c,before:previous.player,result,
+      status:played.status,endingHoldMs:ended ? 2000 : 0});
     if (game.room !== previous.room) TableMotion.deal({root,faces:newFaces(previous.hand)});
     if (keyboard) focusNext();
-    const afterAction = () => {
-      if (game !== played || root.hasAttribute("data-menu-open")) return;
-      if (!realRoom && played.status !== "playing") GameMenu.home();
-    };
-    Promise.resolve(finished).then(afterAction);
+    if (ended) {
+      const show = () => { if (game === played) showResult(); };
+      if (finished) Promise.resolve(finished).then(show,show);
+      else show();
+    }
   }
   function skip() {
     if (!game || realRoom || DeckGame.skipReason(game)) return;
@@ -337,7 +339,7 @@
     try {
       const record = JSON.parse(window.localStorage.getItem(saveKey));
       const restored = record?.version === 1 && DeckGame.restore(record.game);
-      return restored ? {game:restored,runId:record.runId} : null;
+      return restored ? {game:restored,runId:record.runId,resultSeen:record.resultSeen === true} : null;
     } catch {
       return null;
     }
@@ -350,6 +352,16 @@
     } catch {
       // The current run remains playable when storage is unavailable.
     }
+  }
+  function showResult() {
+    GameMenu.result(RunLedger.result(game));
+    try {
+      const record = JSON.parse(localStorage.getItem(saveKey));
+      if (record?.runId === RunLedger.id() && record.game.status === game.status) {
+        record.resultSeen = true;
+        localStorage.setItem(saveKey,JSON.stringify(record));
+      }
+    } catch { /* The result is still available in this session. */ }
   }
   function setSimulation(on) {
     if (!game || on === Boolean(realRoom)) return;
@@ -381,8 +393,8 @@
     save();
   }
   root.addEventListener("scoundrel:quit",() => {
-    retireRun(); render(); GameMenu.home();
-    announce("Run ended. Your last game is in the menu.");
+    retireRun(); render(); showResult();
+    announce("Run ended. Your score and plays are ready.");
   });
   function newRun() {
     retireRun();
@@ -398,6 +410,7 @@
   Guardian.mount(find(".encounter-cast"));
   buildStats();
   render();
-  if (recovered && recovered.runId !== RunLedger.id() && game.status === "playing") save();
-  GameMenu.home();
+  if (recovered && recovered.runId !== RunLedger.id()) save();
+  if (recovered && game.status !== "playing" && !recovered.resultSeen) showResult();
+  else GameMenu.home();
 })();

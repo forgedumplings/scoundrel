@@ -47,10 +47,17 @@ const GameMenu = (() => {
         <article><h3>♥ &nbsp;Healing</h3><p>A heart restores its value in health, up to 20. After playing one, fight an enemy or equip a weapon before another heart can heal.</p></article>
         <article><h3>Skip or practise</h3><p>Skip an untouched room to shuffle it back into the deck. You can skip once between played rooms, while cards remain to draw.</p><p>Use Practice on the table to try this room. Switch it off to return to your real hand.</p></article>
         <article><h3>Card controls</h3><p>Tap to play. With hold tips enabled, hold a card to preview the changes or a stat to read its rule. Release to dismiss.</p><p>On a keyboard, Tab between cards, Enter to play, or hold Space to preview.</p></article>
-        <article><h3>Scoring a run</h3><p>Clears rank first, then fewer cards left, higher health, higher attack and shorter active play time. Cards left includes your hand.</p><p>A plus beside a time means timing began mid-run. A quit saves your recap. Simulated plays stay out of it.</p></article>
+        <article><h3>Scoring a run</h3><p>Each card you play counts toward a score of 48. Clears rank first, followed by cards played, health, weapon power and active play time.</p><p>A plus beside a time means timing began mid-run. Quitting saves a recap. Only real wins and defeats enter the local leaderboard.</p></article>
       </section>
       <section class="menu-page" data-menu-page="scores" hidden><div data-local-scores></div></section>
-      <section class="menu-page" data-menu-page="history" hidden><div data-last-history></div></section>
+      <section class="menu-page menu-result" data-menu-page="history" hidden>
+        <div class="run-recap" data-last-history></div>
+        <div class="menu-links recap-actions">
+          <button type="button" data-menu-next="plays">View plays</button>
+          <button type="button" data-result-new>New game</button>
+        </div>
+      </section>
+      <section class="menu-page" data-menu-page="plays" hidden><div data-room-history></div></section>
       <section class="menu-page menu-question" data-menu-page="quit" hidden>
         <p data-quit-detail></p>
         <div><button type="button" data-menu-keep>Keep playing</button><button type="button" data-menu-quit>Quit run</button></div>
@@ -71,7 +78,7 @@ const GameMenu = (() => {
   const home = find('[data-menu-page="home"]');
   const pager = find('[data-menu-pager]');
   const heading = find('h2');
-  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Last game',quit:'Quit this run?',replace:'Start a new game?'};
+  const titles = {home:'Scoundrel',settings:'Settings',guide:'How to play',scores:'Scores',history:'Last game',plays:'Plays',quit:'Quit this run?',replace:'Start a new game?'};
   const guidePages = [...find('.menu-guide').children];
   let currentPage = 'home';
   let resumable = false;
@@ -81,6 +88,7 @@ const GameMenu = (() => {
   let entries = [];
   let deferredSize = 0;
   let returnFocus = trigger;
+  let lastEntry, history;
 
   function preference(storageKey,control,eventName) {
     let enabled = true;
@@ -115,23 +123,18 @@ const GameMenu = (() => {
     page = Math.max(0,Math.min(index,slices.length-1));
     const visible = new Set(slices[page]);
     for (const entry of entries) entry.hidden = !visible.has(entry);
-    const firstPlay = find('.recap-plays li:not([hidden])');
-    if (firstPlay) firstPlay.parentElement.start = [...firstPlay.parentElement.children].indexOf(firstPlay) + 1;
     pager.hidden = slices.length < 2;
     if (slices.length < 2) return;
     find('[data-page-prev]').disabled = page === 0;
     find('[data-page-next]').disabled = page === slices.length - 1;
     find('[data-page-count]').textContent = (page + 1) + ' / ' + slices.length;
   }
-  // Measure at the live font and table width. A large score or move history
-  // is split across pages before it can push the dialog off a short phone.
+  // Split the leaderboard at the live font and table width.
   function paginate() {
-    if (!dialog.open || !['scores','history'].includes(currentPage)) return;
+    if (!dialog.open || currentPage !== 'scores') return;
     const panel = find('[data-menu-page="' + currentPage + '"]');
     const content = panel.firstElementChild;
-    const isScores = currentPage === 'scores';
-    const rowSelector = isScores ? 'tbody tr' : '.recap-plays li';
-    entries = [...content.querySelectorAll(rowSelector)];
+    entries = [...content.querySelectorAll('tbody tr')];
     for (const entry of entries) entry.hidden = false;
     pager.hidden = false;
     const rowHeight = entries.map(node => node.getBoundingClientRect().height);
@@ -146,26 +149,37 @@ const GameMenu = (() => {
     }
     setSlice(page);
   }
-  function select(key) {
+  function select(key,entry) {
     const previous = currentPage;
     currentPage = key;
     page = 0;
     heading.textContent = titles[key];
     dialog.dataset.page = key;
-    find('[data-menu-back]').hidden = key === 'home';
+    const back = find('[data-menu-back]');
+    back.hidden = key === 'home';
+    back.lastChild.textContent = key === 'plays' ? ' Result' : ' Menu';
+    back.setAttribute('aria-label',key === 'plays' ? 'Back to result' : 'Back to menu');
+    find('[data-page-prev]').setAttribute('aria-label',key === 'plays' ? 'Previous room' : 'Previous page');
+    find('[data-page-next]').setAttribute('aria-label',key === 'plays' ? 'Next room' : 'Next page');
     pager.hidden = true;
     for (const panel of pages) panel.hidden = key !== panel.dataset.menuPage;
     if (key === 'home') {
-      const found = RunLedger.renderRecent(find('[data-last-history]'));
-      home.querySelector('[data-menu-next="history"]').hidden = !found;
+      home.querySelector('[data-menu-next="history"]').hidden = !RunLedger.recent();
     } else if (key === 'scores') {
       RunLedger.render(find('[data-local-scores]'));
       // The guide's scoring chapter carries the permanent ranking rules.
       find('[data-local-scores]').querySelectorAll('table ~ .ledger-note').forEach(note => note.remove());
       paginate();
     } else if (key === 'history') {
-      RunLedger.renderRecent(find('[data-last-history]'),{history:true});
-      paginate();
+      lastEntry = entry || (previous === 'plays' ? lastEntry : RunLedger.recent());
+      history = RunLedger.review(lastEntry);
+      RunLedger.renderResult(find('[data-last-history]'),lastEntry,history);
+      find('[data-menu-next="plays"]').hidden = !lastEntry.spent.length && !lastEntry.skips?.length;
+      find('[data-result-new]').hidden = resumable;
+    } else if (key === 'plays') {
+      entries = RunLedger.renderPlays(find('[data-room-history]'),history);
+      slices = entries.map(room => [room]);
+      setSlice(slices.length-1);
     } else if (key === 'guide') {
       entries = guidePages;
       slices = entries.map(article => [article]);
@@ -179,14 +193,14 @@ const GameMenu = (() => {
       find(resumable ? '[data-menu-resume]' : '[data-menu-new]') : heading;
     target.focus({preventScroll:true});
   }
-  function open(key='home') {
+  function open(key='home',entry) {
     if (!dialog.open) {
       table.setAttribute('data-menu-open','');
       RunLedger.pause('menu',true);
       table.dispatchEvent(new CustomEvent('scoundrel:menu',{detail:true}));
       dialog.showModal();
     }
-    select(key);
+    select(key,entry);
   }
   function returnToTable() {
     if (!resumable) return;
@@ -199,6 +213,7 @@ const GameMenu = (() => {
   }
   trigger.addEventListener('click',() => open());
   find('[data-menu-new]').addEventListener('click',() => resumable ? select('replace') : newGame());
+  find('[data-result-new]').addEventListener('click',newGame);
   find('[data-menu-replace]').addEventListener('click',newGame);
   find('[data-menu-resume]').addEventListener('click',returnToTable);
   find('[data-menu-keep]').addEventListener('click',returnToTable);
@@ -208,12 +223,13 @@ const GameMenu = (() => {
   for (const link of dialog.querySelectorAll('[data-menu-next]')) {
     link.addEventListener('click',() => select(link.dataset.menuNext));
   }
-  find('[data-menu-back]').addEventListener('click',() => select('home'));
+  const back = () => select(currentPage === 'plays' ? 'history' : 'home');
+  find('[data-menu-back]').addEventListener('click',back);
   find('[data-page-prev]').addEventListener('click',() => setSlice(page-1));
   find('[data-page-next]').addEventListener('click',() => setSlice(page+1));
   dialog.addEventListener('cancel',event => {
     event.preventDefault();
-    if (currentPage !== 'home') select('home');
+    if (currentPage !== 'home') back();
     else returnToTable();
   });
   dialog.addEventListener('close',() => {
@@ -227,5 +243,6 @@ const GameMenu = (() => {
     cancelAnimationFrame(deferredSize);
     deferredSize = requestAnimationFrame(paginate);
   });
-  return {tipsEnabled,simulationEnabled,focusEnabled,refresh,home:() => open(),confirmQuit:() => { if (resumable) open('quit'); }};
+  return {tipsEnabled,simulationEnabled,focusEnabled,refresh,home:() => open(),result:entry => open('history',entry),
+    confirmQuit:() => { if (resumable) open('quit'); }};
 })();

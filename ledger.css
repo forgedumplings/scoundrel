@@ -37,30 +37,61 @@
   line-height: 1.4;
 }
 .run-ledger .ledger-empty { padding: 15px 0; text-align: left; }
-.run-recap .recap-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 8px;
+.menu-result { display:flex; flex-direction:column; gap:12px; }
+.run-recap { display:grid; gap:15px; }
+.recap-head h3, .recap-room h3 {
+  margin:0; color:var(--menu-ink); font:500 clamp(26px,6vw,34px)/1.12 Georgia,serif;
 }
-.recap-head strong { color: var(--menu-ink); }
-.recap-head time, .recap-stats dt, .recap-plays span, .run-recap .ledger-note { color: var(--menu-muted); }
-.recap-head time, .recap-head .recap-date-unknown { font-size: 12px; color: var(--menu-muted); }
-.run-recap .recap-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  margin: 8px 0 5px;
-  text-align: start;
+.recap-head time, .recap-room header span { color:var(--menu-muted); font-size:12px; }
+.recap-score {
+  display:flex; align-items:center; justify-content:space-between; gap:5px; padding:10px 12px;
+  border-block:1px solid var(--menu-line); background:linear-gradient(95deg,#e1b76413,transparent);
 }
-.recap-stats dt { font-size: 12px; }
-.recap-stats dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; font-weight: 600; }
-.run-recap .recap-plays { margin: 12px 0 0; padding-inline-start: 1.85rem; }
-.recap-plays li {
-  padding: 7px 0 6px 2px;
-  border-top: 1px solid var(--menu-line);
-  font-variant-numeric: tabular-nums;
+.recap-total { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 6px; }
+.recap-total > small { flex-basis:100%; }
+.recap-total > small, .recap-rank small, .recap-total span, .recap-final h4 { font:500 12px/1.3 "Segoe UI",sans-serif; color:var(--menu-muted); }
+.recap-score strong { color:var(--gold); font:500 32px/1 Georgia,serif; font-variant-numeric:tabular-nums; }
+.recap-score strong small { font-size:19px; }
+.recap-rank { flex:none; display:grid; gap:2px; text-align:right; }
+.recap-rank b { color:var(--gold); font:500 17px/1.2 Georgia,serif; }
+.recap-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:0; }
+.recap-stats > div { display:flex; flex-direction:column; justify-content:space-between; }
+.recap-stats dt, .recap-hp small { color:var(--menu-muted); font-size:12px; }
+.recap-stats dd { margin:0; color:var(--menu-ink); font:500 22px/1.25 Georgia,serif; font-variant-numeric:tabular-nums; }
+.recap-final h4 { margin:0 0 6px; color:var(--gold); }
+.recap-final p, .recap-room p { margin:6px 0; }
+.recap-play { display:flex; align-items:center; gap:10px; min-width:0; }
+.recap-card {
+  flex:none; width:33px; height:44px; border-radius:4px; border:1px solid #d3af74;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(130deg,#fff1d8,#debd90); box-shadow:inset 0 0 0 2px #e6cfaa;
+  color:#302332; font:700 18px/1 Georgia,serif;
 }
-.recap-plays li::marker { font-size: 12px; color: var(--menu-muted); }
-.recap-plays li strong { margin-inline-end: 7px; }
-.recap-plays li span, .run-recap .ledger-note { font-size: 12px; }
+.recap-card small { font-size:14px; }
+.recap-card:is([data-suit="diamond"],[data-suit="heart"]) { color:#933531; }
+.recap-move { flex:1; min-width:0; }
+.recap-move strong, .recap-move span { display:block; }
+.recap-move strong { font:500 18px/1.15 Georgia,serif; }
+.recap-move span { margin-top:3px; color:var(--menu-muted); font-size:13px; line-height:1.25; }
+.recap-hp { flex:none; display:grid; text-align:right; font-variant-numeric:tabular-nums; line-height:1.3; }
+.recap-hp b { font-size:15px; }
+.recap-hp[data-change="gain"] b { color:#ade4c6; }
+.recap-hp[data-change="loss"] b { color:#ffb9af; }
+.recap-actions { margin-top:auto; }
+#scoundrel-card-table .recap-actions:has(button[hidden]) { grid-template-columns:1fr; }
+.recap-room header { display:flex; align-items:baseline; gap:8px; justify-content:space-between; margin-bottom:10px; }
+.recap-room ol { margin:0; padding-inline-start:25px; }
+.recap-room li { border-top:1px solid var(--menu-line); padding:10px 0 10px 4px; }
+.recap-room li::marker { color:var(--gold); font-size:12px; font-variant-numeric:tabular-nums; }
+@media (max-height:480px) and (min-width:480px) {
+  #scoundrel-card-table .game-menu-dialog:is([data-page="history"],[data-page="plays"]) { width:min(41rem,calc(100vw - 18px)); }
+  .run-recap { grid-template-columns:1fr 1fr; column-gap:16px; row-gap:9px; align-items:center; }
+  .recap-head h3, .recap-room h3 { font-size:24px; }
+  .recap-score { padding:6px; }
+  .recap-score strong { font-size:26px; }
+  .recap-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+  .menu-result { gap:6px; }
+  .recap-room header { margin-bottom:3px; }
+  .recap-room li { padding-block:4px; }
+  .recap-room .recap-card { height:37px; }
+}

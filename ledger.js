@@ -131,8 +131,17 @@ const RunLedger = (() => {
 
   function recap(result,game) {
     const totalSkips = game.room - 1 - Math.floor((game.spent.length - game.picks) / 3);
-    return { ...result, spent: game.spent.slice(), skips: run.skips.slice(),
+    return { ...result, room:game.room, spent: game.spent.slice(), skips: run.skips.slice(),
       earlierSkips: Math.max(0, totalSkips - run.skips.length) };
+  }
+
+  function result(game) {
+    const latest = recent();
+    if (latest?.id === run.id) return latest;
+    const score = sessionScores.get(run.id) || read(scoresKey + run.id);
+    return recap(isScore(score) ? score : {id:run.id, result:game.status,
+      finishedAt:null, elapsedMs:null, cardsLeft:game.deck.length + game.hand.filter(Boolean).length,
+      health:game.player.health, attack:game.player.power},game);
   }
 
   function update(game) {
@@ -241,61 +250,123 @@ const RunLedger = (() => {
       'A + marks a run already in progress when timing began. When other stats match, fully timed runs rank first.', 'ledger-note'));
   }
 
-  function renderRecent(container, {history = false} = {}) {
-    container.classList.add('run-recap');
+  function review(entry) {
+    const skips = Array.isArray(entry.skips) ? entry.skips : [];
+    const unknownSkips = entry.earlierSkips || 0;
+    const groups = [];
+    let number = 1, exact = unknownSkips === 0;
+    let group;
+    let player = {health:20,power:0,limit:null,potion:true};
+    for (let i = 0; i <= entry.spent.length; i++) {
+      for (const skip of skips.filter(s => s?.after === i)) {
+        groups.push({number:skip.room,skipped:true,plays:[]});
+        number = skip.room + 1;
+        exact = true;
+        group = null;
+      }
+      const card = DeckGame.cards[entry.spent[i]];
+      if (!card) break;
+      if (!group) {
+        group = {number:exact ? number : null,plays:[]};
+        groups.push(group);
+      }
+      const {next,blocked,damage,healed,breaks} = DeckGame.project(player,card);
+      let action;
+      if (card.kind === 'Weapon') action = 'Equipped · Power ' + player.power + ' → ' + next.power +
+        (player.limit !== null ? ' · Limit reset' : '');
+      else if (card.kind === 'Potion') action = healed ? 'Healed ' + healed :
+        player.health === 20 ? 'Health already full' : 'No heal · consecutive hearts';
+      else action = [breaks ? 'Weapon broke' : blocked ? blocked + ' blocked' : '',
+        damage ? damage + ' damage' : 'No damage',blocked ? 'Limit ' + next.limit : ''].filter(Boolean).join(' · ');
+      group.plays.push({card,number:i+1,action,before:player.health,after:next.health});
+      player = next;
+      if (group.plays.length === 3) { group = null; number++; }
+    }
+    const finalRoom = entry.room ?? (entry.result === 'quit' ? 1 + Math.floor(entry.spent.length/3) :
+      Math.max(1,Math.ceil(entry.spent.length/3))) + skips.length + unknownSkips;
+    if (entry.result === 'quit' && !group) groups.push({number:finalRoom,plays:[]});
+    else if (groups.length) groups.at(-1).number = finalRoom;
+    return {groups,finalRoom,last:groups.flatMap(room => room.plays).at(-1)};
+  }
+
+  function playRow(play) {
+    const row = element('div',undefined,'recap-play');
+    const {card} = play;
+    const badge = element('span',card.suit === 'joker' ? 'Jk' : card.face,'recap-card');
+    badge.dataset.suit = card.suit;
+    badge.append(element('small',card.symbol));
+    badge.setAttribute('aria-label',card.suit === 'joker' ? card.name : card.face + ' of ' + card.suit + 's');
+    const info = element('div',undefined,'recap-move');
+    info.append(element('strong',(EnemyArt.get(card) || ItemArt.get(card)).name),element('span',play.action));
+    const health = element('span', undefined, 'recap-hp');
+    health.dataset.change = play.after > play.before ? 'gain' : play.after < play.before ? 'loss' : 'steady';
+    health.append(element('small','Health'),element('b',play.before === play.after ? String(play.after) : play.before + ' → ' + play.after));
+    row.append(badge,info,health);
+    return row;
+  }
+
+  function renderResult(container,entry,history) {
     container.replaceChildren();
-    const entry = recent();
-    if (!entry) return false;
-    const title = { won: 'Dungeon cleared', lost: 'Out of health', quit: 'Quit' }[entry.result];
-    const head = element('div', undefined, 'recap-head');
-    head.append(element('strong', title));
-    if (entry.finishedAt !== null) {
-      const finished = new Date(entry.finishedAt);
-      const stamp = element('time', dateFormat.format(finished) + ' · ' + timeFormat.format(finished));
-      stamp.dateTime = finished.toISOString();
+    const head = element('div',undefined,'recap-head');
+    head.append(element('h3',{won:'Dungeon cleared',lost:'Defeated',quit:'Run quit'}[entry.result]));
+    if (Number.isFinite(entry.finishedAt)) {
+      const date = new Date(entry.finishedAt);
+      const stamp = element('time',dateFormat.format(date) + ' · ' + timeFormat.format(date));
+      stamp.dateTime = date.toISOString();
       head.append(stamp);
-    } else head.append(element('span','Date unavailable','recap-date-unknown'));
-    const stats = element('dl', undefined, 'recap-stats');
+    }
+    const score = element('div',undefined,'recap-score');
+    const count = element('strong',entry.spent.length);
+    count.append(element('small',' / 48'));
+    const scoreText = element('div',undefined,'recap-total');
+    scoreText.append(element('small','Score'),count,element('span','cards played'));
+    score.append(scoreText);
+    const rows = scores(), rank = rows.findIndex(row => row.id === entry.id);
+    if (rank >= 0 || entry.result === 'quit') {
+      const place = element('div',undefined,'recap-rank');
+      place.append(element('small','Local rank'),element('b',rank >= 0 ? '#' + (rank + 1) + ' of ' + rows.length : 'Unranked'));
+      score.append(place);
+    }
+    const stats = element('dl',undefined,'recap-stats');
     const elapsed = Number.isFinite(entry.elapsedMs) ? duration(entry.elapsedMs) + (entry.partialTime ? '+' : '') : '—';
-    for (const [name, val] of [['Time',elapsed],['Cards left',entry.cardsLeft],['Health',entry.health],['Attack',entry.attack]]) {
+    for (const [name,val] of [['Health',entry.health + ' / 20'],['Weapon power',entry.attack],['Cards left',entry.cardsLeft],['Play time',elapsed]]) {
       const pair = element('div');
       pair.append(element('dt',name),element('dd',val));
       stats.append(pair);
     }
-    container.append(head,stats);
-    if (!history) return true;
-    const list = element('ol', undefined, 'recap-plays');
-    list.setAttribute('aria-label','Plays in chronological order');
-    const skips = Array.isArray(entry.skips) ? entry.skips : [];
-    let player = {health:20,power:0,limit:null,potion:true};
-    function line(label, detail) {
-      const item = element('li');
-      item.append(element('strong',label),element('span',detail));
-      list.append(item);
-    }
-    for (let n = 0; n <= entry.spent.length; n++) {
-      for (const skip of skips) if (skip?.after === n) line('Room ' + skip.room + ' skipped','Four new cards dealt.');
-      const card = DeckGame.cards[entry.spent[n]];
-      if (!card) continue;
-      const {next,blocked,healed,breaks} = DeckGame.project(player,card);
-      const lostHealth = player.health - next.health;
-      let detail;
-      if (card.kind === 'Weapon') detail = 'Equipped ' + card.rank + ' attack';
-      else if (card.kind === 'Potion') detail = healed ? 'Healed ' + healed :
-        player.potion ? 'Health already full' : 'Healing blocked';
-      else if (breaks) detail = 'Weapon broke · Lost ' + lostHealth + ' health';
-      else if (blocked) detail = 'Blocked ' + blocked + (lostHealth ? ' · Lost ' + lostHealth + ' health' : '');
-      else detail = 'Lost ' + lostHealth + ' health';
-      const label = card.suit === 'joker' ? card.name : card.face + card.symbol;
-      line(label,detail + ' · ' + next.health + ' HP left');
-      player = next;
-    }
-    if (list.childElementCount) container.append(list);
-    else container.append(element('p','No cards played.','ledger-note'));
-    if (entry.earlierSkips) container.append(element('p',entry.earlierSkips === 1 ?
-      'One additional room was skipped before move tracking began.' :
-      entry.earlierSkips + ' additional rooms were skipped before move tracking began.','ledger-note'));
-    return true;
+    const final = element('div',undefined,'recap-final');
+    const last = history.last;
+    const room = last && history.groups.find(g => g.plays.includes(last))?.number;
+    final.append(element('h4',last ? 'Final play' + (room ? ' · Room ' + room : '') : 'Room ' + history.finalRoom));
+    if (last) final.append(playRow(last));
+    else final.append(element('p','Quit before playing a card.'));
+    container.append(head,score,stats,final);
+  }
+
+  function renderPlays(container,history) {
+    container.replaceChildren();
+    return history.groups.map(group => {
+      const panel = element('article',undefined,'recap-room');
+      const moves = group.plays;
+      const range = moves.length ? 'Play' + (moves.length > 1 ? 's ' : ' ') + moves[0].number +
+        (moves.length > 1 ? '–' + moves.at(-1).number : '') : '';
+      const heading = element('header');
+      heading.append(element('h3',group.number ? 'Room ' + group.number : 'Earlier room'));
+      if (range) heading.append(element('span',range));
+      panel.append(heading);
+      if (moves.length) {
+        const list = element('ol');
+        list.start = moves[0].number;
+        for (const move of moves) {
+          const item = element('li');
+          item.append(playRow(move));
+          list.append(item);
+        }
+        panel.append(list);
+      } else panel.append(element('p',group.skipped ? 'Skipped · Four new cards dealt.' : 'Run quit before playing a card here.'));
+      container.append(panel);
+      return panel;
+    });
   }
 
   document.addEventListener('visibilitychange', syncClock);
@@ -310,5 +381,5 @@ const RunLedger = (() => {
       stopClock();
     }
   });
-  return { start, update, skipped, pause, id: () => run?.id, render, renderRecent };
+  return { start, update, skipped, pause, id: () => run?.id, render, recent, result, review, renderResult, renderPlays };
 })();

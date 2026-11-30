@@ -8,7 +8,7 @@ const Encounter = (() => {
     return el;
   }
 
-  function play({root,source,card,before,result,status,large,duel}) {
+  function play({root,source,card,before,result,status,large,duel,endingHoldMs=0}) {
     const enemy = EnemyArt.get(card);
     const item = ItemArt.get(card);
     const lost = status === 'lost', won = status === 'won';
@@ -202,7 +202,11 @@ const Encounter = (() => {
       stage.dataset.phase = 'won';
       if (caption) caption.textContent = 'Dungeon cleared';
     });
-    const end = motion(field,[{opacity:1},{offset:1-155/duration,opacity:1},{opacity:0}],duration,0,'linear');
+    // Keep the final pose on the same animation clock. Item scenes run at a
+    // different pace, but the pause before the score is always real time.
+    const fade = [{opacity:1},{offset:1-155/duration,opacity:1},{opacity:0}];
+    const end = motion(field,endingHoldMs ? [{opacity:1},{opacity:1}] : fade,
+      duration + endingHoldMs / pace,0,'linear');
     const finished = end.finished.then(cancel,cancel);
     let stopped = false;
     function cancel() {
