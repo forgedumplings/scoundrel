@@ -64,12 +64,21 @@ const SalutePose = (() => {
   function pose(arm,other,raised,angle,lift,accent,height) {
     const shift=-height*(.025*lift+.005*accent);
     const root=[arm.shoulder[0],arm.shoulder[1]+shift];
-    const start=Math.atan2(arm.wrist[1]-arm.shoulder[1],arm.wrist[0]-arm.shoulder[0]);
-    const goal=Math.atan2(raised[1]-root[1],raised[0]-root[0]);
-    const turnToGoal=Math.atan2(Math.sin(goal-start),Math.cos(goal-start));
-    const direction=start+turnToGoal*lift;
-    const reach=mix(arm.rest,distance(raised,root),lift)-height*(.037*Math.sin(Math.PI*lift)-.012*accent);
-    const want=[root[0]+reach*Math.cos(direction),root[1]+reach*Math.sin(direction)];
+    let want;
+    if (other) {
+      // A broad two-hand grip cannot fold through the shoulder. Sweep it
+      // around the shoulder at its working distance as the shaft goes up.
+      const from=Math.atan2(arm.wrist[1]-arm.shoulder[1],arm.wrist[0]-arm.shoulder[0]);
+      const to=Math.atan2(raised[1]-root[1],raised[0]-root[0]);
+      const direction=from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*lift;
+      const reach=mix(arm.rest,distance(raised,root),lift)+height*(.012*accent-.037*Math.sin(Math.PI*lift));
+      want=[root[0]+reach*Math.cos(direction),root[1]+reach*Math.sin(direction)];
+    } else {
+      // First bring the wrist beside the head at chest level, then lift.
+      // The two components overlap so the fist follows a continuous arc.
+      const lateral=1-(1-lift)**2.5,rise=lift**1.85;
+      want=[mix(arm.wrist[0],raised[0],lateral),mix(arm.wrist[1],raised[1],rise)-height*.012*accent];
+    }
     const turn=angle*lift+.08*Math.sin(Math.PI*lift)+.027*accent;
     const otherRoot=other && [other.shoulder[0],other.shoulder[1]+shift];
     const gloveTurn=turn+(arm.roll || 0)*lift;
