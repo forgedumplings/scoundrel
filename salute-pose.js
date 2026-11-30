@@ -73,6 +73,10 @@ const SalutePose = (() => {
     const turn=angle*lift+.08*Math.sin(Math.PI*lift)+.027*accent;
     const otherRoot=other && [other.shoulder[0],other.shoulder[1]+shift];
     const gloveTurn=turn+(arm.roll || 0)*lift;
+    return hold(arm,other,root,otherRoot,want,turn,gloveTurn,lift);
+  }
+
+  function hold(arm,other,root,otherRoot,want,turn,gloveTurn,bend) {
     let offset,shared,palmOffset;
     if (other) {
       if (arm.palm) {
@@ -84,7 +88,8 @@ const SalutePose = (() => {
       shared=[otherRoot[0]-offset[0],otherRoot[1]-offset[1]];
     }
     const wrist=gripPosition(want,root,arm,shared,other);
-    const elbow=elbowAt(arm,root,wrist,lift);
+    if (!wrist) return null;
+    const elbow=elbowAt(arm,root,wrist,bend);
     const result={root,elbow,wrist,turn};
     if (palmOffset) {
       result.palm=[wrist[0]+palmOffset[0],wrist[1]+palmOffset[1]];
@@ -92,9 +97,84 @@ const SalutePose = (() => {
     }
     if (other) {
       const rear=[wrist[0]+offset[0],wrist[1]+offset[1]];
-      result.other={root:otherRoot,elbow:elbowAt(other,otherRoot,rear,lift),wrist:rear};
+      result.other={root:otherRoot,elbow:elbowAt(other,otherRoot,rear,bend),wrist:rear};
     }
     return result;
   }
-  return {bind,pose};
+  function crossed(pose) {
+    const side=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+    const front=[pose.root,pose.elbow,pose.wrist],rear=[pose.other.root,pose.other.elbow,pose.other.wrist];
+    for (let i=0;i<2;i++) for (let j=0;j<2;j++) {
+      const a=front[i],b=front[i+1],c=rear[j],d=rear[j+1];
+      if (side(a,b,c)*side(a,b,d)<-1e-6 && side(c,d,a)*side(c,d,b)<-1e-6) return true;
+    }
+    return false;
+  }
+
+  function swing(arm,other,pivot,angle) {
+    for (let i=0;i<=12;i++) {
+      const turn=angle*(1-i/12);
+      const rel=rotate(arm.wrist[0]-pivot[0],arm.wrist[1]-pivot[1],turn);
+      const want=[pivot[0]+rel[0],pivot[1]+rel[1]];
+      const p=hold(arm,other,arm.shoulder,other.shoulder,want,turn,turn,0);
+      if (p && !crossed(p)) return p;
+    }
+    return hold(arm,other,arm.shoulder,other.shoulder,arm.wrist,0,0,0);
+  }
+
+  function lower(arm,other,edge,w,h,ground,recoil,pivot=arm.wrist) {
+    const {limp,rotation,depth}=ground,sn=Math.sin(rotation),cs=Math.cos(rotation);
+    const front=arm.palm || arm.wrist,rear=other.palm || other.wrist;
+    const axis=Math.atan2(rear[1]-front[1],rear[0]-front[0]);
+    const aim=mix(recoil,clamp(-rotation-axis,-1.7,1.25),limp);
+    const gravity=[sn,cs],root=arm.shoulder,back=other.shoulder;
+    const offset=rotate(arm.wrist[0]-pivot[0],arm.wrist[1]-pivot[1],recoil);
+    const want=[mix(pivot[0]+offset[0],arm.wrist[0]+sn*h*.11,limp),
+      mix(pivot[1]+offset[1],arm.wrist[1]+cs*h*.11,limp)];
+    let best=null,cost=Infinity;
+    // Lower the shaft as far as the arms and the floor permit. A reduction in
+    // tilt keeps the shoulder and elbow on their own side of the other sleeve.
+    for (let i=0;i<=12;i++) {
+      const turn=aim*(1-i/12),sin=Math.sin(turn+rotation),cos=Math.cos(turn+rotation);
+      let reach=want;
+      for (let n=0;n<3;n++) {
+        const p=hold(arm,other,root,back,reach,turn,turn,limp*.65);
+        if (!p || crossed(p)) break;
+        const grip=p.palm || p.wrist;
+        const plane=(grip[0]-w/2)*sn+(grip[1]-h/2)*cs;
+        const side=(grip[0]-w/2)*cs-(grip[1]-h/2)*sn;
+        let sink=0,outside=0;
+        for (const [x,y] of edge) {
+          const wx=side+x*cos-y*sin;
+          sink=Math.max(sink,plane+x*sin+y*cos-depth);
+          outside=Math.max(outside,ground.left-wx,wx-ground.right);
+        }
+        const score=sink*5+outside*2+Math.abs(turn-aim)*h*.035+distance(grip,front)*.018;
+        if (score<cost) {best=p;cost=score;}
+        if (sink<.15) break;
+        reach=[reach[0]-gravity[0]*sink,reach[1]-gravity[1]*sink];
+      }
+    }
+    best??=hold(arm,other,root,back,arm.wrist,0,0,0);
+    // Floor contact can change which candidate fits best between two frames.
+    // Carry the existing grip into the next pose so the shaft cannot teleport.
+    const last=ground.angles?.coupled;
+    if (last && ground.time>=last.time) {
+      const dt=ground.time-last.time,previous=last.pose;
+      const travel=distance(best.wrist,previous.wrist),spin=Math.abs(best.turn-previous.turn);
+      let step=Math.min(1,1.55*h*dt/(travel || 1),4.8*dt/(spin || 1e-8));
+      let next;
+      for (let i=0;i<6;i++,step*=.5) {
+        const target=previous.wrist.map((v,i)=>mix(v,best.wrist[i],step));
+        const turn=mix(previous.turn,best.turn,step);
+        next=hold(arm,other,root,back,target,turn,turn,limp*.65);
+        if (next && !crossed(next)) break;
+        next=null;
+      }
+      best=next || previous;
+    }
+    if (ground.angles) ground.angles.coupled={time:ground.time,pose:best};
+    return best;
+  }
+  return {bind,pose,swing,lower,crossed};
 })();

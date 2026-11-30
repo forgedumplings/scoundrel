@@ -56,3 +56,33 @@ test('both arms keep their length and both grips stay on the same shaft through 
     }
   }
 });
+
+test('a falling polearm keeps its grip spacing, elbows clear and bone lengths constant', () => {
+  const front=rig.bind([43,28],[36,46],[36,39],100,-1);
+  const rear=rig.bind([76,28],[73,40],[66,49],100,1);
+  const edge=[[-36,-30],[-36,2],[44,21],[41,18]],angles={};
+  let last;
+  for (let frame=0;frame<=120;frame++) {
+    const t=frame/120,rotation=t*1.5;
+    const ground={time:t,angles,limp:t,rotation,depth:47-24*t,left:-67,right:68};
+    const pose=rig.lower(front,rear,edge,100,100,ground,-.25*(1-t));
+    assert.equal(rig.crossed(pose),false);
+    if (last) assert.ok(distance(pose.wrist,last)<1.5);
+    last=pose.wrist;
+    checkBones(front,pose);
+    checkBones(rear,pose.other);
+    near(distance(pose.wrist,pose.other.wrist),distance(front.wrist,rear.wrist));
+  }
+});
+
+test('a wide hammer swing stays within the reach of both arms', () => {
+  const front=rig.bind([43,28],[36,46],[36,39],100,-1);
+  const rear=rig.bind([76,28],[73,40],[66,49],100,1);
+  for (let deg=-39;deg<=45;deg++) {
+    const pose=rig.swing(front,rear,[37,44],deg*Math.PI/180);
+    assert.equal(rig.crossed(pose),false);
+    checkBones(front,pose);
+    checkBones(rear,pose.other);
+    near(distance(pose.wrist,pose.other.wrist),distance(front.wrist,rear.wrist));
+  }
+});

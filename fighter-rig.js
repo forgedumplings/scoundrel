@@ -47,7 +47,7 @@ const FighterRig = (() => {
     '8s': blade('36,16 56,11 77,19 82,42 78,70 39,72 30,55 34,39',
       arm([36,36],'30,35 33,34.5 37.8,35.6 40.5,38 41,40.6 39.2,44.6 36.2,47 35.7,50.2 34.2,52.6 30.5,53.5 27.7,52.2 25.1,51.2 23.4,49 23.7,46 25.2,44.3 24.7,42 27.4,40.6 29.5,41.4 30,39', -29,37)),
     ts: blade('36,19 58,13 78,22 82,53 72,69 35,67 38,46',
-      arm([36,38],'0,0 34,0 32,15 22,21 34,30 38,28 42,31 40,36 94,67 94,72 39,39 38,42 33,44 30,42 30,35 19,25 18,28 23,37 22,40 0,40', 32,-39),
+      arm([36,38],'0,0 34,0 31,7 23,18.7 23.5,21.3 35.4,30.1 37.9,28.7 40.8,31.4 39.7,35.4 65.3,50.5 67.9,49.4 71,51.3 71.5,54.2 92,65.5 94,67.2 92.9,71.3 89.9,71.2 68.6,57.7 66.2,58.4 63.4,56.1 62.5,53.8 39.5,39.6 38.3,41 34.6,40.5 31.9,38.6 31.6,35 32.2,32.2 20.8,23.6 19.6,24.5 18.1,28 19.6,33 23.2,38.4 21.6,40.1 0,40', 32,-39),
       support([79,37],[68,53],'74,32 84,34 86,40 81,45 73,52 72,57 66,59 62,54 65,50 71,45')),
     js: blade('32,21 60,18 72,26 76,55 69,68 32,68 37,51',
       arm([71,39],'3,8 10,12 20,20 40,34 56,42 60,45 56,49 42,42 20,29 9,21 3,14 | 52,44 56,42 62,42 66,40 70,38 73,40 73,44 69,46 63,47 61,50 69,54 70,57 67,58 59,52 52,50', 30,-48), null,
@@ -60,7 +60,7 @@ const FighterRig = (() => {
       arm([37,44],'0,20 15,8 28,13 30,23 26,29 29,30 33,30 35,32 39,35 39,41 80,53 80,60 39,45 35,45 31,41 27,39 24,37 16,46 5,43 0,40', 45,-39),
       support([72,39],[65,51],'68,34 77,34 76,41 71,49 70,54 66,56 61,55 61,51 65,47')),
     jk1: blade('39,30 61,22 73,35 75,60 47,69 39,51',
-      arm([30,47],'5,33 15,32 25,35 27,38 29,37 33,40 35,44 33,48 30,51 25,48 21,43 17,41 10,40 7,38', 27,-52), null,
+      arm([45.6,40],'2,33 18,33 24,34 25,37 30,37 34,41 36,42.3 38,41.5 42,37.7 45.8,36.8 48,39.5 47,42.7 44.7,45.7 36.2,51.2 34.3,53.5 23.8,51.1 23.8,53.5 17.5,53.5 17.5,48.5 17,43 3,41', 9,-27), null,
       arm([78,55],'76,50 81,48 83,45 86,44 88,41 90,36 97,21 99,24 93,42 91,46 91,49 87,53 84,58 78,60 75,58', -16,30)),
     jk2: blade('43,27 61,21 75,25 81,45 75,66 41,69 41,52',
       arm([32,49],'0,7 29,6 31,17 27,25 27,32 22,34 22,41 28,44 33,46 35,49 31,54 27,52 23,49 26,61 23,63 19,49 17,47 16,43 19,41 16,32 8,31 0,24', -20,32))
@@ -87,9 +87,8 @@ const FighterRig = (() => {
   rigs['4s'] = bow('44,21 49,13 68,12 79,21 85,34 78,56 43,61 41,44',
     '0,16 14,15 22,8 26,9 26,14 15,18 34,17 52,17 53,20 46,24 41,26 42,30 39,34 36,34 34,26 27,34 24,36 21,34 11,28 8,23 0,25',
     support([80,30],[54,25],'50,21 57,21 63,22 68,25 76,25 82,24 84,29 82,33 76,35 69,32 59,29 53,29 50,27'),
-    [51,21],[23,11],[26,34],[1,20],[37,25],
-    ['23,11 51,21 26,34','1,20 52,19.5']);
-  rigs.jk1.knives = '0,2 43,0 39,24 15,35 5,34';
+    [49,18.1],[23.1,11.1],[26.2,33.4],[1.8,19.4],[37,25],
+    ['23.1,11.1 49,18.1 26.2,33.4','1.8,19.4 49,18.1']);
 
   // Shoulder, elbow and wrist are marked on the print. The palm and steel move
   // together around the wrist; a weapon's axis is independent of the forearm.
@@ -154,7 +153,7 @@ const FighterRig = (() => {
     as:salute(armJoints([43,28],[36,46],[36,39]),[33,37],[37,-3],-22,
       '0,6 32,6 31,26 38,30 40,39 85,53 84,62 37,45 30,44 25,39 17,48 0,45',
       armJoints([76,28],[73,40],[66,49])),
-    jk1:salute(armJoints([69,42],[79,55],[84,50]),[87,47],[76,-3],-58,
+    jk1:salute(armJoints([69,42],[77,54.6],[84,51.6]),[87.5,49.3],[76,-3],-58,
       '80,40 90,35 97,17 100,18 100,34 93,48 90,54 84,55 81,50'),
     jk2:salute(armJoints([44,37],[31,50],[23,45]),[20,45],[28,-4],74,
       '0,2 33,2 32,28 23,35 24,40 26,45 26,52 29,63 22,66 16,49 12,29 0,25')
@@ -170,6 +169,7 @@ const FighterRig = (() => {
 
   // Negative space exposed by a fully raised limb, outside the remaining coat or armour.
   const clearSaluteInk = {
+    jk1:'67.5,40.2 73.7,39.5 75,40.5 100,40.5 100,67 79.6,67 79.6,60 74.2,58.4 67.3,55.7 64.8,54.4 66.6,50.4 68.1,46.1',
     '3c':'59.7,11 85,11 85,34 78.5,31.2 73.1,29.9 68.4,28.4 65.5,27.2 62.2,27.6 59.8,28.6 60.6,24.6',
     '2c':'0,39 17,40 28,44 32,50 32,59 24,67 0,67',
     '4c':'0,28 39,28 43,34 41,39 40,50 0,50',
@@ -191,6 +191,12 @@ const FighterRig = (() => {
   // outline. Keep that piece with the body in every pose, including the fall.
   // Offsets select an adjacent, exposed part of the same engraved material.
   const exposedCloth = {
+    ts: {
+      area:'M35.5 35L41 34.6L76 56.7L92.6 66L93 71.8L78.2 64.7L66.1 56.7L34 37.6Z',
+      edge:'M34 33L47 28H67L77 42L74.5 48.6Q79.4 51.3 81.7 55.4L84.2 61L86 65.4L83.4 65.2L87.9 73H39Z',
+      donors:[['M36 35L41 35L70.5 51L70 55L61 51Z',49,36,10,6],
+        ['M66 51.8L89.1 65.1L92 70.4L67 57Z',71,57.2,7,6]]
+    },
     tc: {
       area:'M73 26H100V72H76L74 61Z',
       edge:'M74 28Q87 30 90 37Q93 39 93.5 43.5L91 42Q95 46.5 92.2 45.9L97.9 54.9L93.6 53.9L95.7 59.7L94.6 59.1L98.6 68L100 75H73Z',
@@ -218,6 +224,12 @@ const FighterRig = (() => {
     '3c':'M34 0H100V26L78 28L76.1 27L74.2 26L73.8 23.4L71 22L68 21.4L63.8 20.5L60.6 17.2L53 14.4L50 8L34 9Z',
     '6c':'M0 21H24L32.4 35.7L34 39L30 43L32.8 46.2L36.4 49.7L36.3 53.8L31.7 54H0Z',
     kc:'M0 0H39L36.5 16.4L33.4 24.7L31.4 29L27.7 28.5L25.5 32.4L26.8 35.6L24.8 38.9L19 43H0Z',
+    '2s':'M0 38H30L35 38L33 41L37 41Q36 44 32.8 46.5L31 47.5L34 48.2L31 49.7Q26.5 51.3 23 54L19.2 58.1L15 60.9L0 66Z',
+    '5s':'M0 0H41V19L36.2 24L31 27L29 29.9L26.5 31L28.2 34.2L29 38.2Q30 40.9 34.1 41.1L34.2 44L25 48H0Z',
+    '5c':'M0 0H28.8L29 16.9L26.4 21.5L25 26.7L23.1 28.2L24.1 30.6L22.8 33.1L24.8 36L27.5 38.5L24.8 40.3L23.4 43.6L24.8 46.1L27 47.9L23.9 50H0Z',
+    '4s':'M0 2H44V13.6L48 15.1L46.9 17.4L50.4 20L49.1 22.9L43.6 25.9Q39.7 27.8 38.4 31.4L39.8 34.7L36.6 36.6H0Z',
+    ts:'M0 0H33L38 21L39.2 26.5L37 30.2L35.1 33.7L36 39.5L34.2 42Q33.4 45 31 47H0Z M75 34L78 31.6L79.5 29.6L85 28L100 29V56L84 54Q80 49 75.2 47.5L73.9 44L75.2 40Z',
+    jk1:'M0 33.4H33.6L35.4 39.7L38.3 39.4L40.4 38.3L42.5 38.2L44.7 40.1L46.9 42Q45.2 44 45.9 46.7L47.7 50.7L49.2 54.4Q43 56.6 37.6 57.4H0Z M78.8 21H100V57L91.8 58L85.2 55.8L80.4 54.8L78 53.4L79.5 50.9L77 49.2Z',
     jk2:'M0 0H33L31.5 26.8L25.8 34.8L26.6 42L30.7 45.7L30.8 49.2Q32.4 52.3 35.4 53L33.2 56L28 56.7L27 61.6L24 64.2L0 65Z'
   };
 
@@ -417,25 +429,34 @@ const FighterRig = (() => {
       if (cache.size>8) cache.delete(cache.keys().next().value);
       return parts;
     }
-    if (id==='qc' || id==='qs') return remember({rig,w,h,...QueenPrints.prepare(id,src,canvas)});
+    if (id==='qc' || id==='qs') return remember({id,rig,w,h,...QueenPrints.prepare(id,src,canvas)});
     const portrait=src;
     const body=matte(w,h,rig.body);
     if (rig.oldInk) {
       // Remove the original static string and shaft. The new bowstring is
       // drawn between three moving anchors after the limbs have been posed.
       const [x,y]=rig.point;
-      const erased=matte(w,h,`${x-1},${y} ${x+8},${y-3} ${x+9},${y+2.6}`);
+      const crossbow=id==='4s';
+      const erased=crossbow ? canvas(w,h) : matte(w,h,`${x-1},${y} ${x+8},${y-3} ${x+9},${y+2.6}`);
       const ec=erased.getContext('2d');
       // matte() leaves its coordinate transform in place.
+      if (crossbow) ec.scale(w/100,h/100);
       ec.lineJoin='round';
       ec.lineCap='round';
       rig.oldInk.forEach((line,i)=>{
-        ec.lineWidth=i===0 ? 3.3 : 2.6;
+        if (crossbow && i===1) return;
+        ec.lineWidth=crossbow ? .94 : i===0 ? 3.3 : 2.6;
         ec.beginPath();
         path(ec,line);
         ec.stroke();
       });
       const limbs=matte(w,h,rig.rear.outline+' | '+rig.main.outline+' | '+rig.body);
+      if (crossbow) {
+        // The stock stays solid underneath the bolt. Only clear the string
+        // between the limbs and the rail where it runs across open air.
+        ec.save();ec.globalCompositeOperation='destination-out';
+        ec.fill(new Path2D('M0 19.2L47.6 16.6L54 18.6L54 23.2L32 23.7L6 23.1Z'));ec.restore();
+      }
       src=underneath(src,erased,limbs);
       if (id!=='4s') {
         // The loose arrow is drawn from the moving nock. Clear the whole
@@ -445,9 +466,9 @@ const FighterRig = (() => {
       }
     }
     const masks=canvas(w,h), mc=masks.getContext('2d');
-    const parts={rig,w,h};
+    const parts={id,rig,w,h};
     if (rig.rear || id==='8c') parts.portrait=portrait;
-    const names=['main','second','other','rear','knives'].filter(name=>rig[name]);
+    const names=['main','second','other','rear'].filter(name=>rig[name]);
     const bits=names.map(name=>matte(w,h,rig[name].outline || rig[name]));
     // The Chain Keeper holds one continuous chain in two hands. Separate its
     // free weight and erase both printed spans before posing the gripping arm.
@@ -466,6 +487,24 @@ const FighterRig = (() => {
       parts[name]=layer(src,bit,masks);
       mc.drawImage(bit,0,0);
     }
+    if (id==='js') {
+      // The two curved blades occlude each other and the doublet in the
+      // print. Redraw the hidden steel all the way to each moving hilt.
+      const sabres=[
+        [parts.main,'M50.6 42.7L54.9 40.5L60 40.5L68 36.4L76 37.5V48H62L70.8 54.3V59L52 50Z',
+          'M4.6 10.7Q18.5 26 53.4 42.3L51.3 44.9Q12 23.1 4.6 10.7Z','M5.9 12.6Q21.2 28.2 51.8 43.7'],
+        [parts.second,'M18.9 38.4L25 34.4L36 39L42 40.3L46.4 42.6L44 48.6L36.5 50.5L32 54.6L28.1 54.1L34 48.2L22.1 46.4Z',
+          'M98.7 8.8Q87.6 25.4 42.4 46.2L40.9 44Q77.7 26.7 98.7 8.8Z','M97.2 10.9Q81.3 28.5 42.1 45.2']
+      ];
+      for (const [cut,hand,edge,ridge] of sabres) {
+        const c=cut.getContext('2d');c.save();c.scale(w/100,h/100);
+        c.globalCompositeOperation='destination-in';c.fill(new Path2D(hand));
+        c.globalCompositeOperation='destination-over';c.fillStyle='#d9cbb2';c.strokeStyle='#302721';c.lineWidth=.35;
+        const steel=new Path2D(edge);c.stroke(steel);c.fill(steel);
+        c.globalCompositeOperation='source-over';c.strokeStyle='#756a59';c.lineWidth=.22;c.stroke(new Path2D(ridge));c.restore();
+      }
+    }
+    if (id==='jk1') parts.throwing=BellJester.prepare(parts.main,portrait,canvas);
     parts.body=underneath(src,masks,body,true);
     parts.restoreCloth=garmentPatch(portrait,id);
     parts.restoreCloth?.(parts.body);
@@ -536,6 +575,18 @@ const FighterRig = (() => {
     parts.limbEdges??={};
     return parts.limbEdges[id]??=StagePhysics.outline(parts[id]).map(([x,y])=>[x*parts.w,y*parts.h]);
   }
+  // An elbow can unfold to a straight arm, but cannot bend backwards around
+  // its hinge. Shoulder-driven bows and the throwing arm use a wider arc.
+  function jointRange(parts,part) {
+    const joints=part==='main' ? salutes[parts.id]?.arm : part==='second' && parts.id==='jk1' ? salutes.jk1.arm : null;
+    if (!joints || parts.rig.rear || (parts.id==='jk1' && part==='main')) return [-85,85];
+    const {shoulder,elbow,wrist}=joints;
+    const bearing=(a,b)=>Math.atan2((b[1]-a[1])*parts.h,(b[0]-a[0])*parts.w);
+    const diff=bearing(elbow,wrist)-bearing(shoulder,elbow);
+    const rest=Math.atan2(Math.sin(diff),Math.cos(diff))*180/Math.PI;
+    return rest>0 ? [Math.max(-95,-rest-5),Math.max(0,Math.min(95,158-rest))] :
+      [Math.min(0,Math.max(-95,-158-rest)),Math.min(95,-rest+5)];
+  }
   function restingArm(parts,id,pivot,ground) {
     parts.restAngles??={};
     if(id in parts.restAngles) return parts.restAngles[id];
@@ -543,7 +594,8 @@ const FighterRig = (() => {
     const depth=ground.endDepth-(px-w/2)*Math.sin(turn)-(py-h/2)*Math.cos(turn);
     const points=limbOutline(parts,id).map(([x,y])=>[x-px,y-py]);
     let best=Infinity,angle=0;
-    for(let deg=-173;deg<=173;deg+=2) {
+    const [min,max]=jointRange(parts,id);
+    for(let deg=min;deg<=max;deg+=2) {
       const a=deg*Math.PI/180,s=Math.sin(turn+a),c=Math.cos(turn+a);
       let energy=0,weight=0,penetration=0;
       for(const [x,y] of points) {
@@ -570,6 +622,7 @@ const FighterRig = (() => {
       }
       return error;
     }
+    const [min,max]=jointRange(parts,id).map(v=>v*Math.PI/180);
     const last=ground.angles[id]??from;
     let best=target,cost=8*penetration(target)+Math.abs(last-target);
     // The butt of a pike can hit first. Let it pivot in the hands as the
@@ -578,6 +631,7 @@ const FighterRig = (() => {
       let previous=target;
       for(let i=1;i<=60;i++) {
         let a=target+sign*i*Math.PI/60;
+        if (a<Math.min(min,from) || a>Math.max(max,from)) break;
         const excess=penetration(a);
         if(excess<.3) {
           for(let j=0;j<5;j++) {
@@ -620,6 +674,11 @@ const FighterRig = (() => {
       c.rotate(-oldAngle);
       c.drawImage(part,-p[0],-p[1]);
       c.restore();
+    }
+    if (parts.other && !idle) {
+      const angle=(rig.main.wind*wind+rig.main.strike*hit)*Math.PI/180;
+      pairedFigure(parts,c,ground,angle,armsOnly);
+      return;
     }
     if(!armsOnly) c.drawImage(parts.body,0,0);
     if (rig.rear) {
@@ -727,27 +786,18 @@ const FighterRig = (() => {
     if (parts.other) {
       const grip=pos(rig.other.grip);
       const target=rotate(grip,pos(rig.main.pivot),angle);
-      if(ground) {
-        const rest=rotate(grip,pos(rig.other.pivot),restingArm(parts,'other',pos(rig.other.pivot),ground));
-        for(let i=0;i<2;i++) target[i]+=(rest[i]-target[i])*ground.limp;
-      }
       reach(parts.other,rig.other,grip,target);
     }
     if (parts.second) {
       const backhand=idle?0:amount(t,secondKeys);
-      const turnAngle=(rig.second.wind*wind+rig.second.strike*backhand)*rad;
+      const balance=parts.throwing && !idle ? BellJester.releases.reduce((sum,r)=>sum+
+        amount(t-r,[[-.1,0],[-.035,-5],[.018,6],[.103,0]]),0) : 0;
+      const turnAngle=parts.throwing && !idle ? balance*rad : (rig.second.wind*wind+rig.second.strike*backhand)*rad;
       const lowered=ground ? lowerArm(parts,'second',pos(rig.second.pivot),ground,turnAngle) : turnAngle;
       turn(parts.second,rig.second,lowered);
     }
-    if (parts.knives) {
-      c.save();
-      c.translate(w*.20,h*.23);
-      c.rotate((wind*13-hit*24)*rad);
-      c.translate(-w*.20,-h*(.23+.033*hit));
-      c.drawImage(parts.knives,0,0);
-      c.restore();
-    }
-    turn(parts.main,rig.main,angle);
+    if (parts.throwing && !idle && !ground && !reaction) BellJester.arm(c,parts,t);
+    else turn(parts.main,rig.main,angle);
   }
 
   function prepareSalute(parts,id) {
@@ -901,7 +951,8 @@ const FighterRig = (() => {
 
   function paintSalute(parts,c,id,after) {
     const {w,h}=parts;
-    const {body,arm,weapon,hand,angle,raised,supportArm,spare,mouth,foreground,gloves}=prepareSalute(parts,id);
+    const figure=prepareSalute(parts,id);
+    const {body,arm,hand,angle,raised,supportArm,spare,mouth,foreground}=figure;
     const lift=blend((after-120)/760);
     const accent=chantBeats.reduce((sum,beat)=>sum+amount(after-beat,
       [[-85,0],[-30,-.24],[72,1],[185,.5],[368,0]]),0);
@@ -926,17 +977,22 @@ const FighterRig = (() => {
       }
       c.restore();
     }
-    if (parts.rear) c.drawImage(parts.rear,0,0);
-    if (spare) c.drawImage(spare,0,0);
-    if (parts.knives && lift<1) {
-      c.save();c.globalAlpha=1-lift;c.drawImage(parts.knives,0,0);c.restore();
+    // Once the bow or lead blade goes overhead, the free hand settles
+    // beside the ribs. Its elbow stays on the same shoulder throughout.
+    if (parts.rear || spare) {
+      const tune=parts.rear ? parts.rig.rear : id==='jk1' ? parts.rig.main : parts.rig.second;
+      const [x,y]=tune.pivot,px=w*x/100,py=h*y/100;
+      const degrees=parts.rear ? -47 : id==='js' ? 49 : id==='jk1' ? -34 : 10;
+      c.save();c.translate(px,py);c.rotate(degrees*lift*Math.PI/180);
+      c.drawImage(parts.rear || spare,-px,-py);c.restore();
     }
     if (parts.drape) {
       const between=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
       QueenPrints.sleeve(c,parts,between(pose.wrist,pose.elbow,.33),between(pose.root,pose.elbow,.16),Math.sin(turn));
     }
     if (supportArm && !foreground) drawArm(c,supportArm,pose.other);
-    drawArm(c,arm,pose);
+    if (parts.throwing) BellJester.raisedSleeve(c,parts,pose);
+    else drawArm(c,arm,pose);
     if (parts.face) c.drawImage(parts.face,0,0);
     if (foreground) {
       c.drawImage(foreground,0,0);
@@ -955,6 +1011,13 @@ const FighterRig = (() => {
       chainSpan(c,w,grip,[(grip[0]+neck[0])/2-w*.042,(grip[1]+neck[1])/2],neck,6);
       c.save();c.translate(...ball);c.rotate(-bearing-.34);c.drawImage(parts.weight,-w*.132,-h*.748);c.restore();
     }
+    paintGrip(c,figure,pose);
+    c.restore();
+  }
+
+  function paintGrip(c,figure,pose) {
+    const {weapon,hand,arm,supportArm,gloves}=figure,{wrist,turn}=pose;
+    c.save();
     if (gloves) {
       c.save();c.translate(...pose.palm);c.rotate(turn);c.drawImage(weapon,-hand[0],-hand[1]);c.restore();
       for (const [index,bone] of [arm,supportArm].entries()) {
@@ -965,6 +1028,22 @@ const FighterRig = (() => {
       c.translate(...wrist);c.rotate(turn);c.drawImage(weapon,-arm.wrist[0],-arm.wrist[1]);
     }
     c.restore();
+  }
+
+  function pairedFigure(parts,c,ground,angle,armsOnly) {
+    const figure=prepareSalute(parts,parts.id),{arm,supportArm,foreground}=figure;
+    const pivot=[parts.rig.main.pivot[0]*parts.w/100,parts.rig.main.pivot[1]*parts.h/100];
+    let pose;
+    if (ground) {
+      const origin=arm.palm || arm.wrist;
+      figure.edge??=StagePhysics.outline(figure.weapon).map(([x,y])=>[x*parts.w-origin[0],y*parts.h-origin[1]]);
+      pose=SalutePose.lower(arm,supportArm,figure.edge,parts.w,parts.h,ground,angle,pivot);
+    } else pose=SalutePose.swing(arm,supportArm,pivot,angle);
+    if (!armsOnly) c.drawImage(figure.body,0,0);
+    if (!foreground) drawArm(c,supportArm,pose.other);
+    drawArm(c,arm,pose);
+    if (foreground) {c.drawImage(foreground,0,0);drawArm(c,supportArm,pose.other);}
+    paintGrip(c,figure,pose);
   }
 
   const active=new WeakMap();
@@ -1034,7 +1113,7 @@ const FighterRig = (() => {
         const initial=(hit-start-duration-160)/520;
         const arms=(brush,t,ground)=>paint(parts,brush,1,false,-.72*blend(initial+t/.52),
           (hit-start+t*1000)/duration,ground,true);
-        stopFall=FallRig.play(stage,slot,parts,arms,hit,impact);
+        stopFall=FallRig.play(stage,slot,fallParts(parts),arms,hit,impact);
       };
       function draw(now) {
         if (done || !mount.isConnected) { cancel(); return; }
@@ -1068,11 +1147,15 @@ const FighterRig = (() => {
     else img.decode().then(begin,cancel);
     return animation;
   }
+  function fallParts(parts) {
+    if (!parts.other) return parts;
+    return parts.lowered??={rig:parts.rig,w:parts.w,h:parts.h,body:prepareSalute(parts,parts.id).body};
+  }
   function warmNext(room) {
     for(const img of room.querySelectorAll('.enemy-portrait')) {
       const id=img.closest('[data-card]')?.dataset.card;
       if(!id || !img.naturalWidth || cache.has(id+'@'+img.naturalWidth)) continue;
-      FallRig.prepare(prepare(img,id));
+      FallRig.prepare(fallParts(prepare(img,id)));
       return true;
     }
     return false;

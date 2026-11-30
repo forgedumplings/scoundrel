@@ -157,7 +157,7 @@ const ScoundrelAudio = (() => {
       }
     });
   }
-  function draw(card) { mix([['draw-' + card.id, .33]]); }
+  function draw(card,level=.33) { mix([['draw-' + card.id, level]]); }
   function contact(card, before, result, delay) { mix(contactSounds(card, before, result), action, delay); }
   function chant(card, beat, delay = 0, speed = 1) {
     const pitch = 1.065 - card.rank * .008 + (card.id === 'jk2' ? .10 : 0);

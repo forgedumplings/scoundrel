@@ -30,15 +30,14 @@ const Encounter = (() => {
     const field = element(stage,'encounter-effects');
     stage.dataset.encounter = card.kind;
     if (board) Guardian.update(host,enemy ? result.next.power : before.power);
-    const victoryStart = lost ? document.timeline.currentTime ?? performance.now() : null;
+    const start = document.timeline.currentTime ?? performance.now();
     if (lost) stage.setAttribute('data-falling','');
-    const fight = enemy ? duel(host,source,card,enemy,before,result,strike,victoryStart) : null;
+    const fight = enemy ? duel(host,source,card,enemy,before,result,strike,start) : null;
     const lead = stage.querySelector('.guardian-lead-leg');
     const rear = stage.querySelector('.guardian-rear-leg');
     const offhand = stage.querySelector('.guardian-offhand');
     const torso = stage.querySelector('.guardian-torso');
     const opponent = stage.querySelector('.guardian-opponent');
-    const start = victoryStart ?? document.timeline.currentTime ?? performance.now();
     const stopCloth=StagePhysics.followCloak(stage);
     const grip=before.power && (result.breaks || lost) ? StagePhysics.trackGrip(stage) : null;
     let stopFall,equipFrame;
@@ -83,7 +82,9 @@ const Encounter = (() => {
     let reading;
     if (enemy) {
       const drawnBow = enemy.style === 'bow' && enemy.weapon !== 'sling';
-      cue(strike * (drawnBow ? .496 : .468), () => ScoundrelAudio.draw(card));
+      if (card.id==='jk1') {
+        for (const phase of BellJester.releases) cue(strike*phase,()=>ScoundrelAudio.draw(card,.20));
+      } else cue(strike * (drawnBow ? .496 : .468), () => ScoundrelAudio.draw(card));
       const healthLost = before.health - result.next.health;
       reading = result.breaks ? 'Weapon broken · −' + healthLost + ' HP' :
         healthLost ? '−' + healthLost + ' HP' + (result.blocked ? ' · ' + result.blocked + ' blocked' : '') :

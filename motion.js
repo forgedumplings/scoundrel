@@ -63,13 +63,13 @@ const TableMotion = (() => {
     const guardian=Guardian.defend(root,before.power,result,duration);
     const animations=[];
     const mark=enemy.weapon.toLowerCase();
-    const ranged=enemy.style==='bow' || enemy.style==='magic' || mark.includes('throwing');
+    const cancelVolley=card.id==='jk1' ? BellJester.volley(field,mount,print,duration,start,result.blocked || result.breaks) : null;
+    const ranged=enemy.style==='bow' || enemy.style==='magic';
     if (ranged) {
       let type='arrow';
       if (mark==='sling') type='stone';
       else if (mark==='crossbow') type='bolt';
       else if (enemy.style==='magic') type='spell';
-      else if (mark.includes('throwing')) type='knife';
       const arrow=create('duel-missile duel-'+type,field);
       const rect=stage.getBoundingClientRect(), box=mount.getBoundingClientRect();
       const fit=print.naturalWidth ? Math.min(box.width/print.naturalWidth,box.height/print.naturalHeight) : 1;
@@ -78,16 +78,16 @@ const TableMotion = (() => {
       // A projectile is positioned by its center. Match it to the shaft
       // still lying between the bow and the archer's drawing hand.
       const points={'4c':[.33,.34],'9c':[.33,.33],'9s':[.33,.28],'4s':[.28,.20],
-        '3c':[.91,.08],qc:[.17,.15],qs:[.12,.18],jk1:[.16,.31],jk2:[.14,.20]};
+        '3c':[.91,.08],qc:[.17,.15],qs:[.12,.18],jk2:[.14,.20]};
       const [x,y]=points[card.id];
       const start={x:box.left-rect.left+(box.width-w)/2+x*w,y:box.bottom-rect.top-h+y*h};
       const block={x:rect.width*(result.blocked || result.breaks ? .425 : .33),y:rect.height*.49};
       const release=type==='arrow' || type==='bolt' ? .496 : .468;
-      const travel=duration*(.624-release),arc=rect.height*(type==='stone' ? .075 : type==='knife' ? .05 : .019);
+      const travel=duration*(.624-release),arc=rect.height*(type==='stone' ? .075 : .019);
       const dx=block.x-start.x,dy=block.y-start.y;
       const path=StagePhysics.sample(travel,t=>{
         const p=between(start,block,t);p.y-=4*arc*t*(1-t);
-        const angle=Math.atan2(dy-4*arc*(1-2*t),dx)*180/Math.PI+(type==='knife' ? 260*t : 0);
+        const angle=Math.atan2(dy-4*arc*(1-2*t),dx)*180/Math.PI;
         return pose(t,p,angle,.85+.15*Math.sin(t*Math.PI),Math.min(1,t*16,(1-t)*25));
       });
       animations.push(arrow.animate(path,{duration:travel,delay:duration*release,fill:'both',easing:'linear'}));
@@ -100,6 +100,7 @@ const TableMotion = (() => {
     function cancel() {
       if (stopped) return;
       stopped=true;
+      cancelVolley?.();
       fighter.cancel();
       guardian?.cancel();
       for (const animation of animations) animation.cancel();

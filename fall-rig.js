@@ -137,7 +137,7 @@ const FallRig=(()=>{
       const upper=h*.49+.7;ctx.drawImage(body,0,0,w,upper,0,0,w,upper);
       const centre=transform(torso,point(w/2,h/2));
       const gutter=Math.max(2,slot.clientHeight*.035);
-      drawArms(ctx,t,{rotation:turn,depth:h-centre.y,
+      drawArms(ctx,t,{time:t,rotation:turn,depth:h-centre.y,
         left:(gutter-left)/fit-centre.x,right:(sw-left-gutter)/fit-centre.x,
         endTurn,endDepth,angles,limp:smooth((t-.18)/.70)});
       ctx.restore();
