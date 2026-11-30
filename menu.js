@@ -181,7 +181,8 @@ const GameMenu = (() => {
     } else if (key === 'plays') {
       entries = RunLedger.renderPlays(find('[data-room-history]'),history);
       slices = entries.map(room => [room]);
-      setSlice(slices.length-1);
+      const firstPlayedRoom = history.groups.findIndex(room => room.plays.length > 0);
+      setSlice(Math.max(0,firstPlayedRoom));
     } else if (key === 'guide') {
       entries = guidePages;
       slices = entries.map(article => [article]);
