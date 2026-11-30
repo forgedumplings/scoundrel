@@ -45,3 +45,5 @@ From the project folder, run `python -m http.server 8000` and open [the local ga
 ## Credits
 
 The original solitaire dungeon game is by Zach Gage and Kurt Bieg. This edition follows the combat and deck variant in Alex Petcoglo’s *Battle of Cards* and features original illustrated playing cards and animations. [Original Scoundrel rules](https://www.stfj.net/art/2011/Scoundrel.pdf) · [Battle of Cards](https://rckt.cc/experiments/40)
+
+The menu lettering adapts Rodrigo Fuenzalida and Nicolas Massi’s *Pirata One*, with a spade-cut S and a dagger-shaped final l drawn for Scoundrel. [Original typeface](https://github.com/google/fonts/tree/main/ofl/pirataone) · [Font license](assets/fonts/OFL.txt)
