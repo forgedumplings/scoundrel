@@ -247,7 +247,7 @@
     container.replaceChildren(surface);
     const ctx = canvas.getContext('2d');
     let width=0, height=0, dpr=1, visible=true, motion=true, ready=false;
-    let raf=0, due=0, dirty=true, scene={...defaults}, event=null, sequence, start=0, settled=false;
+    let raf=0, due=0, previousTick=0, dirty=true, scene={...defaults}, event=null, sequence, start=0, settled=false;
     let requestedRoom=null, activePlate=null, roomKey=null, handoff=null, settleTimer=0, waitingForFirstRoom=true;
     const remains=new Map(), leaving=[];
     const plates=[];
@@ -512,11 +512,16 @@
     function loop(now) {
       raf=0;
       if (!canPaint()) return;
-      if (dirty || now+1>=due) {
+      const period=1000/60;
+      // At 60 Hz or slower, paint every display tick. Quantized rAF timestamps
+      // can drift across a fixed deadline even when the display is on time.
+      const displayPaced=now-previousTick>=period-1;
+      previousTick=now;
+      if (dirty || displayPaced || now+1>=due) {
         draw(now); dirty=false;
-        // Keep deadlines on the refresh grid even when a callback is late.
-        const period = 1000/60;
-        due = !due || now-due>period*3 ? now+period : due+Math.max(1,Math.floor((now+1-due)/period)+1)*period;
+        // On a faster display keep the 60 Hz target on an absolute grid.
+        due=displayPaced || !due || now-due>period*3 ? now+period :
+          due+Math.max(1,Math.floor((now+1-due)/period)+1)*period;
       }
       if (motion) raf=requestAnimationFrame(loop);
     }

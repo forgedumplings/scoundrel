@@ -1,5 +1,5 @@
 self.LastBrazierCache = {
-  "version": "96f79cf2aba14434",
+  "version": "ce07483fc6926b37",
   "files": [
     "assets/arena/accents.webp",
     "assets/arena/armoury.webp",
@@ -122,7 +122,7 @@ self.LastBrazierCache = {
     "run.js": "sha256-LCggbqnEw3baf3pGpTQKHanKUEzbiceD+A+foE6+gtY=",
     "sound.js": "sha256-sw+bAcYMXFjLbto29JV2lZ4twvZEtNZKfwXVldqSZZo=",
     "stage.css": "sha256-1A8qSrUOjCS1fDCzRuHCQ5jkuWUfLYn1+wKDLRl53p4=",
-    "stage.js": "sha256-v6FJWcHfDbWaETF+eFDKE+wHzJl0WpB6Z+CPcfk2KrU=",
+    "stage.js": "sha256-8UwCeT69jLnniyus3oyb0CI2UtB9ZP5sh03uhvs+SxA=",
     "table.css": "sha256-AlVtBZJBqI+B+So4ha7Y+gtEBWo9bAzMuIfDkThKAUM=",
     "view.js": "sha256-LSI6roS8fQoeWNTVf8MEmmqhmYCZGtgrCGC9E/VA460="
   }

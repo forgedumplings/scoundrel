@@ -1,4 +1,4 @@
-const manifestUrl = './precache.js?build=96f79cf2aba14434';
+const manifestUrl = './precache.js?build=ce07483fc6926b37';
 importScripts(manifestUrl);
 const {version, files, integrity} = self.LastBrazierCache;
 if (manifestUrl !== './precache.js?build=' + version) throw new Error('Wrong offline manifest');
