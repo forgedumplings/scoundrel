@@ -49,7 +49,7 @@
     </section>
     <div class="arena-wrap">
       <div id="stage" role="img" aria-label="The Lamplighter stands in a firelit crypt."></div>
-      <div id="foe-tag"><span class="foe-pip" id="threat"></span><span id="foe"></span></div>
+      <div id="foe-tag" hidden><span class="foe-pip" id="threat"></span><span id="foe"></span></div>
     </div>
     <section class="resolution" aria-label="Latest play">
       <div class="cue" role="status" aria-live="polite" aria-atomic="true">
@@ -65,14 +65,13 @@
     </section>
     <section class="hand" aria-labelledby="hand-title">
       <div class="hand-head"><h2 id="hand-title">Room cards</h2><span class="divider" aria-hidden="true"></span><span id="plays">3 plays left</span></div>
-      <p id="room-rule" hidden></p>
       <div class="cards" id="cards" role="group" aria-label="Room cards">
         <button type="button" class="card" data-slot="0" disabled></button>
         <button type="button" class="card" data-slot="1" disabled></button>
         <button type="button" class="card" data-slot="2" disabled></button>
         <button type="button" class="card" data-slot="3" disabled></button>
       </div>
-      <div class="hand-foot"><span class="hint">Tap to play · Hold to inspect</span><button data-action="exit-practice" class="utility" type="button" hidden>Exit Practice</button><button class="utility" data-action="skip" type="button">Skip room</button></div>
+      <div class="hand-foot"><span class="hint">Tap to play · Hold to inspect</span><span id="room-rule" hidden></span><button data-action="exit-practice" class="utility" type="button" hidden>Exit Practice</button><button class="utility" data-action="skip" type="button">Skip room</button></div>
     </section>
     <aside id="preview" hidden role="status" aria-label="Card preview">
       <img id="preview-art" alt=""><div class="preview-copy"><span id="preview-rank"></span><h2 id="preview-name"></h2><p id="preview-rule"></p></div>

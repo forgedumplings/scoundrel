@@ -106,8 +106,19 @@ button:focus-visible { outline: 3px solid #ffcd78; outline-offset: 1px; z-index:
 .card-copy { display: grid; align-content: center; gap: 2px; min-height: 33px; padding: 4px 3px; text-align: center; border-top: 1px solid #675b3f; background: linear-gradient(130deg,#344237,#202d25); }
 .card-name { font: 700 clamp(10px,2.85vw,16px)/1.08 var(--serif); }
 .effect { color: #e3be86; font: 650 clamp(8px,2.25vw,12px)/1.14 var(--sans); }
-.card.is-playing { border-color: #ffb35c; box-shadow: inset 0 0 0 2px #ffb35c; }
-.card.is-playing .card-copy { background: linear-gradient(120deg,#643e20,#3c3022); }
+.cards { position: relative; }
+.card .art img,.card .rank,.card .card-copy { transition: opacity .24s ease; }
+.card.is-spent { border-color: #504d3e; }
+.card.is-spent .art img { opacity: .46; }
+.card.is-spent .rank { opacity: .70; }
+.card.is-spent .card-copy { background: #242c26; color: #bfbbaa; }
+.card.is-spent .effect { color: #b6ad93; }
+.departing-card { position: absolute; z-index: 2; pointer-events: none; }
+@media(prefers-reduced-motion:no-preference) {
+  #foe-tag { transition: opacity .18s, display .18s allow-discrete; }
+  #foe-tag[hidden] { opacity:0; }
+  @starting-style { #foe-tag:not([hidden]) { opacity:0; } }
+}
 .card.is-empty { place-items: center; grid-template-rows: 1fr; border: 1px dashed #586148; background: repeating-linear-gradient(125deg,transparent 0 8px,#ae9b6908 8px 9px),#18221a; }
 .card.is-empty .rank, .card.is-empty .art, .card.is-empty .card-copy { display: none; }
 .empty-mark { display: none; }
@@ -253,7 +264,21 @@ button:focus-visible { outline: 3px solid #ffcd78; outline-offset: 1px; z-index:
 .report-stats dd { font: bold 21px/1.05 var(--serif); margin: 4px 0 0; color: #f0e1be; }
 .panel-list dt { font-weight: 700; color: #efcf99; margin-top: 9px; }
 .panel-list dd { margin: 2px 0; }.panel-list { padding-left: 0; }
-.hand { grid-template-areas: "hand-head" "room-rule" "hand-cards" "hand-foot"; grid-template-rows: auto auto minmax(0,1fr) auto; }
+.hand { grid-template-areas: "hand-head" "hand-cards" "hand-foot"; grid-template-rows: auto minmax(0,1fr) auto; }
 .hand-head { grid-area: hand-head; }.cards { grid-area: hand-cards; }.hand-foot { grid-area: hand-foot; }
-#room-rule { grid-area: room-rule; color: #f2d69e; font: 600 clamp(9px,2.2vw,12px)/1.2 var(--sans); padding: 0 0 5px; }
+.hand-foot { height:clamp(32px,4.8vh,44px); }
+.hand-foot .utility { flex-shrink:0; }
+#table[data-practice=on] .hand-foot [data-action="skip"] { display:none; }
+#table[data-practice=on] .hand-foot [data-action="exit-practice"] { margin-left:auto; }
+#room-rule { min-width:0; color:#f2d69e; font:600 clamp(9px,2.2vw,12px)/1.2 var(--sans); }
 .route-stop .route-rule { color: #e5c68d; }
+
+/* A changing message must not resize the battlefield under a planted foot. */
+#table[data-stage=on] .resolution { height: clamp(83px,11vh,104px); }
+.cue { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+@media (orientation:landscape) and (max-height:500px) {
+  #table[data-stage=on] .resolution { height: clamp(59px,17vh,72px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .card .art img,.card .rank,.card .card-copy { transition: none; }
+}

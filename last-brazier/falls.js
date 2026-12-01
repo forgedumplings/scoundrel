@@ -16,7 +16,7 @@ window.BrazierFalls = (() => {
     (b.x-a.x)*(c.x-b.x) + (b.y-a.y)*(c.y-b.y)
   );
   const mass = {pelvis:5.5, neck:2.2, head:3.4, Shoulder:1.9, Hip:1.9,
-    Elbow:1.05, Hand:.85, Knee:1.9, Ankle:1.2, Toe:.5};
+    Elbow:1.05, Wrist:.55, Hand:.45, Knee:1.9, Ankle:1.2, Toe:.5};
   const sides = ['near','far'];
   const torsoNames = ['pelvis','neck','nearShoulder','farShoulder','nearHip','farHip'];
 
@@ -237,7 +237,10 @@ window.BrazierFalls = (() => {
       const segment=name.replace(/^(near|far)/,'');
       const r=radii[name] ?? radii[segment] ?? 2;
       const height=clamp(-point.y/80,0,1);
-      const impulse=(ash ? -31 : [-110,-110,-85,-70][col])*height;
+      // A blow turns the shoulder girdle while the boots retain purchase.
+      // A spent fighter instead loses support at the knees; heavy plate
+      // starts a stronger backwards pitch as the shield drops.
+      const impulse=ash ? -(col===2?38:18)*height : -[82,77,70,68][col]*height*height;
       // The knees buckle towards the toes when the supporting muscles give way.
       const buckle=segment==='Knee' ? (ash?37:19) : 0;
       j[name]=particle(point,mass[segment] || 1,r,impulse+buckle,0);
@@ -246,7 +249,7 @@ window.BrazierFalls = (() => {
     const solids=window.BrazierRig.solids(col,source.costume).map(({from,to,outline})=>({a:j[from],b:j[to],outline}));
     const rigid=rigidGroup(torsoNames.map(name=>j[name]));
     const limbPairs=[];
-    for (const chain of [['Shoulder','Elbow','Hand'],['Hip','Knee','Ankle','Toe']]) {
+    for (const chain of [['Shoulder','Elbow','Wrist','Hand'],['Hip','Knee','Ankle','Toe']]) {
       for (let near=0;near<chain.length-1;near++) for (let far=0;far<chain.length-1;far++) {
         limbPairs.push({a:j['near'+chain[near]],b:j['near'+chain[near+1]],c:j['far'+chain[far]],d:j['far'+chain[far+1]],
           gap:near===0 && far===0 ? .65 : 1.3});
@@ -255,12 +258,13 @@ window.BrazierFalls = (() => {
     const ties=[link(j.neck,j.head)];
     const hinges=[hinge(j.pelvis,j.neck,j.head,-.58,.60)];
     for (const side of sides) {
-      const shoulder=j[side+'Shoulder'], elbow=j[side+'Elbow'], hand=j[side+'Hand'];
+      const shoulder=j[side+'Shoulder'], elbow=j[side+'Elbow'], wrist=j[side+'Wrist'], hand=j[side+'Hand'];
       const hip=j[side+'Hip'], knee=j[side+'Knee'], ankle=j[side+'Ankle'], toe=j[side+'Toe'];
-      ties.push(link(shoulder,elbow),link(elbow,hand),link(hip,knee),link(knee,ankle),link(ankle,toe));
-      const elbowAtStart=turn(shoulder,elbow,hand);
-      hinges.push(elbowAtStart>.1 ? hinge(shoulder,elbow,hand,.03,Math.max(2.55,elbowAtStart)) :
-        hinge(shoulder,elbow,hand,Math.min(-2.55,elbowAtStart),Math.max(-.03,elbowAtStart)));
+      ties.push(link(shoulder,elbow),link(elbow,wrist),link(wrist,hand),link(hip,knee),link(knee,ankle),link(ankle,toe));
+      const elbowAtStart=turn(shoulder,elbow,wrist);
+      hinges.push(elbowAtStart>.1 ? hinge(shoulder,elbow,wrist,.03,Math.max(2.55,elbowAtStart)) :
+        hinge(shoulder,elbow,wrist,Math.min(-2.55,elbowAtStart),Math.max(-.03,elbowAtStart)));
+      hinges.push(hinge(elbow,wrist,hand,-.64,.64));
       const kneeAtStart=turn(hip,knee,ankle);
       hinges.push(hinge(hip,knee,ankle,Math.min(.035,kneeAtStart),Math.max(2.45,kneeAtStart)));
       const hipAtStart=turn(j.neck,hip,knee);
@@ -278,14 +282,14 @@ window.BrazierFalls = (() => {
     const folds=cloth.slice(1).map((p,i)=>link(cloth[i],p));
     if (cloth.length) cloth[0].inverse=0;
     const gear=Object.fromEntries(sides.map(side=>[side,looseGear(source.gear?.[side],j[side+'Hand'],side,kind)]));
-    const collar=cloth.length ? {x:cloth[0].x-j.nearShoulder.x,y:cloth[0].y-j.nearShoulder.y} : null;
+    const collar=cloth.length ? {x:cloth[0].x-j.farShoulder.x,y:cloth[0].y-j.farShoulder.y} : null;
     const initialAngle=Math.atan2(j.neck.y-j.pelvis.y,j.neck.x-j.pelvis.x);
     function stepCloth() {
       if (!cloth.length) return;
       const rotated=Math.atan2(j.neck.y-j.pelvis.y,j.neck.x-j.pelvis.x)-initialAngle;
       const cs=Math.cos(rotated), sn=Math.sin(rotated);
-      cloth[0].x=j.nearShoulder.x+collar.x*cs-collar.y*sn;
-      cloth[0].y=j.nearShoulder.y+collar.x*sn+collar.y*cs;
+      cloth[0].x=j.farShoulder.x+collar.x*cs-collar.y*sn;
+      cloth[0].y=j.farShoulder.y+collar.x*sn+collar.y*cs;
       for (let i=1;i<cloth.length;i++) advance(cloth[i],.976);
       // Cloth is solved after the solid body. It cannot prop up the spine.
       for (let pass=0;pass<7;pass++) {

@@ -1,5 +1,5 @@
 self.LastBrazierCache = {
-  "version": "7c1cd0b7bd66195d",
+  "version": "b1a984685b13d6a4",
   "files": [
     "assets/arena/accents.webp",
     "assets/arena/armoury.webp",
@@ -18,6 +18,7 @@ self.LastBrazierCache = {
     "assets/arena/foundry-2.webp",
     "assets/arena/foundry-3.webp",
     "assets/arena/foundry.webp",
+    "assets/arena/limbs.webp",
     "assets/arena/mantles.webp",
     "assets/arena/ossuary-1.webp",
     "assets/arena/ossuary-2.webp",

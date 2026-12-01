@@ -60,9 +60,10 @@ window.BrazierRun = (() => {
   function fresh() {
     return {...DeckGame.start(), player:startingPlayer(), rulesVersion:2};
   }
+  const teachingHand=Object.freeze(['4h','6d','3c','8s']);
   function opening() {
     const state = fresh();
-    const hand = ['4h','6d','3c','8s'];
+    const hand = teachingHand.slice();
     return {...state, hand, deck:[...state.hand,...state.deck].filter(id => !hand.includes(id))};
   }
 
@@ -200,13 +201,14 @@ window.BrazierRun = (() => {
   function summary(state) {
     const modern=state.rulesVersion===2;
     const totals={cards:state.spent.length,room:state.room,chapter:chapter(state),foes:0,blocked:0,healed:0,burned:0,
-      damage:0,broken:0,weaponName:model(state).weaponName,last:null};
+      damage:0,broken:0,weaponName:model(state).weaponName,last:null,roomEvents:[]};
     let player=startingPlayer();
     for (const [priorPlays,id] of state.spent.entries()) {
       const base=DeckGame.cards[id];
       const result=resolve(player,base,modern,priorPlays);
       const played=cardFrom(player,base,result,variantFor(base,modern));
       const event=eventFor(played,player,result,state.room,modern);
+      if (priorPlays>=state.spent.length-state.picks) totals.roomEvents.push(event);
       totals.foes+=Number(played.kind==='enemy' && event.health>0);
       totals.blocked+=event.blocked;
       totals.healed+=event.healed;
@@ -229,6 +231,6 @@ window.BrazierRun = (() => {
     if (validated && saved.rulesVersion===2) validated.rulesVersion=2;
     return validated;
   }
-  return Object.freeze({opening,fresh,card,model,play,ending,summary,restore,chapters,chapter,roomStep,roomRule,skip:DeckGame.skip,
+  return Object.freeze({opening,teachingHand,fresh,card,model,play,ending,summary,restore,chapters,chapter,roomStep,roomRule,skip:DeckGame.skip,
     canSkip:state=>!DeckGame.skipReason(state),score:state=>state.spent.length});
 })();

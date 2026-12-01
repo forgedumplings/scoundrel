@@ -115,7 +115,7 @@ window.BrazierSound = (() => {
       const weapon = weapons[event.weaponVariant] || weapons.pike;
       const prior = weapons[event.previousWeaponVariant] || weapons.pike;
       if (burn!==null) {
-        send('flare',.065,.66);
+        send('flare',burn-.295,.66);
         if (event.strength===0) send('ash',burn,.66);
       }
       if (hit!==null) {

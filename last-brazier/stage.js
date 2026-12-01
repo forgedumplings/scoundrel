@@ -12,13 +12,7 @@
   }
   const gear = load('relics.webp'), accents = load('accents.webp');
   const artReady = Promise.all([rig.ready,gear.decode(),accents.decode()]);
-  const defaults = {enemy:'rattle',weapon:0,embers:0,room:1,chapter:0};
-  const audience = [
-    [-.27,.48,.50,1],[.23,.43,.47,2],[.34,.52,.55,1],[-.45,.53,.56,1],
-    [.08,.52,.55,1],[.47,.44,.46,2],[-.30,.64,.64,1],[.33,.69,.67,1],
-    [-.08,.44,.46,2],[.46,.68,.65,1],[-.49,.56,.55,3],[.32,.42,.43,1],
-    [-.21,.57,.60,1],[.46,.55,.56,2]
-  ];
+  const defaults = {enemy:null,weapon:0,embers:0,room:1,chapter:0};
   function cell(ctx,image,n,x,y,w,h) {
     ctx.drawImage(image,(n%2)*224+2,Math.floor(n/2)*224+2,220,220,x,y,w,h);
   }
@@ -91,7 +85,7 @@
     const q = (t-.07)/.48;
     const radius = 4+(reach-4)*(t-.07)/(.36-.07);
     ctx.save();
-    ctx.translate(-54,0);
+    ctx.translate(combat.heroHome.x,0);
     ctx.globalAlpha = Math.min(1,q*8,(1-q)*3);
     ctx.strokeStyle = '#de7738';
     ctx.lineWidth = 2.2*(1-q)+.5;
@@ -177,11 +171,11 @@
     }
     ctx.restore();
   }
-  function ash(ctx,at,age) {
+  function ash(ctx,at,age,opacity=1) {
     if (age<0) return;
     ctx.save();
     const fade = ease(age,.31,.96);
-    ctx.globalAlpha = .60*fade;
+    ctx.globalAlpha = opacity*.60*fade;
     spill(ctx,shadow,at.x,at.y,20,3.4);
     for (let i=0;i<21;i++) {
       const a = i*2.40, r = 3+(i*7)%16;
@@ -224,6 +218,18 @@
     ctx.drawImage(gear,225,235,222,200,length/2-14,-3.5,14,7);
     ctx.restore();
   }
+  function droppedGrip(ctx,gear,age) {
+    if (!gear || age<0) return;
+    const land=Math.sqrt(Math.max(0,-gear.point.y)/210),air=Math.min(age,land);
+    const rest=Math.max(0,age-land);
+    const angle=(gear.angle+air*2.6)*(1-ease(rest,0,.22));
+    const e=gear.extent;
+    const shape=gear.outline || [[e.left,e.top],[e.right,e.top],[e.right,e.bottom],[e.left,e.bottom]];
+    const bottom=Math.max(...shape.map(([x,y])=>x*Math.sin(angle)+y*Math.cos(angle)));
+    const y=Math.min(-bottom,gear.point.y+210*air*air)-pulse(rest,0,.055,.13);
+    const x=gear.point.x+air*12+1.4*(1-Math.exp(-7*rest));
+    rig.drawGear(ctx,{...gear,angle,point:{x,y}});
+  }
   function number(ctx,x,y,text,size,color,alpha) {
     ctx.save(); ctx.globalAlpha = alpha;
     ctx.font = 'bold '+size+'px Georgia, serif'; ctx.textAlign = 'center';
@@ -237,56 +243,101 @@
     surface.className = 'brazier-arena';
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden','true');
-    const plates = [0,1].map(()=>{
-      const div=document.createElement('div');
-      div.className='brazier-backdrop';
-      return div;
-    });
-    surface.append(...plates,canvas);
+    surface.append(canvas);
     container.replaceChildren(surface);
     const ctx = canvas.getContext('2d');
     let width=0, height=0, dpr=1, visible=true, motion=true, ready=false;
     let raf=0, due=0, dirty=true, scene={...defaults}, event=null, sequence, start=0, settled=false;
-    const sprites = new Map();
-    let currentPlate=0, requestedRoom=null;
-    function setBackdrop(index,step) {
+    let requestedRoom=null, activePlate=null, roomKey=null, handoff=null, settleTimer=0, waitingForFirstRoom=true;
+    const remains=new Map(), leaving=[];
+    const plates=[];
+    let fireChange={from:0,to:0,start:0};
+    function fireCharge(now) {
+      const q=motion ? ease((now-fireChange.start)/1000,0,.44) : 1;
+      return fireChange.from+(fireChange.to-fireChange.from)*q;
+    }
+    function setEmbers(value,now,snap=false) {
+      if (!Number.isFinite(value) || (!snap && fireChange.to===value)) return;
+      fireChange={from:snap ? value : fireCharge(now),to:value,start:now};
+    }
+    const roomFade=.48;
+    const centerBias=15.5;
+    // Normalized to the full painted plate. Only actual open doorways have
+    // anchors; where a wall or grate closes the far end, use the side aisle.
+    const doorways={ossuary:[.625,.365],'ossuary-3':[.615,.475],
+      'cistern-1':[.9,.485],'cistern-2':[.63,.405],'foundry':[.9,.46],
+      chapel:[.86,.48],'chapel-3':[.62,.47]};
+    function stageScale() {return Math.min(width/294,height/183);}
+    function entrance() {
+      const scale=stageScale();
+      if (!scale) return null;
+      const anchor=doorways[requestedRoom];
+      if (anchor) {
+        const plateW=Math.max(width,height*1.5),plateH=plateW/1.5;
+        const x=(width-plateW)/2+anchor[0]*plateW;
+        const y=(height-plateH)*.54+anchor[1]*plateH;
+        if (x>width*.09 && x<width*.95 && y>height*.16 && y<height*.68)
+          return {x:(x-width/2)/scale-centerBias,y:(y-height*.79)/scale,size:.44};
+      }
+      return {x:width/(2*scale)-centerBias+44,y:-19,size:.90};
+    }
+
+    function setBackdrop(index,step,freshRun=false) {
       const location=window.BrazierRun.chapters[index] || window.BrazierRun.chapters[0];
       const place=location.id+(step ? '-'+step : '');
+      if (freshRun) {
+        // Clear the previous descent immediately, including its last displayed
+        // canvas frame. Resume painting when this descent's own plate is ready.
+        waitingForFirstRoom=activePlate?.dataset.place!==place;
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
       if (place===requestedRoom) return;
-      const first=requestedRoom===null;
       requestedRoom=place;
       const url=new URL(place+'.webp',directory).href;
       const reveal=()=>{
         if (requestedRoom!==place) return;
-        const next=1-currentPlate;
-        plates[next].style.backgroundImage='url("'+url+'")';
-        plates[next].style.opacity='1';
-        plates[currentPlate].style.opacity='0';
+        if (activePlate?.dataset.place===place) {
+          waitingForFirstRoom=false;
+          wake();
+          return;
+        }
+        const plate=document.createElement('div');
+        plate.className='brazier-backdrop';
+        plate.dataset.place=place;
+        plate.style.backgroundImage='url("'+url+'")';
+        surface.insertBefore(plate,canvas);
+        plates.push(plate);
+        const transition=activePlate && motion && !waitingForFirstRoom;
+        waitingForFirstRoom=false;
+        activePlate=plate;
         surface.dataset.chapter=location.id;
         surface.dataset.room=place;
-        currentPlate=next;
+        // Leave the previous room fully opaque underneath the incoming plate.
+        // A fast second move can start another dissolve without exposing black.
+        if (transition) plate.getBoundingClientRect();
+        else plate.style.transition='none';
+        plate.style.opacity='1';
+        const tidy=()=>{
+          const index=plates.indexOf(plate);
+          if (index>0) for (const old of plates.splice(0,index)) old.remove();
+        };
+        if (transition) {
+          const done=()=>{
+            if (Number(getComputedStyle(plate).opacity)<.999) return;
+            plate.removeEventListener('transitionend',done);
+            tidy();
+          };
+          plate.addEventListener('transitionend',done);
+          // Also handles styles which suppress transitions entirely.
+          setTimeout(done,roomFade*1000+40);
+        }
+        else tidy();
+        wake();
       };
-      if (first) reveal();
-      else {
-        const image=new Image();
-        image.src=url;
-        image.decode().then(reveal,()=>{});
-      }
-    }
-    // Distant figures shift their weight slowly. Sample a continuous forward
-    // and backward motion so wrapping the shared frame set cannot pop a limb.
-    function crowdSprite(col,clock) {
-      const frame = Math.round((.5+.5*Math.sin(clock*1.55))*31);
-      const key = col*32+frame;
-      if (!sprites.has(key)) {
-        const tile = document.createElement('canvas');
-        tile.width = 168; tile.height = 152;
-        const paint = tile.getContext('2d');
-        paint.translate(52,145); paint.scale(1.4,1.4);
-        rig.paint(paint,rig.pose(col,.36+frame/31*1.5,{power:5,step:0,walk:.32}));
-        sprites.set(key,tile);
-      }
-      return sprites.get(key);
+      const image=new Image();
+      image.src=url;
+      image.decode().then(reveal,()=>{if (requestedRoom===place) requestedRoom=null;});
     }
     function fighter(model,col,direction,size,opacity) {
       const {root,pose} = model, ground = pose.ground;
@@ -305,22 +356,84 @@
       rig.paint(ctx,pose);
       ctx.restore();
     }
+    function frame(now) {
+      let elapsed=event ? Math.max(0,(now-start)/1000) : now/1000;
+      if (!motion) elapsed=!event ? 2 : event.kind==='heal' ? .53 : event.kind==='equip' ? .45 : Infinity;
+      if (settled || (!motion && event?.terminal)) elapsed=Infinity;
+      const model=sequence.sample(elapsed);
+      if (handoff) {
+        const age=(now-handoff.start)/1000;
+        if (age>=.22 || !motion) handoff=null;
+        else model.hero=combat.blendActor(handoff.hero,model.hero,ease(age,0,.22));
+      }
+      return model;
+    }
+    function floorFrame(model) {
+      return {foe:model.foe,ashAge:model.times.ash ? model.elapsed-model.times.burn : null,
+        fracture:model.fracture,fractureAge:model.elapsed-model.times.hit,
+        grip:model.droppedGrip,gripAge:model.elapsed-model.gripRelease};
+    }
+    function recordFor(track,offset,now) {
+      const until=track.times.duration;
+      const base=Number.isFinite(offset) ? Math.min(offset,until) : until;
+      let rest=null;
+      const current=track.sample(base);
+      const held=current.hero.pose.gear.near;
+      const released=base<until && held?.kind==='splinter' ? {...held,point:{
+        x:held.point.x+current.hero.root.x,y:held.point.y+current.hero.root.y}} : null;
+      // On a rapid next play, the defeated opponent falls from the pose
+      // currently on screen. It never has to finish swinging at an absent hand.
+      if (base<until && current.foe && current.foeDown!==null && base<current.foeDown) {
+        // Finish an already committed entrance before the interrupted foe
+        // goes down. This keeps a side-aisle arrival from dying off camera.
+        const delay=Math.max(0,current.times.entry-base);
+        const source=(delay ? track.sample(current.times.entry) : current).foe;
+        const dissolves=current.times.ash;
+        let falling;
+        return {at(time){
+          if (rest) return rest;
+          const elapsed=Math.max(0,(time-now)/1000);
+          if (elapsed<delay) return floorFrame(track.sample(base+elapsed));
+          falling ??= window.BrazierFalls.create(source.pose.col,source.pose,{kind:dissolves?'ash':'impact'});
+          const age=elapsed-delay;
+          const root={x:source.root.x+Math.min(0,24-source.root.x)*ease(age,0,.52),y:source.root.y};
+          const ground={foe:{...source,root,pose:falling.sample(age)},
+            ashAge:dissolves ? age : null,fracture:base>=current.times.hit ? current.fracture : null,
+            fractureAge:age+base-current.times.hit,grip:released,gripAge:elapsed};
+          if (age>=window.BrazierFalls.duration+.2) rest=ground;
+          return ground;
+        }};
+      }
+      return {at(time){
+        if (rest) return rest;
+        const t=base+Math.max(0,(time-now)/1000);
+        const ground=floorFrame(track.sample(t>=until ? Infinity : t));
+        if (released) {
+          ground.grip=released;
+          ground.gripAge=t-base;
+        }
+        if (t>=until && (!released || ground.gripAge>=.92)) rest=ground;
+        return ground;
+      }};
+    }
+    function archive(now) {
+      if (event?.kind==='enemy' && !event.terminal && event.health>0) {
+        const age=settled || !motion ? Infinity : (now-start)/1000;
+        remains.set(event.id ?? Symbol(),recordFor(sequence,age,now));
+      }
+    }
     function draw(now) {
-      const clock = motion ? now/1000 : 2;
-      let elapsed = clock;
-      if (event && motion) elapsed = Math.max(0,(now-start)/1000);
-      if (event && !motion) elapsed = event.kind==='heal' ? .53 : event.kind==='equip' ? .45 : Infinity;
-      if (settled || (!motion && event?.terminal)) elapsed = Infinity;
-      const model = sequence.sample(elapsed);
-      const {hero,foe,times} = model, t = model.elapsed;
+      const clock=motion ? now/1000 : 2;
+      const model=frame(now);
+      const {hero,foe,times}=model, t=model.elapsed;
       // The Lamplighter falls back towards the left. Reserve his full resting
       // length even in the narrowest portrait arena, without a camera cut.
-      const scale = Math.min(width/324,height/214);
+      const scale = stageScale();
       const fy = height*.79;
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,width,height);
       chamberAir(ctx,scene.chapter,width,height,clock);
-      ctx.translate(width/2+14*scale,fy);
+      ctx.translate(width/2+centerBias*scale,fy);
       ctx.scale(scale,scale);
       if (event?.kind==='skip' && t<.90) {
         const glow = pulse(t,0,.34,.90);
@@ -328,42 +441,41 @@
         spill(ctx,light,0,-.47*height/scale,38,43);
         ctx.globalAlpha = 1;
       }
-      if (times.burn!==null) fireWave(ctx,t,model.fireReach);
+      if (times.burn!==null) fireWave(ctx,t-times.entry,model.fireReach);
       const actors = [];
-      const count = scene.enemy ? Math.min(audience.length,8+2*scene.chapter) : 5;
-      for (let i=0;i<count;i++) {
-        const [side,depth,size,baseCol] = audience[i];
-        const col=scene.chapter>=2 && i%5===1 ? 3 : baseCol;
-        const tick = clock*(.64+i%3*.08)+i*.93;
-        const foot = (height*depth-fy)/scale;
-        // Leave the foreground heads a clear silhouette against the masonry.
-        // Test the home positions so the audience stays put during an attack.
-        const across=width*side/scale;
-        const headRange=[foot-91*size,foot-40*size];
-        const foeHome=scene.enemy==='rattle'?30:scene.enemy==='pyre'?45:54;
-        if (headRange[0]<-65 && headRange[1]>-98 &&
-          (Math.abs(across+54)<21 || (scene.enemy && Math.abs(across-foeHome)<24))) continue;
-        actors.push({y:foot,paint() {
-          const dir = side<-.19 ? 1 : -1;
-          const sway = times.burn===null ? 0 : pulse(t,.28+i*.021,.51+i*.021,.93+i*.021);
-          ctx.save(); ctx.translate(width*side/scale,foot); ctx.scale(size*dir,size);
-          spill(ctx,shadow,0,0,16,3);
-          ctx.rotate(-sway*.10);
-          ctx.globalAlpha = .70+size*.19;
-          ctx.drawImage(crowdSprite(col,tick),-52/1.4,-145/1.4,168/1.4,152/1.4);
+      function floorActor(record,opacity) {
+        if (opacity<=0) return;
+        const ground=record.at(now);
+        const actor=ground.foe;
+        actors.push({y:actor ? actor.root.y-.02 : -1,paint(){
+          ctx.save();
+          if (actor) {
+            const visible=ground.ashAge===null ? 1 : 1-ease(ground.ashAge,.43,.96);
+            if (visible>0) fighter(actor,actor.pose.col,-1,actor.size,opacity*visible*actor.opacity);
+            if (ground.ashAge!==null) ash(ctx,actor.root,ground.ashAge,opacity);
+          }
+          ctx.globalAlpha=opacity;
+          splitPike(ctx,ground.fracture,ground.fractureAge);
+          droppedGrip(ctx,ground.grip,ground.gripAge);
           ctx.restore();
         }});
+      }
+      for (const record of remains.values()) floorActor(record,1);
+      for (let i=leaving.length-1;i>=0;i--) {
+        const age=(now-leaving[i].start)/1000;
+        if (age>=roomFade || !motion) leaving.splice(i,1);
+        else floorActor(leaving[i].record,1-ease(age,0,roomFade));
       }
       // Both firepots sit upstage of the floor where bodies and gear settle.
       for (const [x,depth,size] of [[-.438,.70,.76],[.436,.60,.67]]) {
         const y = (height*depth-fy)/scale;
-        actors.push({y,paint:()=>brazier(ctx,width*x/scale,y,size,clock+x,scene.embers)});
+        actors.push({y,paint:()=>brazier(ctx,width*x/scale-centerBias,y,size,clock+x,fireCharge(now))});
       }
       if (foe) {
         actors.push({y:foe.root.y,paint(){
           const age = t-times.burn;
           const opacity = times.ash ? 1-ease(age,.43,.96) : 1;
-          if (opacity>0) fighter(foe,foe.pose.col,-1,combat.foeScale,opacity);
+          if (opacity>0) fighter(foe,foe.pose.col,-1,foe.size,foe.opacity*opacity);
           if (times.burn!==null && age>-.05 && age<.53) {
             ctx.save(); ctx.globalAlpha = pulse(age,-.05,.09,.53)*.92;
             const h = 55-21*ease(age,.12,.53);
@@ -376,6 +488,7 @@
       actors.push({y:hero.root.y,paint:()=>fighter(hero,0,1,1,1)});
       actors.sort((a,b)=>a.y-b.y).forEach(actor=>actor.paint());
       if (model.fracture) splitPike(ctx,model.fracture,t-times.hit);
+      droppedGrip(ctx,model.droppedGrip,t-model.gripRelease);
       spark(ctx,model.incoming,t-times.hit,event?.blocked || event?.breaks);
       spark(ctx,model.outgoing,t-times.counter,false);
       weaponImpact(ctx,model.incoming,t-times.hit,event?.enemyVariant);
@@ -394,7 +507,7 @@
       }
     }
     function canPaint() {
-      return ready && ctx && visible && !document.hidden && width>1 && height>1;
+      return ready && activePlate && !waitingForFirstRoom && ctx && visible && !document.hidden && width>1 && height>1;
     }
     function loop(now) {
       raf=0;
@@ -423,10 +536,55 @@
       canvas.width=Math.max(1,Math.round(w*dpr)); canvas.height=Math.max(1,Math.round(h*dpr));
       reconcile();
     }
-    function reset(nextEvent,atEnd=false) {
-      event=nextEvent; settled=atEnd; start=performance.now();
-      sequence=combat.create(scene,event,event ? start/1000 : 0);
+    function reset(nextEvent,atEnd=false,now=performance.now(),carryPose=true) {
+      clearTimeout(settleTimer);
+      const previous=carryPose && sequence && !atEnd && motion ? frame(now).hero : null;
+      event=nextEvent; settled=atEnd; start=now;
+      sequence=combat.create({...scene,entrance:entrance()},event,event ? now/1000 : 0);
+      handoff=previous && !previous.pose.fallen ? {hero:previous,start:now} : null;
+      if (nextEvent && !atEnd && !nextEvent.terminal) {
+        settleTimer=setTimeout(()=>{
+          const end=performance.now();
+          archive(end);
+          reset(null,false,end);
+        },sequence.times.duration*1000);
+      }
       wake();
+    }
+    function discard(key,now) {
+      const record=remains.get(key);
+      if (motion && record) leaving.push({record,start:now});
+      remains.delete(key);
+    }
+    function show(next) {
+      const now=performance.now();
+      archive(now);
+      const key=next.roomKey ?? String(next.chapter??0)+'/'+String(next.room??1);
+      const same=key===roomKey;
+      const freshRun=!roomKey || scene.runId!==next.runId;
+      setEmbers(next.embers,now,freshRun);
+      if (freshRun) {
+        remains.clear(); leaving.length=0;
+      } else if (!same || !next.roomEvents) {
+        for (const id of remains.keys()) discard(id,now);
+      }
+      scene={...defaults,...next,enemy:null,enemyVariant:null};
+      roomKey=key;
+      motion=!next.reducedMotion;
+      if (next.roomEvents) {
+        const wanted=new Set(next.roomEvents.map(item=>item.id));
+        for (const id of remains.keys()) if (!wanted.has(id)) discard(id,now);
+        for (const item of next.roomEvents) {
+          if (item.kind!=='enemy' || item.health<=0 || remains.has(item.id)) continue;
+          const track=combat.create({...scene,entrance:entrance()},item,0);
+          remains.set(item.id,recordFor(track,Infinity,now));
+        }
+      }
+      setBackdrop(scene.chapter,scene.roomStep || 0,freshRun);
+      const location=window.BrazierRun.chapters[scene.chapter];
+      const place=location?.rooms[scene.roomStep||0] || location?.name || 'Ossuary Gate';
+      container.setAttribute('aria-label','The Lamplighter in '+place);
+      reset(null,false,now,!freshRun);
     }
     new ResizeObserver(resize).observe(surface);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; reconcile();}).observe(surface);
@@ -434,20 +592,26 @@
     artReady.then(()=>{ready=true; reconcile();});
     resize(); reset(null);
     return {
-      show(next) {
-        scene={...defaults,...next};
-        motion=!next.reducedMotion;
-        setBackdrop(scene.chapter,scene.roomStep || 0);
-        const place=window.BrazierRun.chapters[scene.chapter]?.name || 'Ossuary Gate';
-        container.setAttribute('aria-label', 'The Lamplighter in the '+place+(scene.enemy ? ', facing skeletons' : ', beside a burning brazier'));
-        reset(null);
-      },
+      show,
       play(next,atEnd=false) {
-        if ('enemy' in next) scene.enemy=next.enemy;
-        if (Number.isFinite(next.power)) scene.weapon=next.power;
-        reset(next,atEnd);
+        const now=performance.now();
+        archive(now);
+        if (atEnd) leaving.length=0;
+        if (Number.isFinite(next.power)) {
+          scene.weapon=next.power;
+          scene.weaponVariant=next.weaponVariant ?? null;
+        }
+        if (Number.isFinite(next.embers)) {
+          setEmbers(next.embers,now,atEnd);
+          scene.embers=next.embers;
+        }
+        reset(next,atEnd,now);
       },
-      cancel(){reset(null);},
+      cancel(){
+        const now=performance.now();
+        archive(now);
+        reset(null,false,now);
+      },
       setMotion(enabled){motion=!!enabled; reconcile();}
     };
   }

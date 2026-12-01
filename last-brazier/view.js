@@ -38,13 +38,42 @@
     return {button,value,suit,image,name,effect};
   }
   const slots = Array.from(document.querySelectorAll('button[data-slot]'),buildCard);
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
-  function renderCard(slot, current, played, inPlay) {
-    const card = current || played;
+  function dealCard(slot, idx) {
+    if (reducedMotion.matches || !slot.button.offsetWidth) return;
+    const button=slot.button;
+    slot.ghost?.remove();
+    const ghost=document.createElement('div');
+    ghost.className=button.className+' departing-card';
+    ghost.dataset.suit=button.dataset.suit || '';
+    ghost.setAttribute('aria-hidden','true');
+    ghost.style.left=button.offsetLeft+'px';
+    ghost.style.top=button.offsetTop+'px';
+    ghost.style.width=button.offsetWidth+'px';
+    ghost.style.height=button.offsetHeight+'px';
+    for (const child of button.children) ghost.append(child.cloneNode(true));
+    button.parentNode.append(ghost);
+    slot.ghost=ghost;
+    const delay=idx*22;
+    const exit=ghost.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-9px) rotate(-2deg)'}],
+      {duration:180,delay,easing:'ease-in',fill:'both'});
+    exit.onfinish=()=>{
+      ghost.remove();
+      if (slot.ghost===ghost) slot.ghost=null;
+    };
+    for (const face of [slot.image,slot.name.parentNode]) {
+      face.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+        {duration:210,delay,easing:'ease-out',fill:'backwards'});
+    }
+  }
+  function renderCard(slot, current, spent, inPlay, deal, idx) {
+    const card = current || spent;
     const button = slot.button;
+    if (deal && current && button.dataset.id!==current.id) dealCard(slot,idx);
     button.disabled = !current || !inPlay;
     button.classList.toggle('is-empty', !card);
-    button.classList.toggle('is-playing', !!played && !current);
+    button.classList.toggle('is-spent', !!spent && !current);
     if (!card) {
       delete button.dataset.suit;
       delete button.dataset.id;
@@ -57,7 +86,7 @@
     slot.value.textContent = face(card);
     slot.suit.textContent = card.symbol;
     slot.name.textContent = card.name;
-    slot.effect.textContent = played && !current ? 'Just played' : card.effect;
+    slot.effect.textContent = spent && !current ? 'Played' : card.effect;
     const spokenRank = card.suit === 'joker' ? 'Joker' : face(card) + ' of ' + suitNames[card.suit];
     button.setAttribute('aria-label', [spokenRank,card.name,slot.effect.textContent].join('. '));
   }
@@ -75,8 +104,10 @@
     document.querySelectorAll('.pips i').forEach((pip,i) => pip.classList.toggle('lit',i < s.embers));
     byId('embers').textContent = s.embers === 2 ? 'Ready' : s.embers + ' / 2';
     byId('foe-tag').hidden = !foe;
-    byId('foe').textContent = foe?.name || '';
-    byId('threat').textContent = foe ? face(foe) + foe.symbol : '';
+    if (foe) {
+      byId('foe').textContent = foe.name;
+      byId('threat').textContent = face(foe) + foe.symbol;
+    }
     byId('cue-title').textContent = message.title;
     byId('cue-body').textContent = message.body;
     byId('cue-aside').textContent = message.aside || '';
@@ -87,6 +118,7 @@
     byId('hand-title').title = s.chapter.name + ' · ' + (s.roomStep + 1) + ' of 4';
     byId('room-rule').hidden = !model.roomRule;
     byId('room-rule').textContent = model.roomRule || '';
+    table.querySelector('.hand-foot .hint').hidden=!!model.roomRule;
     table.dataset.chapter = s.chapter.id;
     const available = model.cards.filter(Boolean).length;
     const plays = playing ? Math.min(available,s.remaining ? 3-s.picks : available) : 0;
@@ -96,7 +128,7 @@
     const result = table.querySelector('[data-action="result"]');
     result.hidden = playing;
     result.textContent = model.practice ? 'Practice result' : s.status==='lost' ? 'Defeat report' : 'Dawn report';
-    slots.forEach((slot,i) => renderCard(slot,model.cards[i], i === model.playedSlot ? model.playedCard : null, playing));
+    slots.forEach((slot,i) => renderCard(slot,model.cards[i],model.spentCards[i],playing,model.deal,i));
   }
 
   function preview(card) {
