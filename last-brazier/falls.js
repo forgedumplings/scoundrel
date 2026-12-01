@@ -201,7 +201,14 @@ window.BrazierFalls = (() => {
       x+=vx*dt; y+=vy*dt; angle+=spin*dt;
       for (let i=0;i<4;i++) {
         const cs=Math.cos(angle), sn=Math.sin(angle);
-        const localX=sn>=0?halfWidth:-halfWidth, localY=cs>=0?halfHeight:-halfHeight;
+        let localX=sn>=0?halfWidth:-halfWidth, localY=cs>=0?halfHeight:-halfHeight;
+        if (source.outline) {
+          let lowest=-Infinity;
+          for (const [px,py] of source.outline) {
+            const bottom=(px-cx)*sn+(py-cy)*cs;
+            if (bottom>lowest) {lowest=bottom;localX=px-cx;localY=py-cy;}
+          }
+        }
         const rx=localX*cs-localY*sn, ry=localX*sn+localY*cs;
         const depth=y+ry;
         if (depth<-.006) break;
@@ -236,7 +243,7 @@ window.BrazierFalls = (() => {
       j[name]=particle(point,mass[segment] || 1,r,impulse+buckle,0);
     }
     const body=Object.values(j);
-    const solids=window.BrazierRig.solids(col).map(({from,to,outline})=>({a:j[from],b:j[to],outline}));
+    const solids=window.BrazierRig.solids(col,source.costume).map(({from,to,outline})=>({a:j[from],b:j[to],outline}));
     const rigid=rigidGroup(torsoNames.map(name=>j[name]));
     const limbPairs=[];
     for (const chain of [['Shoulder','Elbow','Hand'],['Hip','Knee','Ankle','Toe']]) {
@@ -351,7 +358,8 @@ window.BrazierFalls = (() => {
         result.gear={};
         for (const side of sides) {
           const a=first.gear[side], b=last.gear[side];
-          result.gear[side]=a&&{...a,point:blendPoint(a.point,b.point,fraction),angle:mix(a.angle,b.angle,fraction)};
+          result.gear[side]=a&&{...a,detached:a.detached||b.detached,
+            point:blendPoint(a.point,b.point,fraction),angle:mix(a.angle,b.angle,fraction)};
         }
       }
       return result;

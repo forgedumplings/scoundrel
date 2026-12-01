@@ -205,3 +205,55 @@ button:focus-visible { outline: 3px solid #ffcd78; outline-offset: 1px; z-index:
   .hand { padding-inline: 6px; }.cards { gap: 4px; }.hand-foot { min-height: 28px; }
 }
 @media(prefers-reduced-motion:reduce) { #health-fill { transition: none; } }
+
+/* The title is a single illustrated plate. The controls stay on the dark
+   side of the painting in landscape and below the lantern in portrait. */
+#title-screen {
+  min-height: 100vh; min-height: 100svh; position: relative; isolation: isolate; overflow: hidden;
+  display: grid; align-items: center; background: #0c1415;
+}
+.title-plate {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg,#07100ff0 0%,#07100fad 30%,transparent 69%),
+    linear-gradient(0deg,#08100df0,transparent 28%), url('./assets/arena/title.webp') center 46% / cover;
+}
+.title-content { width: min(90%, 420px); margin: 4vh 0 4vh clamp(22px,9vw,170px); }
+#game-title { color: #f8e1b5; font: 700 clamp(72px,8.4vw,146px)/.80 var(--serif); letter-spacing: -.075em; text-shadow: 0 3px 18px #050909; }
+#game-title small { display: block; margin: 0 0 .5em .2em; font: 600 .19em/1 var(--serif); text-transform: uppercase; letter-spacing: .30em; }
+#title-status { max-width: 31ch; min-height: 2.6em; margin: clamp(16px,3vh,30px) 0 17px; color: #f0e7d2; font: 500 clamp(14px,1.25vw,18px)/1.45 var(--sans); text-shadow: 0 1px 5px #070a08; }
+.title-enter,.title-new { width: min(100%,320px); min-height: 44px; display: flex; align-items: center; border-radius: 2px; }
+.title-enter { justify-content: space-between; gap: 14px; padding: 10px 15px; border: 1px solid #f4c47b; background: linear-gradient(115deg,#efc387,#c7904f); color: #231a10; box-shadow: inset 0 0 0 2px #b57c4840,0 3px 12px #05070680; font: bold 19px/1.15 var(--serif); }
+.title-new { margin-top: 6px; padding: 9px 15px; background: #102022db; border: 1px solid #8d8168; color: #eddfc6; font: 600 15px/1.2 var(--serif); }
+.title-links { width: min(100%,320px); margin-top: 8px; display: flex; justify-content: space-between; gap: 3px; }
+.title-links button { min-height: 42px; padding: 5px 3px; background: transparent; border: 0; color: #e2d5b9; font: 600 13px/1.2 var(--sans); }
+.title-links button:hover,.title-new:hover { color: #ffcd85; }.title-enter:hover { background: #f3cf97; }
+@media (max-aspect-ratio: 4/5) {
+  #title-screen { align-items: end; }
+  .title-plate { background: linear-gradient(0deg,#080e0efc 4%,#091010ed 28%,#0a11117d 55%,transparent 78%),url('./assets/arena/title.webp') 65% top / auto 85% no-repeat; }
+  .title-content { width: min(calc(100% - 44px),420px); margin: 22px auto max(16px,env(safe-area-inset-bottom)); }
+  #game-title { font-size: clamp(66px,15.5vw,100px); }
+  .title-enter,.title-new,.title-links { width: 100%; }
+}
+@media (max-height:455px) and (orientation:landscape) {
+  .title-content { margin-block: 12px; }.title-links { margin-top: 0; }
+  #game-title { font-size: clamp(44px,8vw,65px); } #title-status { min-height: 0; margin: 10px 0; font-size: 13px; }
+}
+.route-list { list-style: none; display: grid; gap: 7px; padding: 0; margin: 0; }
+#panel-content .route-stop { padding: 9px 11px; margin: 0; background: #111d1a; border-left: 2px solid #596354; }
+#panel-content .route-stop.current { border-color: #e5ae65; background: #293025; }
+.route-stop h3 { display: flex; justify-content: space-between; gap: 8px; color: #f0dcba; font: 700 16px/1.2 var(--serif); }
+.route-stop small { align-self: center; font: 700 10px/1 var(--num); color: #e8bd82; }
+#panel-content .route-stop p { font-size: 12px; margin: 4px 0 0; }.route-stop [aria-current] { color: #ffd192; font-weight: 700; }
+.report-scene { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 10px; padding: 13px; min-height: 102px; background: linear-gradient(90deg,#0a1514ee,#0a1514bd),var(--report-art) center 48%/cover; border: 1px solid #655940; }
+.report-scene h3 { font: bold 24px/1.02 var(--serif); color: #f5dbad; margin: 4px 0; }
+.report-scene small,.report-stats dt { font: 600 10px/1.25 var(--num); color: #cfb28a; }
+.report-scene img { width: 68px; height: 72px; object-fit: contain; mix-blend-mode: lighten; }
+.report-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; margin: 0; background: #51604b; border: 1px solid #51604b; }
+.report-stats div { background: #1b2921; padding: 8px; }
+.report-stats dd { font: bold 21px/1.05 var(--serif); margin: 4px 0 0; color: #f0e1be; }
+.panel-list dt { font-weight: 700; color: #efcf99; margin-top: 9px; }
+.panel-list dd { margin: 2px 0; }.panel-list { padding-left: 0; }
+.hand { grid-template-areas: "hand-head" "room-rule" "hand-cards" "hand-foot"; grid-template-rows: auto auto minmax(0,1fr) auto; }
+.hand-head { grid-area: hand-head; }.cards { grid-area: hand-cards; }.hand-foot { grid-area: hand-foot; }
+#room-rule { grid-area: room-rule; color: #f2d69e; font: 600 clamp(9px,2.2vw,12px)/1.2 var(--sans); padding: 0 0 5px; }
+.route-stop .route-rule { color: #e5c68d; }

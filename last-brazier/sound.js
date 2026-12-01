@@ -9,6 +9,18 @@ window.BrazierSound = (() => {
   ];
   const musicLevel = .53;
   const transition = .82;
+  const enemyHits = {
+    rattle:'rattle', hook:'hook-catch', reaper:'reaper-cut', guard:'guard-strike',
+    warden:'warden', bell:'bell-impact', pyre:'pyre', censer:'censer-chain'
+  };
+  const weapons = {
+    knife:{draw:'knife-draw', hit:'knife-cut', break:'blade-snap'},
+    pike:{draw:'equip', hit:'counter', break:'splinter'},
+    maul:{draw:'maul-lift', hit:'maul-blow', break:'splinter'},
+    glaive:{draw:'glaive-draw', hit:'glaive-sweep', break:'splinter'}
+  };
+  const elixirs = {cordial:'cordial-fizz', ironroot:'ironroot-seal', elixir:'elixir-bloom'};
+  const roomCues = ['gate-latch','sluice-water','foundry-ratchet','chapel-response'];
   const gains = Float32Array.from({length:256}, (_,i) => {
     const signed = i<128 ? i : i-256;
     return Math.sign(signed)*Math.expm1(Math.abs(signed)/127*Math.log(256))/255;
@@ -99,31 +111,41 @@ window.BrazierSound = (() => {
       if (!awake() || mine!==sequence || (context && context.state!=='running')) return;
       const elapsed = (performance.now()-begun)/1000;
       const send = (name,at,level) => context ? cue(name,at,level,elapsed) : streamCue(name,at-elapsed,level);
-      const {hit,burn,counter} = window.BrazierCombat.cues(event);
+      const {hit,burn,counter,duration} = window.BrazierCombat.cues(event);
+      const weapon = weapons[event.weaponVariant] || weapons.pike;
+      const prior = weapons[event.previousWeaponVariant] || weapons.pike;
       if (burn!==null) {
         send('flare',.065,.66);
         if (event.strength===0) send('ash',burn,.66);
       }
       if (hit!==null) {
         send('swish',hit-.16,.43);
-        send(event.enemy,hit,.60);
+        send(enemyHits[event.enemyVariant] || enemyHits[event.enemy] || 'rattle',hit,.60);
         if (event.blocked) send('brace',hit,.44);
-        if (event.breaks) send('splinter',hit,.72);
+        if (event.breaks) send(prior.break,hit,.72);
         if (event.damage) send('wound',hit+.016,.46);
         if (counter!==null) {
-          send(event.power ? 'counter' : 'fist',counter,.70);
+          send(event.power ? weapon.hit : 'fist',counter,.70);
           send(event.enemy==='warden'?'armour-down':'bones-down',counter+.46,.52);
         }
       }
       if (event.kind==='heal') {
         send('glass',.04,.68);
-        if (event.healed!==0) send('drink',.43,.70);
-      } else if (event.kind==='equip') send('equip',.10,.75);
+        if (event.potionUsed ?? event.healed>0) {
+          send('drink',.43,.70);
+          const infusion=elixirs[event.potionVariant];
+          if (infusion) send(infusion,.53,.56);
+        }
+      } else if (event.kind==='equip') send(weapon.draw,.10,.75);
       else if (event.kind==='skip') send('passage',.035,.71);
       if (event.terminal==='lost') {
         send('armour-down',(hit ?? 0)+.48,.46);
         send('extinguish',(hit ?? 0)+.70,.70);
       } else if (event.terminal==='won') send('dawn',Math.max(.88,(counter ?? 0)+.55),.69);
+      else if (event.roomAdvance && roomCues[event.arrivalChapter]) {
+        send(roomCues[event.arrivalChapter],duration,.48);
+        if (event.chapterAdvance) send('threshold',duration+.10,.42);
+      }
     }
     if (!context || context.state==='running') schedule();
     else context.resume().then(schedule).catch(()=>{});

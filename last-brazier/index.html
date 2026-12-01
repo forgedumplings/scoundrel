@@ -20,7 +20,22 @@
   <script defer src="./game.js"></script>
 </head>
 <body>
-  <main id="table">
+  <main id="title-screen" aria-labelledby="game-title">
+    <div class="title-plate" aria-hidden="true"></div>
+    <div class="title-content">
+      <h1 id="game-title"><small>The</small>Last<br>Brazier</h1>
+      <p id="title-status">Carry the last flame through sixteen rooms. Clear all 48 cards to reach dawn.</p>
+      <button class="title-enter" data-action="enter-run" type="button"><strong>Enter the crypt</strong><span aria-hidden="true">→</span></button>
+      <button class="title-new" data-action="new" type="button">Deal a shuffled descent</button>
+      <nav class="title-links" aria-label="Game menu">
+        <button data-action="guide" type="button">Guide</button>
+        <button data-action="route" type="button">Route</button>
+        <button data-action="scores" type="button">Scores</button>
+        <button data-action="title-sound" type="button" aria-pressed="false">Sound off</button>
+      </nav>
+    </div>
+  </main>
+  <main id="table" hidden>
     <header class="mast">
       <div class="brand"><img src="./assets/cards/icon.webp" alt=""><h1><small>The</small> Last Brazier</h1></div>
       <div class="mast-tools">
@@ -50,6 +65,7 @@
     </section>
     <section class="hand" aria-labelledby="hand-title">
       <div class="hand-head"><h2 id="hand-title">Room cards</h2><span class="divider" aria-hidden="true"></span><span id="plays">3 plays left</span></div>
+      <p id="room-rule" hidden></p>
       <div class="cards" id="cards" role="group" aria-label="Room cards">
         <button type="button" class="card" data-slot="0" disabled></button>
         <button type="button" class="card" data-slot="1" disabled></button>

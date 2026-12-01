@@ -10,7 +10,9 @@
   };
   const company = load('company'), relics = load('relics'), accents = load('accents');
   const clothImage = load('cloth'), tonic = load('tonic');
-  const assets = [company, relics, accents, clothImage, tonic].filter(Boolean);
+  const armoury = load('armoury'), vestments = load('vestments'), flasks=load('flasks'), mantles=load('mantles');
+  const costumes = {hook:0,reaper:1,guard:2,bell:3,censer:4};
+  const assets = [company, relics, accents, clothImage, tonic, armoury, vestments, flasks, mantles].filter(Boolean);
   const ready = Promise.all(assets.map(image => image.decode()));
 
   const point = (x,y) => ({x,y});
@@ -99,6 +101,13 @@
       skull:[0.1038,-11.1039,1.38352,-10.8562,1.82731,-8.7599,1.91661,-7.9087,1.94727,-6.905,1.96449,-4.8913,1.97939,7.0596,1.67476,10.4158,1.66023,10.5619,1.63101,10.7101,1.52862,11.1569,1.45511,11.1675,0.36689,11.1802,-0.07547,10.2358,-0.19453,9.1008,-0.24169,6.6594,-0.32168,1.4865,-0.32203,1.1985,-0.21501,-7.3137,0.04498,-11.0955]
     }
   ];
+  const helmetOutlines=[
+    [1.18162,-9.3003,1.24018,-9.0441,1.72561,-5.9112,1.80051,-4.8432,1.81562,-4.5753,1.89239,-2.6916,1.90781,-2.2876,1.90937,-1.6078,1.87058,0.4433,1.85672,0.7192,1.09233,8.6816,0.97894,9.8008,0.94998,9.8087,-0.01168,1.2276,-0.16274,-1.4522,-0.16336,-1.7241,0.00609,-3.6748,0.03443,-3.9546,0.36071,-7.0363,1.15265,-9.2924],
+    [0.41212,-9.9072,0.45588,-9.783,0.61676,-9.1466,1.58823,-2.6088,1.9159,1.2473,1.94642,1.9192,1.94673,2.0551,1.89439,4.5181,1.86729,5.3418,1.83926,5.7575,1.74067,7.0087,1.68398,7.5683,1.65533,7.7122,1.41159,8.8668,1.32531,9.1624,0.76231,10.1318,0.66124,10.2953,0.54537,10.3269,0.16568,9.0698,0.1364,8.9417,0.06305,8.5535,-0.11325,7.5131,-0.14284,7.2491,-0.20233,6.5851,-0.21743,6.3171,-0.23734,-2.3842,0.17118,-7.5289,0.3548,-9.6195,0.38315,-9.8993],
+    [0.28764,-10.5054,0.92855,-9.2705,1.10236,-8.7376,1.14492,-8.4246,1.44139,-5.9463,1.52508,-5.0328,2.01036,0.8712,2.00893,1.1588,1.97674,1.7171,1.58722,6.107,1.41804,7.5957,0.93303,10.4885,0.90299,10.6153,0.84362,10.7253,0.06429,10.7084,0.04963,10.6999,0.02102,10.5392,-0.16808,-1.6832,-0.16593,-2.1146,0.21289,-10.2601,0.24365,-10.5308],
+    [0.28979,-10.9368,1.22932,-7.6549,1.45677,-6.0816,1.74002,-3.8993,1.83908,-3.1212,1.94636,-1.0404,1.97282,-0.4483,1.98534,-0.0085,1.98319,0.4229,1.96709,0.7021,1.82437,2.7828,1.74747,3.4595,1.29323,6.0816,0.2703,10.683,0.24025,10.8099,0.15227,10.7591,-0.00545,9.9471,-0.04585,9.2028,-0.08268,7.7395,-0.09376,7.012,-0.12557,4.5422,-0.19311,-2.5629,-0.19168,-2.8505,0.11311,-10.8945,0.12849,-11.0298],
+    [0.56067,-10.3057,0.61985,-10.0262,0.97542,-7.9172,1.04965,-7.3518,1.13877,-6.6446,1.33189,-5.0882,1.43589,-4.2391,1.55477,-3.2482,1.59942,-2.8226,1.68908,-1.6834,1.77891,-0.4002,1.83898,0.5992,1.92918,2.1704,1.9593,2.7421,1.95966,3.0301,1.93367,5.7701,1.6561,7.2502,1.30538,9.0288,1.14418,9.4841,1.02692,9.789,0.93888,9.9457,0.70398,10.2675,0.61576,10.2803,-0.09556,5.9183,-0.24582,3.3477,-0.29927,-4.1333,-0.29945,-4.2773,-0.19904,-6.3079,0.53127,-10.3014]
+  ];
   // END baked solid outlines
 
   // Two-link inverse kinematics. Clamp the wrist slightly inside full reach
@@ -120,32 +129,86 @@
   function held(kind, hand, angle, left, right, top, bottom) {
     return {kind,point:hand,angle,extent:{left,right,top,bottom}};
   }
+  // Each outline is the convex boundary of its painted weapon, in actor units
+  // about the measured grip. The shield has a separate grip behind its boss.
+  const weapons={
+    knife: {cell:0,extent:[-5.78,-3.59,19.22,3.54],hit:[19.11,-0.03],
+      hull:[[-5.05,-1.2],[-4.53,-1.67],[-4.22,-1.82],[5.42,-3.54],[19.06,0],[5.36,3.44],[5,3.44],[-4.43,1.56],[-5.21,0.83],[-5.78,-0.05]]},
+    maul: {cell:1,extent:[-10.59,-8.66,32.41,8.75],hit:[32.23,0.05],
+      hull:[[-10.5,-0.37],[-10.13,-1.47],[-8.66,-2.95],[24.12,-8.56],[28.27,-8.56],[29.28,-8.47],[30.29,-7.73],[30.75,-6.72],[32.23,-0.74],[32.23,0.83],[30.75,6.91],[30.2,8.01],[29.93,8.29],[29.56,8.47],[23.94,8.56],[-8.75,3.22],[-10.22,1.66],[-10.5,0.55]]},
+    glaive: {cell:2,extent:[-11.42,-9.41,50.58,5.15],hit:[50.33,-7.91],
+      hull:[[-11.3,-0.63],[-9.66,-2.01],[-9.29,-2.13],[50.33,-9.29],[50.33,-7.28],[49.83,-5.02],[49.2,-3.26],[47.32,-0.13],[45.18,2.01],[43.68,3.01],[41.17,4.14],[38.66,4.77],[37.78,4.89],[33.26,4.89],[27.11,4.64],[-9.16,1.76],[-9.91,1.51],[-11.3,0.13],[-11.42,-0.25]]},
+    hook: {cell:3,extent:[-8.21,-6.06,26.79,4.42],hit:[26.28,-0.63],
+      hull:[[-8.21,-0.38],[-7.83,-0.76],[20.47,-5.81],[22.87,-5.43],[24.77,-3.66],[25.78,-2.27],[26.28,-0.63],[26.28,0.51],[26.03,1.77],[25.52,2.78],[24.64,3.54],[23.88,3.92],[21.48,3.92],[-7.83,0.76],[-8.21,0.38]]},
+    reaper: {cell:4,extent:[-13.57,-25.36,40.43,2.33],hit:[39.88,-0.27],
+      hull:[[-13.57,-0.41],[16.17,-24.67],[17.82,-24.94],[20.7,-24.94],[23.03,-24.53],[25.49,-23.85],[28.37,-22.48],[30.02,-21.38],[32.62,-18.91],[34.4,-16.45],[36.59,-13.16],[37.69,-10.28],[38.51,-7.54],[39.88,-0.27],[39.75,1.1],[39.34,1.78],[-12.47,0.96],[-13.16,0.82],[-13.57,0.41]]},
+    guard: {cell:5,extent:[-14.96,-5.77,38.04,5.34],hit:[37.65,-4.1],
+      hull:[[-14.96,-0.64],[-14.64,-1.6],[-13.78,-2.46],[22.97,-5.66],[26.5,-5.56],[37.83,-4.17],[37.83,3.53],[33.98,4.17],[24.9,5.24],[23.08,5.24],[-13.68,2.14],[-14.53,1.39],[-14.96,0.11]]},
+    bell: {cell:6,extent:[-9.86,-5.51,32.14,7.04],hit:[31.76,0.51],
+      hull:[[-9.86,-0.38],[-9.48,-0.77],[22.15,-5.12],[27.66,-4.35],[28.81,-3.59],[31.63,0.13],[31.76,0.51],[31.5,1.54],[28.81,5.25],[27.53,5.89],[21.64,6.53],[-9.48,0.77],[-9.86,0.38]]},
+    censer: {cell:7,extent:[-8.87,-8.48,39.13,8.19],hit:[39.04,-0.58],
+      hull:[[-8.77,-0.29],[-8.29,-0.87],[-7.23,-1.73],[-6.55,-2.02],[29.11,-8.39],[37.88,-1.93],[39.04,-0.58],[37.88,0.87],[29.49,8],[-6.84,2.22],[-7.23,2.02],[-8.58,0.87],[-8.77,0.48]]},
+    bellShield: {cell:8,extent:[-11.69,-15.53,11.31,17.25],hit:[11.21,-9.1],
+      hull:[[-11.69,-12.27],[-11.5,-12.75],[-0.38,-15.53],[10.93,-12.75],[11.12,-12.55],[11.21,-8.43],[10.83,-2.49],[10.16,1.34],[9.01,4.6],[7.48,7.86],[5.65,10.73],[2.11,15.05],[-0.1,17.15],[-0.29,17.15],[-1.53,16.1],[-4.41,12.94],[-6.13,10.73],[-7.28,9.01],[-8.72,6.42],[-9.97,3.45],[-11.02,-0.38],[-11.6,-5.46]]}
+  };
+  function paintedGear(name,hand,angle) {
+    const profile=weapons[name];
+    const [left,top,right,bottom]=profile.extent;
+    return {...held(name,hand,angle,left,right,top,bottom),profile,outline:profile.hull};
+  }
+  // Half-plane clip at the actual break point. Both pieces retain their own
+  // silhouette when they are painted, released and struck by the floor.
+  function fragment(g,front) {
+    const cut=7, e=g.extent;
+    const outline=g.outline || [[e.left,-1.12],[e.right-14,-1.12],[e.right-8,e.top],
+      [e.right,0],[e.right-8,e.bottom],[e.right-14,1.12],[e.left,1.12]];
+    const clipped=[];
+    for (let i=0;i<outline.length;i++) {
+      const a=outline[i], b=outline[(i+1)%outline.length];
+      const inside=front ? a[0]>=cut : a[0]<=cut;
+      if (inside) clipped.push(a);
+      if ((a[0]<cut && b[0]>cut) || (a[0]>cut && b[0]<cut))
+        clipped.push([cut,a[1]+(b[1]-a[1])*(cut-a[0])/(b[0]-a[0])]);
+    }
+    const xs=clipped.map(p=>p[0]),ys=clipped.map(p=>p[1]);
+    return {...g,kind:front ? g.kind : 'splinter',cut:front?'front':'grip',outline:clipped,
+      extent:{left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)}};
+  }
   function createGear(col,j,p,gripAngle,hipKeeper) {
     let near = null, far = null, belt = null;
     if (col===0) {
       if (p.power) {
         const rear = 10 + p.power*.48;
-        near = held('pike',j.nearHand,gripAngle,-rear,39+p.power*.95,-3.5,3.5);
-      } else if (p.broken) near = held('splinter',j.nearHand,gripAngle,-9,7,-1.2,1.2);
+        near = weapons[p.weaponVariant] ? paintedGear(p.weaponVariant,j.nearHand,gripAngle) :
+          held('pike',j.nearHand,gripAngle,-rear,39+p.power*.95,-3.5,3.5);
+      } else if (p.broken) {
+        near = weapons[p.brokenVariant] ? fragment(paintedGear(p.brokenVariant,j.nearHand,gripAngle),false) :
+          held('splinter',j.nearHand,gripAngle,-9,7,-1.2,1.2);
+      }
       far = held('lamp',j.farHand,0,-4.6,4.6,-.7,15);
       if (p.drink>0) {
         // The pike rests in the keeper at the hip while that same hand drinks.
         // The far hand continues to support the lamp by its brass loop.
         belt = near && {...near,point:hipKeeper};
-        near = held('tonic',j.nearHand,rad(-58*p.drink),-3.4,3.4,-3.2,6.8);
+        near = held('tonic',j.nearHand,rad(-108*p.drink),-3.5,3.5,-6.8,4.6);
+        near.flask=p.potionVariant;
       }
     } else if (col===1) {
       near = held('axe',j.nearHand,gripAngle,-5.4,17.9,-7.3,7.0);
     } else if (col===2) {
       near = held('lance',j.nearHand,gripAngle,-15,51,-4.4,4.4);
-      far = held('shield',j.farHand,rad(-11+8*(p.strike||0)),-10.2,12.8,-14.8,13.2);
+      far = held('shield',j.farHand,rad(-11+8*(p.strike||0)+28*(p.openGuard||0)),-10.2,12.8,-14.8,13.2);
     } else {
       near = held('crozier',j.nearHand,gripAngle,-9,42,-6.2,6.2);
     }
+    if (col && weapons[p.enemyVariant]) {
+      near=paintedGear(p.enemyVariant,j.nearHand,gripAngle);
+      if (p.enemyVariant==='bell') far=paintedGear('bellShield',j.farHand,far.angle);
+    }
     return {near,far,belt};
   }
-  function cape(col,j,time,wind,strike,step) {
-    if (col===1 || col===2) return null;
+  function cape(col,j,time,wind,strike,step,variant) {
+    if ((col===1 && variant!=='reaper') || col===2) return null;
     const clasp = offset(j.nearShoulder,-1.5,-1.6);
     const length = col===0 ? 46 : 38;
     const points = [clasp];
@@ -196,33 +259,44 @@
     primary = blend(primary,offset(j.nearShoulder,12.5,12.6),guard);
     primary = blend(primary,offset(j.nearShoulder,12.8,14.2),equip);
     primary = blend(primary,offset(j.nearShoulder,col===2 ? -14 : 15.5,-18),salute);
-    primary = blend(primary,offset(j.head,8.4,4.2),drink);
+    // The palm cups the body of the bottle. At its apex the raised base
+    // pours toward the lips, leaving the glass neck visible ahead of the hand.
+    primary = blend(primary,offset(j.head,13.4,2.0),drink);
     [j.nearElbow,j.nearHand] = chain(j.nearShoulder,primary,15.1,14.4,1);
     const baseFar = offset(pelvis,-16.9+idle*.25,-5.7);
     let offHand = baseFar;
-    if (col===2) offHand = offset(j.farShoulder,10.5+forward,5.5-3.5*forward);
+    if (col===2) {
+      offHand = offset(j.farShoulder,10.5+forward,5.5-3.5*forward);
+      offHand=blend(offHand,offset(j.farShoulder,14,23.8),parameters.openGuard||0);
+    }
     else if (col!==0) offHand = offset(j.farShoulder,-14-2*forward,22+idle*.55);
     [j.farElbow,j.farHand] = chain(j.farShoulder,offHand,14.9,14.2,col===2?-1:1);
 
     let angle = rad(-18+idle*1.2+forward*17-wind*22-guard*49-equip*27-salute*48);
     if (col===1) angle = rad(-29+idle*1.5-wind*40+forward*56);
     if (col===3) angle = rad(-40+idle*1.7-wind*23+forward*49);
-    return {col,time,parameters,joints:j,cloth:cape(col,j,time,wind,forward,step),gear:createGear(col,j,parameters,angle,nearRest)};
+    const style = parameters.enemyVariant || parameters.weaponVariant;
+    if (style==='maul' || style==='bell') angle+=rad(-wind*20+forward*18);
+    if (style==='knife' || style==='hook') angle+=rad(-wind*11+forward*8);
+    if (style==='glaive' || style==='reaper') angle+=rad(-wind*14+forward*12);
+    return {col,time,parameters,costume:costumes[parameters.enemyVariant],joints:j,
+      cloth:cape(col,j,time,wind,forward,step,parameters.enemyVariant),gear:createGear(col,j,parameters,angle,nearRest)};
   }
   function gearPoint(gear,x,y) {
     return transformed(gear.point,x,y,gear.angle);
   }
   function landmarks(p) {
     const j=p.joints, near=p.gear.near, far=p.gear.far;
-    const hit = near ? gearPoint(near,near.extent.right,near.kind==='axe'?near.extent.bottom*.58:0) : j.nearHand;
-    const guard = far?.kind==='shield' ? gearPoint(far,far.extent.right-1,0) :
-      near?.kind==='pike' ? gearPoint(near,18,0) : blend(j.nearHand,j.nearElbow,.24);
+    const hit = near?.profile && !near.cut ? gearPoint(near,...near.profile.hit) :
+      near ? gearPoint(near,near.extent.right,near.kind==='axe'?near.extent.bottom*.58:0) : j.nearHand;
+    const guard = (far?.kind==='shield' || far?.kind==='bellShield') ? gearPoint(far,far.extent.right-1,0) :
+      near?.profile || near?.kind==='pike' ? gearPoint(near,Math.min(18,near.extent.right*.62),0) : blend(j.nearHand,j.nearElbow,.24);
     return {hit,guard,target:offset(blend(j.neck,j.pelvis,.35),2,0)};
   }
 
   // Map calibrated source anchors onto the two live joint positions. The
   // source retains the natural sideways curve of each individual limb.
-  function piece(ctx,col,section,from,to) {
+  function piece(ctx,col,section,from,to,costume) {
     const {row,a,b,lo,hi,sx,sy}=section;
     const px=(b[0]-a[0])*sx, py=(b[1]-a[1])*sy;
     const dx=to.x-from.x, dy=to.y-from.y;
@@ -234,27 +308,32 @@
     const m10=(uy*ax*ratio-ux*ay)*sx,m11=(uy*ay*ratio+ux*ax)*sy;
     ctx.save();
     ctx.transform(m00,m10,m01,m11,from.x-m00*a[0]-m01*a[1],from.y-m10*a[0]-m11*a[1]);
-    ctx.drawImage(company,col*160,row*160+lo,160,hi-lo,0,lo,160,hi-lo);
+    ctx.drawImage(costume===undefined ? company : vestments,(costume??col)*160,row*160+lo,160,hi-lo,0,lo,160,hi-lo);
     ctx.restore();
   }
   function arm(ctx,p,side) {
     const {col,joints:j}=p, s=sections[col];
     const elbow=j[side+'Elbow'];
-    piece(ctx,col,s.upperArm,j[side+'Shoulder'],elbow);
-    piece(ctx,col,s.forearm,elbow,j[side+'Hand']);
+    piece(ctx,col,s.upperArm,j[side+'Shoulder'],elbow,p.costume);
+    piece(ctx,col,s.forearm,elbow,j[side+'Hand'],p.costume);
   }
   function leg(ctx,p,side) {
     const {col,joints:j}=p, s=sections[col];
     const knee=j[side+'Knee'],ankle=j[side+'Ankle'];
-    piece(ctx,col,s.thigh,j[side+'Hip'],knee);
-    piece(ctx,col,s.calf,knee,ankle);
-    piece(ctx,col,s.foot,ankle,j[side+'Toe']);
+    piece(ctx,col,s.thigh,j[side+'Hip'],knee,p.costume);
+    piece(ctx,col,s.calf,knee,ankle,p.costume);
+    piece(ctx,col,s.foot,ankle,j[side+'Toe'],p.costume);
   }
   function drawGear(ctx,g) {
     if (!g) return;
     const {kind,extent:e}=g;
     ctx.save();ctx.translate(g.point.x,g.point.y);ctx.rotate(g.angle);
-    if (kind==='pike' || kind==='lance' || kind==='crozier' || kind==='splinter') {
+    if (g.profile) {
+      const i=g.profile.cell;
+      const [left,top,right,bottom]=g.profile.extent;
+      if (g.cut) {ctx.beginPath();ctx.rect(e.left,e.top,e.right-e.left,e.bottom-e.top);ctx.clip();}
+      ctx.drawImage(armoury,(i%3)*256+2,Math.floor(i/3)*152+2,252,148,left,top,right-left,bottom-top);
+    } else if (kind==='pike' || kind==='lance' || kind==='crozier' || kind==='splinter') {
       ctx.fillStyle='#30251d';ctx.fillRect(e.left,-1.12,e.right-e.left,2.24);
       ctx.fillStyle='#ab8261';ctx.fillRect(e.left,-.85,e.right-e.left,.55);
       ctx.fillStyle='#654834';ctx.fillRect(e.left,-.16,e.right-e.left,.55);
@@ -276,7 +355,11 @@
       ctx.drawImage(relics,4,228,216,215,e.left,e.top,e.right-e.left,e.bottom-e.top);
     } else if (kind==='lamp') {
       ctx.drawImage(relics,228,4,216,217,e.left,e.top,e.right-e.left,e.bottom-e.top);
-    } else if (kind==='tonic') ctx.drawImage(tonic,e.left,e.top,e.right-e.left,e.bottom-e.top);
+    } else if (kind==='tonic') {
+      const i={cordial:0,ironroot:1,elixir:2}[g.flask];
+      if (i===undefined) ctx.drawImage(tonic,e.left,e.top,e.right-e.left,e.bottom-e.top);
+      else ctx.drawImage(flasks,i*64,0,64,112,e.left,e.top,e.right-e.left,e.bottom-e.top);
+    }
     ctx.restore();
   }
   function drape(ctx,p) {
@@ -290,7 +373,8 @@
       return [point(v.x-x,p.fallen?Math.min(0,v.y-y):v.y-y),
         point(v.x+x,p.fallen?Math.min(0,v.y+y):v.y+y)];
     });
-    const spriteX=col===0?0:64;
+    const mantle=p.costume===1 || p.costume===4;
+    const spriteX=mantle ? (p.costume===1?0:64) : (col===0?0:64);
     // One clipped affine strip per pair of cloth links. Shared cross-sections
     // leave no gap when the material folds near the floor.
     for (let i=0;i<edges.length-1;i++) {
@@ -301,7 +385,7 @@
       ctx.save();ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
       ctx.lineTo(d.x,d.y);ctx.lineTo(c.x,c.y);ctx.closePath();ctx.clip();
       ctx.transform(dx/64,dy/64,forwardX/44,forwardY/44,line[i].x-dx*.5,line[i].y-dy*.5);
-      ctx.drawImage(clothImage,spriteX,i*44,64,44,0,-.3,64,44.6);ctx.restore();
+      ctx.drawImage(mantle?mantles:clothImage,spriteX,i*44,64,44,0,-.3,64,44.6);ctx.restore();
     }
   }
   const restingCloth=new Map();
@@ -312,15 +396,16 @@
     // its curved silhouette without rebuilding five clip paths on each blink.
     const length=p.col===0 ? 46 : 38, density=3;
     const localX=t=>-3*t-9*t*t;
-    let tile=restingCloth.get(p.col);
+    const key=p.costume===undefined?p.col:4+p.costume;
+    let tile=restingCloth.get(key);
     if (!tile) {
       tile=document.createElement('canvas');
       tile.width=32*density; tile.height=(length+12)*density;
       const paint=tile.getContext('2d');
       paint.setTransform(density,0,0,density,24*density,4*density);
       const line=Array.from({length:6},(_,i)=>point(localX(i/5),length*i/5));
-      drape(paint,{col:p.col,cloth:line});
-      restingCloth.set(p.col,tile);
+      drape(paint,{col:p.col,costume:p.costume,cloth:line});
+      restingCloth.set(key,tile);
     }
     const middle=Math.round((4+length*.6)*density);
     for (let band=0;band<2;band++) {
@@ -340,23 +425,25 @@
     drawCloth(ctx,p);
     leg(ctx,p,'far');
     drawGear(ctx,p.gear.belt);
-    if (p.gear.far?.kind!=='shield') drawGear(ctx,p.gear.far);
+    const shield=p.gear.far?.kind==='shield' || p.gear.far?.kind==='bellShield';
+    if (!shield) drawGear(ctx,p.gear.far);
     arm(ctx,p,'far');
     leg(ctx,p,'near');
-    piece(ctx,p.col,sections[p.col].body,j.pelvis,j.neck);
-    piece(ctx,p.col,sections[p.col].skull,j.neck,j.head);
-    if (p.gear.far?.kind==='shield') drawGear(ctx,p.gear.far);
+    piece(ctx,p.col,sections[p.col].body,j.pelvis,j.neck,p.costume);
+    piece(ctx,p.col,sections[p.col].skull,j.neck,j.head,p.costume);
+    if (shield) drawGear(ctx,p.gear.far);
     drawGear(ctx,p.gear.near);
     arm(ctx,p,'near');
   }
-  function solids(col) {
+  function solids(col,costume) {
     const result=[];
     for (const [name,s] of Object.entries(sections[col])) {
       for (const side of /^[A-Z]/.test(s.from)?['near','far']:['']) {
-        result.push({from:side+s.from,to:side+s.to,outline:outlines[col][name]});
+        const outline=name==='skull' && costume!==undefined ? helmetOutlines[costume] : outlines[col][name];
+        result.push({from:side+s.from,to:side+s.to,outline});
       }
     }
     return result;
   }
-  window.BrazierRig=Object.freeze({pose,paint,landmarks,contacts,solids,sections,ready});
+  window.BrazierRig=Object.freeze({pose,paint,drawGear,fragment,landmarks,contacts,solids,sections,ready});
 })();

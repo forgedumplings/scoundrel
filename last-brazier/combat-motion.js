@@ -62,17 +62,23 @@ window.BrazierCombat = (() => {
     // Terminal poses must reproduce when a saved ending opens on another frame.
     const origin = fatal || won || kind === 'lose' ? 2 : phase;
     const power = event?.power ?? scene.weapon;
+    const enemyVariant=event?.enemyVariant || scene.enemyVariant;
+    const weaponVariant=event?.weaponVariant || scene.weaponVariant;
+    const heavy=enemyVariant==='bell' || enemyVariant==='reaper';
+    const quick=enemyVariant==='hook' || enemyVariant==='guard';
     function bodies(t,heroFeet,foeFeet) {
       const u = t-lead;
       const melee = times.hit !== null;
-      const thrust = melee ? pulse(u,.14,.46,.65) : 0;
+      const thrust = melee ? pulse(u,heavy?.22:quick?.12:.14,.46,heavy?.72:quick?.57:.65) : 0;
       const guard = melee ? pulse(u,.16,.46,.60) : 0;
       const recoil = melee ? pulse(u,.46,.52,.70) : 0;
-      const reply = times.counter === null ? 0 : pulse(u,.58,.85,1.11);
+      const reply = times.counter === null ? 0 : pulse(u,weaponVariant==='maul'?.66:.58,.85,weaponVariant==='knife'?1.0:1.11);
       const warm = times.burn === null ? 0 : pulse(t,burnTime,burnTime+.07,burnTime+.20);
       const broken = event?.breaks && t>times.hit;
       const hero = rig.pose(0,origin+t,{
         power:kind === 'enemy' && t<=times.hit ? event.previousPower : power,
+        weaponVariant:kind==='enemy' && t<=times.hit ? event.previousWeaponVariant || scene.weaponVariant : weaponVariant,
+        brokenVariant:event?.previousWeaponVariant, potionVariant:event?.potionVariant,
         guard:guard*(event?.blocked || event?.breaks ? 1 : .25),
         strike:reply, wind:times.counter !== null ? pulse(u,.50,.59,.80)*.65 : 0,
         hurt:recoil*(event?.damage ? 1 : .22), broken,
@@ -84,7 +90,8 @@ window.BrazierCombat = (() => {
         walk:.16
       });
       const foe = !col ? null : rig.pose(col,origin+t+.9,{
-        power:5, wind:melee ? pulse(u,.02,.17,.41) : 0, strike:thrust,
+        power:5, enemyVariant, wind:melee ? pulse(u,.02,heavy?.25:.17,.41) : 0, strike:thrust,
+        openGuard:times.counter===null?0:pulse(u,.46,.79,1.08),
         hurt:warm*.4, guard:0, step:thrust-.55*pulse(u,.50,.60,.76),
         footOffsets:foeFeet,
         salute:fatal ? ease(u,.92,1.50) : 0, walk:.18
@@ -98,10 +105,11 @@ window.BrazierCombat = (() => {
       const defender = rig.landmarks(hit.hero);
       incoming = world(heroHome, event.blocked || event.breaks ? defender.guard : defender.target, 1,1);
       if (event.breaks) {
-        const tip = world(heroHome,defender.hit,1,1);
         const held=hit.hero.gear.near;
         const grip=world(heroHome,held.point,1,1);
-        fracture={start:{x:grip.x+7*Math.cos(held.angle),y:grip.y+7*Math.sin(held.angle)},tip};
+        const cs=Math.cos(held.angle),sn=Math.sin(held.angle);
+        fracture={start:{x:grip.x+7*cs,y:grip.y+7*sn},
+          tip:{x:grip.x+held.extent.right*cs,y:grip.y+held.extent.right*sn},gear:rig.fragment(held,true)};
       }
       foeArrival = rootForTip(incoming,rig.landmarks(hit.foe).hit,-1,foeScale);
       // The attacker finishes its step and gives back a little ground on recovery.

@@ -5,6 +5,8 @@
   const stage = window.BrazierStage.mount(document.querySelector('#stage'));
   const sound = window.BrazierSound;
   const panel = document.querySelector('#panel');
+  const titleScreen = document.querySelector('#title-screen');
+  const table = document.querySelector('#table');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const saveKey = 'scoundrel.last-brazier.v1';
   const settingsKey = saveKey + '.settings';
@@ -46,6 +48,7 @@
   let press = null;
   let suppressClick = null;
   let spaceSlot = null;
+  let entered = !!resumed;
   const openingNote = {
     title: 'One ember lit', aside: '',
     body: 'One ember is lit. Defeat a skeleton to charge the brazier. It will burn the next foe for up to 4.'
@@ -63,7 +66,9 @@
   }
   function recordResult() {
     if (practice || !['lost','won'].includes(state.status) || scores.some(score => score.id === id)) return;
-    scores = [{id, cards:run.score(state), room:state.room, outcome:state.status, guided, date:Date.now()}, ...scores]
+    const report=run.summary(state);
+    scores = [{id, cards:report.cards, room:state.room, outcome:state.status, guided, date:Date.now(),
+      location:report.chapter.rooms[run.roomStep(state)], last:report.last?.name}, ...scores]
       .sort((a, b) => b.cards - a.cards || b.date - a.date).slice(0, 20);
   }
   function cards() { return state.hand.map(card => card ? run.card(state, card) : null); }
@@ -76,19 +81,21 @@
   function draw() {
     view.render({
       state:run.model(state), cards:cards(), message, foe:opponent(),
+      roomRule:run.roomRule(state),
       practice:!!practice, stageOn, soundOn, canSkip:!practice && run.canSkip(state),
       playedSlot:played?.slot ?? null, playedCard:played?.card || null
     });
   }
-  function showStage(power = state.player.power, location = run.chapter(state)) {
+  function showStage(power = state.player.power, location = run.chapter(state), step = run.roomStep(state), weaponVariant = run.model(state).weaponVariant) {
     sound.setChapter(location.index);
-    if (!stageOn) return;
-    stage.show({enemy:opponent()?.enemy || null, weapon:power, reducedMotion:reducedMotion.matches,
-      embers:state.player.embers, room:state.room, chapter:location.index});
+    if (!stageOn || !titleScreen.hidden) return;
+    const foe=opponent();
+    stage.show({enemy:foe?.enemy || null, enemyVariant:foe?.variant || null, weapon:power, weaponVariant, reducedMotion:reducedMotion.matches,
+      embers:state.player.embers, room:state.room, chapter:location.index,roomStep:step});
   }
   function atRest() {
     showStage();
-    if (!stageOn) return;
+    if (!stageOn || !titleScreen.hidden) return;
     const ending = run.ending(state);
     if (ending) stage.play(ending,true);
   }
@@ -99,11 +106,12 @@
     sound.cancel();
   }
   function playSlot(slot) {
-    if (panel.open || state.status !== 'playing') return;
+    if (!titleScreen.hidden || panel.open || state.status !== 'playing') return;
     const cardId = state.hand[slot];
     if (!cardId) return;
     const beforeRoom = state.room;
     const previousChapter = run.chapter(state);
+    const previousStep = run.roomStep(state);
     const result = run.play(state, cardId, !!practice);
     if (!result.event) return;
     clearFeedback();
@@ -112,15 +120,18 @@
     played = {card:result.card, slot:beforeRoom === state.room ? slot : null};
     if (beforeRoom !== state.room) {
       const next = run.chapter(state);
-      const detail = next===previousChapter ? 'Room ' + state.room + ' is dealt.' : 'Enter the '+next.name+'.';
+      const detail = 'Enter '+next.rooms[run.roomStep(state)]+'.';
       message = {...message,body:message.body+' '+detail};
     }
     recordResult();
     persist();
     draw();
-    showStage(result.event.previousPower,previousChapter);
+    showStage(result.event.previousPower,previousChapter,previousStep,result.event.previousWeaponVariant);
     const terminal = ['lost','won'].includes(state.status) ? state.status : null;
-    const action = {...result.event, enemy:opponent()?.enemy || null, terminal};
+    const foe = opponent();
+    const arrival = run.chapter(state);
+    const action = {...result.event, enemy:foe?.enemy || null, enemyVariant:foe?.variant || null, terminal,
+      roomAdvance:!practice && beforeRoom!==state.room, chapterAdvance:!practice && previousChapter!==arrival, arrivalChapter:arrival.index};
     if (stageOn) stage.play(action);
     sound.play(action);
     feedbackTimer = setTimeout(() => {
@@ -139,7 +150,8 @@
     persist();
     draw();
     atRest();
-    if (stageOn) stage.play({kind:'skip', enemy:opponent()?.enemy || null, power:state.player.power, health:state.player.health, embers:state.player.embers, room:state.room});
+    if (stageOn) stage.play({kind:'skip', enemy:opponent()?.enemy || null, enemyVariant:opponent()?.variant || null,
+      weaponVariant:run.model(state).weaponVariant,power:state.player.power, health:state.player.health, embers:state.player.embers, room:state.room});
     sound.play({kind:'skip'});
   }
 
@@ -163,32 +175,92 @@
     group.append(...buttons);
     return group;
   }
+  function paintTitle() {
+    sound.setChapter(run.chapter(state).index);
+    const underway = entered && (state.spent.length>0 || state.room>1);
+    const terminal = state.status==='won' || state.status==='lost';
+    const classic = state.rulesVersion!==2;
+    const place = run.chapter(state).rooms[run.roomStep(state)];
+    titleScreen.querySelector('.title-enter strong').textContent = terminal ? 'Read your report' : classic ? 'Resume original descent' : underway ? 'Continue descent' : 'Enter the crypt';
+    titleScreen.querySelector('.title-new').textContent = classic ? 'Play the expanded deck' : underway ? 'Start a new descent' : 'Deal a shuffled descent';
+    document.querySelector('#title-status').textContent = terminal ? (state.status==='won' ? 'Dawn reached' : 'Flame extinguished')+' · '+place+' · '+run.score(state)+' / 48 cards' :
+      underway || classic ? 'Room '+state.room+' · '+place+' · '+state.player.health+' HP'+(classic ? ' · Original deck' : '') :
+      'Carry the last flame through sixteen rooms. Clear all 48 cards to reach dawn.';
+    const toggle = titleScreen.querySelector('[data-action="title-sound"]');
+    toggle.textContent = soundOn ? 'Sound on' : 'Sound off';
+    toggle.setAttribute('aria-pressed',String(soundOn));
+  }
+  function toTitle() {
+    if (practice) leavePractice();
+    cancelPress(); clearFeedback(); view.closePanel();
+    titleScreen.hidden=false; table.hidden=true;
+    message=guided && !state.spent.length && state.room===1 ? openingNote : readyNote();
+    paintTitle();
+    titleScreen.querySelector('.title-enter').focus({preventScroll:true});
+  }
+  function enterRun() {
+    view.closePanel();
+    if (!entered) { entered=true; persist(); }
+    titleScreen.hidden=true; table.hidden=false;
+    if (soundOn) sound.set(true);
+    draw(); atRest();
+    if (state.status==='won' || state.status==='lost') resultPanel();
+    else table.querySelector('[data-slot]:enabled')?.focus({preventScroll:true});
+  }
+  function backButton() {
+    return titleScreen.hidden ? action('menu','Camp') : action('title','Title screen');
+  }
+  function route() {
+    const stops=el('ol','','route-list');
+    const current=run.chapter(state), step=run.roomStep(state);
+    for (const chapter of run.chapters) {
+      const active=chapter===current;
+      const item=el('li','','route-stop'+(active ? ' current' : ''));
+      const heading=el('h3',chapter.name);
+      heading.append(el('small',active ? 'Room '+(step+1)+' / 4' : chapter.index<current.index ? 'Cleared' : 'Ahead'));
+      const places=el('p');
+      chapter.rooms.forEach((name,index)=>{
+        if (index) places.append(' · ');
+        const place=el('span',name);
+        if (active && index===step) place.setAttribute('aria-current','step');
+        places.append(place);
+      });
+      item.append(heading,places);
+      if (state.rulesVersion===2) chapter.rules?.forEach((rule,index)=>{
+        if (rule) item.append(el('p',chapter.rooms[index]+' · '+rule,'route-rule'));
+      });
+      stops.append(item);
+    }
+    view.openPanel('The descent',[stops,actions(backButton())]);
+  }
   function menu() {
     cancelPress();
     const buttons = [];
     if (practice) buttons.push(action('exit-practice', 'Leave Practice', 'Return to the exact hand you started with.'));
     else if (state.status === 'playing') buttons.push(action('practice', 'Practice this room', 'Rehearse this room and take back every move.'));
-    buttons.push(action('guide','How to play'), action('scores','Local scores'),
+    buttons.push(action('guide','How to play'), action('route','Route through the crypt'), action('scores','Local scores'),
       action('toggle-stage','Combat stage',stageOn ? 'On' : 'Off'),
       action('toggle-sound','Music & effects',soundOn ? 'On' : 'Off'),
-      action('new','New descent','Start a new 48-card descent at 16 HP.'));
+      action('new','New descent','Start a new 48-card descent at 16 HP.'), action('title','Title screen'));
     const nodes = [actions(...buttons)];
     if (!storageAvailable) nodes.unshift(paragraph('This browser cannot save to device storage. Your current descent lasts until you close the page.'));
     view.openPanel('Camp', nodes);
   }
   function guide() {
     const list = el('dl','','panel-list');
+    const expanded=state.rulesVersion===2;
     for (const [title, detail] of [
       ['The room','Play three of the four cards in any order. The fourth stays when the next room arrives. Once the deck is empty, clear every remaining card.'],
-      ['♣  ♠  ★   The dead','Clubs are Rattle Packs, spades are Ash Wardens, and the two Pyre Skulls strike for 15. Face cards strike for 11, 12 or 13. An ace strikes for 14.'],
-      ['Brazier fire','You carry one ember into the crypt. An enemy fight adds one ember. At two, the next fight spends both and burns up to 4 strength before your weapon is tested. An enemy burned entirely to ash leaves your weapon limit intact.'],
-      ['♦   Grave Pike','A fresh pike can face any rank. It blocks up to its power in damage. Its next block limit is one below the enemy’s strength after any fire. Exceed the limit and the pike breaks. You take the remaining hit.'],
-      ['♥   Cinder Tonic','Recover the card’s value, up to 20 HP. A second tonic in a row heals zero. Fight or draw a weapon between tonics.'],
+      ['♣  ♠  ★   The dead',expanded ? 'Clubs fight with bone and rusted tools. Spades wear armour. Jokers strike for 15. Hold any card to see the damage and its particular weakness.' : 'Clubs are Rattle Packs, spades are Ash Wardens, and the two Pyre Skulls strike for 15.'],
+      ['Brazier fire','You start with one ember. A surviving fight adds an ember unless you spent your flame. At two, the next fight burns up to 4 strength before your weapon is tested. '+(expanded ? 'Hook Rakers and Censer Wraiths burn more easily. ' : '')+'A complete burn preserves your block limit.'],
+      ['♦   Weapons',expanded ? 'Equip a diamond to reset your guard. The knife can parry equal strength again. The pike sets its next limit one below the last strike. The maul blocks extra against spades. The glaive keeps a minimum limit of 6. Exceed your limit and the weapon breaks.' : 'Equip a diamond for a fresh Grave Pike. Each block sets its next limit one below the remaining enemy strength. Exceed the limit and your pike breaks.'],
+      ['♥   Apothecary',expanded ? 'Potions recover HP. Drink one between fights or weapons. Ember Cordial can also charge the brazier. Ironroot Draught can restore your guard. Dawn Elixir works even after another potion. Hold to see what your next drink will do.' : 'Recover up to the tonic’s rank in HP. Fight or equip a pike between drinks.'],
       ['Skip and Practice','Skip an untouched room once before playing another. Practice lasts for this room. Leave it to recover the same health, weapon, cards and deck.'],
       ['Controls','Tap or click to play. Hold for a preview and release to dismiss it. Use 1–4 to play a slot, or hold Space on a focused card to preview.'],
       ['The descent','Start at the Ossuary Gate with 16 of 20 health. Every four cleared rooms takes you deeper, through the Drowned Cistern and Cinder Foundry to the Chapel of Embers. Skips keep you in the same area. Clear all 48 cards to reach dawn. Each cleared card is worth one point.']
     ]) list.append(el('dt',title), el('dd',detail));
-    view.openPanel('How to play', [list, actions(action('menu','Camp'))]);
+    const nodes=expanded ? [list] : [paragraph('This descent uses the original pike and tonic rules. A new descent uses the expanded deck.'),list];
+    view.openPanel('How to play', [...nodes, actions(backButton())]);
   }
   function showScores() {
     const nodes = [];
@@ -199,12 +271,12 @@
         const item = el('li');
         item.append(el('strong',score.cards + ' / 48'), el('span',
           (score.outcome === 'won' ? 'Dawn breaks' : 'Room ' + score.room) +
-          ' · ' + (score.guided ? 'Ossuary gate' : 'Shuffled descent')));
+          ' · ' + (score.location || (score.guided ? 'Ossuary Gate' : 'Shuffled descent'))));
         list.append(item);
       }
       nodes.push(list);
     }
-    view.openPanel('Local scores', [...nodes,actions(action('menu','Camp'))]);
+    view.openPanel('Local scores', [...nodes,actions(backButton())]);
   }
   function enterPractice() {
     if (practice || state.status !== 'playing') return;
@@ -227,23 +299,43 @@
     guided = false;
     state = run.fresh();
     message = readyNote();
-    persist();
-    view.closePanel(); draw(); atRest();
+    entered=true; persist();
+    enterRun();
   }
   function askNew() {
-    if (['lost','won'].includes(state.status) && !practice) { newRun(); return; }
+    if ((['lost','won'].includes(state.status) || (!state.spent.length && state.room===1)) && !practice) { newRun(); return; }
     view.openPanel('New descent?', [
       paragraph('Starting again replaces your saved descent with a fresh deck. Your recorded scores stay on this device.'),
-      actions(action('close-panel','Keep playing'), action('start-new','Start new descent'))
+      actions(action('close-panel','Keep descent'), action('start-new','Start new descent'))
     ]);
   }
   function resultPanel() {
     if (practice) { leavePractice(); return; }
     const won = state.status === 'won';
-    view.openPanel(won ? 'Dawn breaks' : 'The flame goes out', [
-      paragraph('The Lamplighter cleared ' + run.score(state) + ' of 48 cards and reached room ' + state.room + '.'),
-      actions(action('start-new','New descent'), action('scores','Local scores'))
-    ]);
+    if (!won && state.status!=='lost') return;
+    const report=run.summary(state), last=report.last;
+    const scene=el('div','','report-scene'), copy=el('div');
+    const step=run.roomStep(state);
+    scene.style.setProperty('--report-art','url("./assets/arena/'+report.chapter.id+(step ? '-'+step : '')+'.webp")');
+    copy.append(el('small','Room '+report.room+' · '+report.chapter.rooms[step]),
+      el('h3',won ? 'The fire reaches dawn' : last.name),
+      el('p',won ? 'You cleared every card with '+state.player.health+' HP.' : last.rank+last.symbol+' · Final encounter'));
+    const image=new Image(); image.alt=''; image.src=view.portrait(last);
+    scene.append(copy,image);
+    const stats=el('dl','','report-stats');
+    for (const [label,value] of [['Cards played',report.cards+' / 48'],['Foes defeated',report.foes],['Burned to ash',report.burned],
+      ['Damage blocked',report.blocked],['HP restored',report.healed],['Weapons broken',report.broken]]) {
+      const cell=el('div'); cell.append(el('dt',label),el('dd',String(value))); stats.append(cell);
+    }
+    const details=[scene];
+    if (!won) {
+      const guard=last.breaks ? 'Your weapon broke against the strike. ' :
+        last.blocked ? 'Your guard absorbed '+last.blocked+'. ' : '';
+      details.push(paragraph((last.fire ? 'Brazier fire burned '+last.fire+' strength. ' : '')+guard+
+        'The remaining hit dealt '+last.damage+' damage. You had '+last.healthBefore+' HP.'));
+    }
+    details.push(stats,actions(action('start-new','Deal a new descent'),action('scores','Local scores'),action('title','Title screen')));
+    view.openPanel(won ? 'Dawn report' : 'Defeat report',details);
   }
   function preference(key) {
     if (key === 'toggle-stage') {
@@ -260,7 +352,12 @@
     panel.querySelector('[data-action="' + key + '"]')?.focus();
   }
   const commands = {
-    menu, guide, scores:showScores, practice:enterPractice, 'exit-practice':leavePractice, skip,
+    menu, guide, route, title:toTitle, 'enter-run':enterRun, scores:showScores, practice:enterPractice, 'exit-practice':leavePractice, skip,
+    'title-sound':() => {
+      soundOn=!soundOn;
+      sound.set(soundOn);
+      write(settingsKey,{stageOn,soundOn}); paintTitle();
+    },
     'toggle-stage':() => preference('toggle-stage'), 'toggle-sound':() => preference('toggle-sound'),
     new:askNew, 'start-new':newRun, result:resultPanel, 'close-panel':() => view.closePanel()
   };
@@ -338,7 +435,7 @@
     } else commands[button.dataset.action]?.();
   });
   document.addEventListener('keydown', event => {
-    if (panel.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!titleScreen.hidden || panel.open || event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^[1-4]$/.test(event.key)) {
       event.preventDefault();
       if (!event.repeat) { cancelPress(); playSlot(Number(event.key)-1); }
@@ -375,14 +472,15 @@
     guided = latest.guided === true;
     scores = savedScores(latest);
     state = valid;
+    entered = true;
     message = readyNote();
-    draw(); atRest();
+    if (titleScreen.hidden) { draw(); atRest(); }
+    else { view.closePanel(); paintTitle(); }
   });
 
   stage.setMotion(stageOn && !reducedMotion.matches);
   sound.set(soundOn, false);
-  if (!resumed) persist();
-  draw(); atRest();
+  paintTitle();
   if (!window.Capacitor?.isNativePlatform?.() && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

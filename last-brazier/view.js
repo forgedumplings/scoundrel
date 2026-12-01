@@ -7,7 +7,8 @@
   const suitNames = {heart:'hearts', diamond:'diamonds', club:'clubs', spade:'spades'};
   const faces = {11:'J', 12:'Q', 13:'K', 14:'A', 15:'Joker'};
   const face = card => card.face ?? faces[card.rank] ?? card.rank;
-  const portrait = card => './assets/cards/' + card.suit + '.webp';
+  const originalPortrait = {rattle:'club',warden:'spade',pyre:'joker',pike:'diamond',tonic:'heart'};
+  const portrait = card => './assets/cards/' + (originalPortrait[card.variant] || card.variant || card.suit) + '.webp';
 
   function span(className) {
     const element = document.createElement('span');
@@ -50,7 +51,7 @@
       button.setAttribute('aria-label','Cleared card slot');
       return;
     }
-    if (button.dataset.suit !== card.suit) slot.image.src = portrait(card);
+    if (slot.image.getAttribute('src') !== portrait(card)) slot.image.src = portrait(card);
     button.dataset.suit = card.suit;
     button.dataset.id = card.id;
     slot.value.textContent = face(card);
@@ -82,7 +83,10 @@
     byId('weapon').textContent = s.power ? (faces[s.power] ?? s.power) + '♦ ' + s.weaponName : 'Unarmed';
     byId('limit').textContent = s.power ? (s.limit ?? 'Any') : '—';
     byId('deck').textContent = s.remaining;
-    byId('hand-title').textContent = model.practice ? 'Practice room' : s.chapter.name;
+    byId('hand-title').textContent = model.practice ? 'Practice room' : s.chapter.rooms[s.roomStep];
+    byId('hand-title').title = s.chapter.name + ' · ' + (s.roomStep + 1) + ' of 4';
+    byId('room-rule').hidden = !model.roomRule;
+    byId('room-rule').textContent = model.roomRule || '';
     table.dataset.chapter = s.chapter.id;
     const available = model.cards.filter(Boolean).length;
     const plays = playing ? Math.min(available,s.remaining ? 3-s.picks : available) : 0;
@@ -91,7 +95,7 @@
     table.querySelector('[data-action="exit-practice"]').hidden = !model.practice;
     const result = table.querySelector('[data-action="result"]');
     result.hidden = playing;
-    result.textContent = model.practice ? 'Practice result' : 'View result';
+    result.textContent = model.practice ? 'Practice result' : s.status==='lost' ? 'Defeat report' : 'Dawn report';
     slots.forEach((slot,i) => renderCard(slot,model.cards[i], i === model.playedSlot ? model.playedCard : null, playing));
   }
 
@@ -101,7 +105,8 @@
     byId('preview-art').src = portrait(card);
     byId('preview-rank').textContent = face(card) + card.symbol;
     byId('preview-name').textContent = card.name;
-    byId('preview-rule').textContent = card.description || card.effect;
+    const rules=card.description || card.effect;
+    byId('preview-rule').textContent = card.trait && !rules.includes(card.trait) ? rules+' '+card.trait : rules;
   }
 
   function openPanel(title,nodes) {
@@ -118,5 +123,5 @@
     const rect = panel.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closePanel();
   });
-  window.BrazierView = {render,preview,openPanel,closePanel};
+  window.BrazierView = {render,preview,portrait,openPanel,closePanel};
 })();

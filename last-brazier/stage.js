@@ -125,6 +125,58 @@
     }
     ctx.restore();
   }
+  function weaponImpact(ctx,at,age,variant) {
+    if (!at || age<0 || age>.38) return;
+    const q=age/.38;
+    ctx.save();ctx.translate(at.x,at.y);ctx.globalAlpha=(1-q)**1.5;
+    if (variant==='bell' || variant==='maul') {
+      ctx.strokeStyle=variant==='bell'?'#f3cd83':'#e49660';
+      for (let i=0;i<2;i++) {
+        const r=Math.max(.3,.8+q*(17-i*6));
+        ctx.lineWidth=1.0-.5*q;
+        ctx.beginPath();ctx.ellipse(0,0,r,r*.62,-.32,0,tau);ctx.stroke();
+      }
+    } else if (variant==='censer') {
+      for (let i=0;i<6;i++) {
+        const a=tau*i/6+q*.8;
+        const x=Math.cos(a)*q*12, y=Math.sin(a)*q*7-q*4;
+        ctx.fillStyle=i%2?'#d7b4e2':'#9c93c2';
+        ctx.beginPath();ctx.moveTo(x,y-2.5*(1-q));ctx.lineTo(x+1.3,y);
+        ctx.lineTo(x,y+2.5*(1-q));ctx.lineTo(x-1.3,y);ctx.fill();
+      }
+    } else if (variant==='hook' || variant==='reaper' || variant==='glaive' || variant==='knife') {
+      const short=variant==='knife'||variant==='hook', reach=short?9:17;
+      ctx.lineWidth=.75+1.0*(1-q);ctx.strokeStyle=variant==='glaive'?'#ffe1a2':variant==='hook'?'#b0c9bb':'#d6c9af';
+      ctx.beginPath();ctx.moveTo(-reach*(1-q)*.5,-reach*(1-q)*.45);
+      ctx.quadraticCurveTo(0,0,reach*q,-reach*q*.72);ctx.stroke();
+    } else if (variant==='guard') {
+      ctx.strokeStyle='#bdccae';ctx.lineWidth=.85;
+      for (const offset of [-2.2,2.2]) {
+        ctx.beginPath();ctx.moveTo(0,offset);ctx.lineTo(10*q,offset-2.5*q);ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function drinkEffect(ctx,hero,event,t) {
+    if (event?.potionUsed===false || (!event?.healed && !event?.potionVariant)) return;
+    if (t<.37 || t>1.10) return;
+    const p=hero.pose.joints.nearHand,q=(t-.37)/.73;
+    const palette={cordial:'#f4a75b',ironroot:'#a6c28c',elixir:'#c4dfe3',tonic:'#da8069'};
+    ctx.save();ctx.translate(hero.root.x+p.x,hero.root.y+p.y);
+    ctx.fillStyle=palette[event.potionVariant] || palette.tonic;
+    ctx.globalAlpha=Math.sin(q*Math.PI)*.87;
+    for (let i=0;i<(event.healed?7:3);i++) {
+      const a=i*2.4,x=Math.cos(a)*(2+7*q),y=-q*(9+i)-3*Math.sin(a);
+      if (event.potionVariant==='ironroot') {
+        ctx.beginPath();ctx.ellipse(x,y,1.8,.75,a,0,tau);ctx.fill();
+      } else if (event.potionVariant==='elixir') {
+        ctx.fillRect(x-1.65,y-.4,3.3,.8);ctx.fillRect(x-.4,y-1.65,.8,3.3);
+      } else {
+        ctx.fillRect(x,y,1.1,event.potionVariant==='cordial'?2.8:1.25);
+      }
+    }
+    ctx.restore();
+  }
   function ash(ctx,at,age) {
     if (age<0) return;
     ctx.save();
@@ -154,13 +206,18 @@
     const air = Math.min(land,age), rest = Math.max(0,age-land);
     let angle = Math.atan2(dy,dx)+1.55*air;
     angle *= 1-ease(rest,0,.28);
-    const bottom = Math.max(Math.abs(Math.sin(angle))*length*.5+Math.abs(Math.cos(angle))*1.12,
-      Math.sin(angle)*(length*.5-7)+Math.abs(Math.cos(angle))*3.5);
+    const fragment=fracture.gear;
+    const center=(7+fracture.gear.extent.right)/2;
+    const bottom = Math.max(...fragment.outline.map(([x,y])=>(x-center)*Math.sin(angle)+y*Math.cos(angle)));
     const y = Math.min(-bottom,midY-22*air+195*air*air)
       - (rest>0 && rest<.15 ? Math.sin(rest/.15*Math.PI)*1.8 : 0);
     ctx.save();
     ctx.translate(midX+air*19+3.2*(1-Math.exp(-rest*7)),y);
     ctx.rotate(angle);
+    if (fragment.profile) {
+      rig.drawGear(ctx,{...fragment,point:{x:-center,y:0},angle:0});
+      ctx.restore();return;
+    }
     ctx.fillStyle = '#30251d'; ctx.fillRect(-length/2,-1.12,length,2.24);
     ctx.fillStyle = '#ab8261'; ctx.fillRect(-length/2,-.85,length,.55);
     ctx.fillStyle = '#cb985e'; ctx.fillRect(-length/2,-.7,3,.65);
@@ -191,20 +248,22 @@
     let width=0, height=0, dpr=1, visible=true, motion=true, ready=false;
     let raf=0, due=0, dirty=true, scene={...defaults}, event=null, sequence, start=0, settled=false;
     const sprites = new Map();
-    let currentPlate=0, requestedChapter=null;
-    function setBackdrop(index) {
+    let currentPlate=0, requestedRoom=null;
+    function setBackdrop(index,step) {
       const location=window.BrazierRun.chapters[index] || window.BrazierRun.chapters[0];
-      if (location===requestedChapter) return;
-      const first=requestedChapter===null;
-      requestedChapter=location;
-      const url=new URL(location.id+'.webp',directory).href;
+      const place=location.id+(step ? '-'+step : '');
+      if (place===requestedRoom) return;
+      const first=requestedRoom===null;
+      requestedRoom=place;
+      const url=new URL(place+'.webp',directory).href;
       const reveal=()=>{
-        if (requestedChapter!==location) return;
+        if (requestedRoom!==place) return;
         const next=1-currentPlate;
         plates[next].style.backgroundImage='url("'+url+'")';
         plates[next].style.opacity='1';
         plates[currentPlate].style.opacity='0';
         surface.dataset.chapter=location.id;
+        surface.dataset.room=place;
         currentPlate=next;
       };
       if (first) reveal();
@@ -254,12 +313,14 @@
       if (settled || (!motion && event?.terminal)) elapsed = Infinity;
       const model = sequence.sample(elapsed);
       const {hero,foe,times} = model, t = model.elapsed;
-      const scale = Math.min(width/304,height/214);
+      // The Lamplighter falls back towards the left. Reserve his full resting
+      // length even in the narrowest portrait arena, without a camera cut.
+      const scale = Math.min(width/324,height/214);
       const fy = height*.79;
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,width,height);
       chamberAir(ctx,scene.chapter,width,height,clock);
-      ctx.translate(width/2,fy);
+      ctx.translate(width/2+14*scale,fy);
       ctx.scale(scale,scale);
       if (event?.kind==='skip' && t<.90) {
         const glow = pulse(t,0,.34,.90);
@@ -275,6 +336,13 @@
         const col=scene.chapter>=2 && i%5===1 ? 3 : baseCol;
         const tick = clock*(.64+i%3*.08)+i*.93;
         const foot = (height*depth-fy)/scale;
+        // Leave the foreground heads a clear silhouette against the masonry.
+        // Test the home positions so the audience stays put during an attack.
+        const across=width*side/scale;
+        const headRange=[foot-91*size,foot-40*size];
+        const foeHome=scene.enemy==='rattle'?30:scene.enemy==='pyre'?45:54;
+        if (headRange[0]<-65 && headRange[1]>-98 &&
+          (Math.abs(across+54)<21 || (scene.enemy && Math.abs(across-foeHome)<24))) continue;
         actors.push({y:foot,paint() {
           const dir = side<-.19 ? 1 : -1;
           const sway = times.burn===null ? 0 : pulse(t,.28+i*.021,.51+i*.021,.93+i*.021);
@@ -310,6 +378,9 @@
       if (model.fracture) splitPike(ctx,model.fracture,t-times.hit);
       spark(ctx,model.incoming,t-times.hit,event?.blocked || event?.breaks);
       spark(ctx,model.outgoing,t-times.counter,false);
+      weaponImpact(ctx,model.incoming,t-times.hit,event?.enemyVariant);
+      weaponImpact(ctx,model.outgoing,t-times.counter,event?.weaponVariant);
+      if (event?.kind==='heal') drinkEffect(ctx,hero,event,t);
       if (event?.kind==='enemy') {
         if (times.hit!==null) {
           const age = t-times.hit, opacity = pulse(age,0,.08,.77);
@@ -366,7 +437,7 @@
       show(next) {
         scene={...defaults,...next};
         motion=!next.reducedMotion;
-        setBackdrop(scene.chapter);
+        setBackdrop(scene.chapter,scene.roomStep || 0);
         const place=window.BrazierRun.chapters[scene.chapter]?.name || 'Ossuary Gate';
         container.setAttribute('aria-label', 'The Lamplighter in the '+place+(scene.enemy ? ', facing skeletons' : ', beside a burning brazier'));
         reset(null);

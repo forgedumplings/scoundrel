@@ -2,7 +2,7 @@
 
 A dungeon solitaire game for one player. [Play Scoundrel](https://forgedumplings.github.io/scoundrel/)
 
-[Play The Last Brazier](https://forgedumplings.github.io/scoundrel/last-brazier/), a standalone Scoundrel edition. Carry a pike and a brazier through four chambers, from the Ossuary Gate to the Chapel of Embers.
+[Play The Last Brazier](https://forgedumplings.github.io/scoundrel/last-brazier/), a standalone Scoundrel edition. Face eight kinds of undead with four weapons and four potions across sixteen illustrated rooms. The title screen offers a teaching hand, a shuffled descent and a route through the crypt.
 
 ## How to play
 
