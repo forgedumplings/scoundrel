@@ -1,15 +1,40 @@
-importScripts('./precache.js');
-const {version, files} = self.LastBrazierCache;
+const manifestUrl = './precache.js?build=96f79cf2aba14434';
+importScripts(manifestUrl);
+const {version, files, integrity} = self.LastBrazierCache;
+if (manifestUrl !== './precache.js?build=' + version) throw new Error('Wrong offline manifest');
 const root = self.registration.scope;
 const prefix = 'scoundrel-brazier:' + root + ':';
 const name = prefix + version;
 const index = new URL('index.html', root).href;
 const urls = new Set(files.map(file => new URL(file, root).href));
 
+async function installFile(cache, file) {
+  const key = new URL(file, root).href;
+  const expected = integrity[file];
+  if (!expected) throw new Error('Missing offline digest for ' + file);
+  const isText = /\.(js|css|html|svg)$/.test(file);
+  const response = await fetch(key + '?build=' + version, {cache:'reload', integrity:isText ? '' : expected});
+  if (!response.ok) throw new Error('Offline asset unavailable: ' + file);
+  if (isText) {
+    // Local Windows files and GitHub Pages can use different line endings.
+    const contents = new TextDecoder('utf-8', {ignoreBOM:true}).decode(await response.clone().arrayBuffer());
+    const text = contents.replace(/\r\n/g, '\n');
+    const bytes = new TextEncoder().encode(text);
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if ('sha256-' + btoa(String.fromCharCode(...hash)) !== expected) throw new Error('Wrong offline asset: ' + file);
+  }
+  await cache.put(key, response);
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(name);
-    await cache.addAll([...urls].map(url => new Request(url, {cache:'reload'})));
+    try {
+      await Promise.all(files.map(file => installFile(cache, file)));
+    } catch (error) {
+      await caches.delete(name);
+      throw error;
+    }
     await self.skipWaiting();
   })());
 });
@@ -43,8 +68,7 @@ self.addEventListener('fetch', event => {
   const key = file === root ? index : file;
   if (!urls.has(key)) return;
   event.respondWith((async () => {
-    const cache = await caches.open(name);
-    const cached = await cache.match(key);
+    const cached = await caches.match(key, {cacheName:name});
     if (!cached) return fetch(event.request);
     const range = event.request.headers.get('Range');
     if (range && key.endsWith('.mp3')) return mediaRange(cached,range);

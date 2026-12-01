@@ -49,7 +49,7 @@
   let titlePlate;
   let feedbackTimer;
   let press = null;
-  let suppressClick = null;
+  const holdMilliseconds = 300;
   let spaceSlot = null;
   let entered = !!resumed;
   const openingNote = {
@@ -406,51 +406,47 @@
         return true;
       }
       if (!press) return false;
-      suppressClick = {button:press.button, time:performance.now()};
       cancelPress();
       return true;
     }
   });
-  function startPress(button, pointerId, x, y) {
+  function startPress(button, pointerId, x, y, startedAt) {
     cancelPress();
     const slot = Number(button.dataset.slot);
     const card = run.card(state,state.hand[slot]);
     if (!card || button.disabled || panel.open || state.status !== 'playing') return;
-    press = {button, pointerId, x, y, slot, id:card.id, held:false};
+    press = {button, pointerId, x, y, startedAt, slot, id:card.id, held:false};
     press.timer = setTimeout(() => {
       if (!press || state.hand[slot] !== card.id) return;
       press.held = true;
       view.preview(card);
-    }, 300);
+    }, holdMilliseconds);
   }
-  function finishPress() {
+  function finishPress(releasedAt) {
     const active = press;
     cancelPress();
-    if (active && !active.held && state.hand[active.slot] === active.id) playSlot(active.slot);
+    if (active && !active.held && releasedAt-active.startedAt<holdMilliseconds && state.hand[active.slot] === active.id) playSlot(active.slot);
   }
   document.addEventListener('pointerdown', event => {
     const button = event.target.closest?.('[data-slot]');
     if (!button || !event.isPrimary || event.button !== 0) return;
-    suppressClick = null;
-    startPress(button,event.pointerId,event.clientX,event.clientY);
+    startPress(button,event.pointerId,event.clientX,event.clientY,event.timeStamp);
     if (press) button.setPointerCapture?.(event.pointerId);
   });
   document.addEventListener('pointermove', event => {
     if (!press || press.pointerId !== event.pointerId) return;
     if (Math.hypot(event.clientX-press.x,event.clientY-press.y) > 18) {
-      suppressClick = {button:press.button, time:performance.now()};
       cancelPress();
     }
   });
   document.addEventListener('pointerup', event => {
-    if (!press || press.pointerId !== event.pointerId) {
-      if (suppressClick?.button.contains(event.target)) suppressClick.time = performance.now();
-      return;
-    }
-    suppressClick = {button:press.button, time:performance.now()};
-    finishPress();
+    if (press?.pointerId === event.pointerId) finishPress(event.timeStamp);
   });
-  document.addEventListener('pointercancel', cancelPress);
+  function cancelPointer(event) {
+    if (press?.pointerId === event.pointerId) cancelPress();
+  }
+  document.addEventListener('pointercancel', cancelPointer);
+  document.addEventListener('lostpointercapture', cancelPointer);
   document.addEventListener('contextmenu', event => {
     if (event.target.closest?.('[data-slot]')) event.preventDefault();
   });
@@ -458,11 +454,10 @@
     const button = event.target.closest?.('button');
     if (!button) return;
     if (button.hasAttribute('data-slot')) {
-      if (suppressClick?.button === button && performance.now() - suppressClick.time < 800) {
-        suppressClick = null;
-        return;
-      }
-      playSlot(Number(button.dataset.slot));
+      // Physical gestures finish on pointerup. A compatibility click may arrive
+      // much later on a busy WebView, including after a preview was cancelled.
+      // Keyboard Enter and click-only assistive activation carry detail zero.
+      if (event.detail === 0) playSlot(Number(button.dataset.slot));
     } else commands[button.dataset.action]?.();
   });
   document.addEventListener('keydown', event => {
@@ -473,7 +468,7 @@
     } else if (event.code === 'Space' && event.target.matches?.('[data-slot]')) {
       event.preventDefault();
       if (!event.repeat) {
-        startPress(event.target,null,0,0);
+        startPress(event.target,null,0,0,event.timeStamp);
         if (press) spaceSlot = press.slot;
       }
     } else if (event.key === 'Escape' && press) cancelPress();
@@ -482,7 +477,7 @@
   document.addEventListener('keyup', event => {
     if (event.code !== 'Space' || spaceSlot === null) return;
     event.preventDefault();
-    finishPress();
+    finishPress(event.timeStamp);
   });
   window.addEventListener('blur',cancelPress);
   document.addEventListener('focusout', event => {
@@ -514,6 +509,6 @@
   sound.set(soundOn, false);
   paintTitle();
   if (!window.Capacitor?.isNativePlatform?.() && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});
   }
 })();
