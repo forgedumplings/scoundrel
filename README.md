@@ -2,6 +2,8 @@
 
 A dungeon solitaire game for one player. [Play Scoundrel](https://forgedumplings.github.io/scoundrel/)
 
+[Play The Last Brazier](https://forgedumplings.github.io/scoundrel/last-brazier/), a standalone Scoundrel edition. Carry a pike and a brazier through four chambers, from the Ossuary Gate to the Chapel of Embers.
+
 ## How to play
 
 Clear all 48 cards before your health reaches 0. You start unarmed with 20 health and four cards on the table. Play three in any order. The fourth stays, and the deck refills the empty spaces. When the deck runs out, play every card left on the table.

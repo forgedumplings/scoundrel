@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121b19">
+  <title>The Last Brazier · Scoundrel</title>
+  <link rel="icon" href="./assets/cards/icon.webp" type="image/webp">
+  <link rel="stylesheet" href="./table.css">
+  <link rel="stylesheet" href="./stage.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./run.js"></script>
+  <script defer src="./rig.js"></script>
+  <script defer src="./falls.js"></script>
+  <script defer src="./combat-motion.js"></script>
+  <script defer src="./stage.js"></script>
+  <script defer src="./view.js"></script>
+  <script defer src="./foley.js"></script>
+  <script defer src="./sound.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body>
+  <main id="table">
+    <header class="mast">
+      <div class="brand"><img src="./assets/cards/icon.webp" alt=""><h1><small>The</small> Last Brazier</h1></div>
+      <div class="mast-tools">
+        <span id="room" class="room">Room 01</span>
+        <button class="menu-trigger" data-action="menu" type="button" aria-label="Open game menu" aria-haspopup="dialog"><span class="menu-lines" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+      </div>
+    </header>
+    <section class="meters" aria-label="Lamplighter and brazier">
+      <div class="health"><div class="meter-name"><span>Lamplighter</span><strong id="vitals">16 / 20 HP</strong></div><div class="health-track" aria-hidden="true"><i id="health-fill"></i></div></div>
+      <div id="brazier-meter" class="fire" aria-label="Brazier charge"><span class="label">Brazier</span><span class="pips" aria-hidden="true"><i></i><i></i></span><strong id="embers">1 / 2</strong></div>
+    </section>
+    <div class="arena-wrap">
+      <div id="stage" role="img" aria-label="The Lamplighter stands in a firelit crypt."></div>
+      <div id="foe-tag"><span class="foe-pip" id="threat"></span><span id="foe"></span></div>
+    </div>
+    <section class="resolution" aria-label="Latest play">
+      <div class="cue" role="status" aria-live="polite" aria-atomic="true">
+        <div class="cue-head"><h2 id="cue-title">Crypt entrance</h2><strong id="cue-aside"></strong></div>
+        <p id="cue-body">Choose a card to play.</p>
+      </div>
+      <button class="utility" type="button" data-action="result" hidden>View result</button>
+    </section>
+    <section class="kit" aria-label="Equipment">
+      <div><span class="label">Weapon</span><strong id="weapon">Unarmed</strong></div>
+      <div><span class="label">Block limit</span><strong id="limit">—</strong></div>
+      <div class="deck-box"><span class="stack-icon" aria-hidden="true"></span><strong id="deck">44</strong><span class="label">in deck</span></div>
+    </section>
+    <section class="hand" aria-labelledby="hand-title">
+      <div class="hand-head"><h2 id="hand-title">Room cards</h2><span class="divider" aria-hidden="true"></span><span id="plays">3 plays left</span></div>
+      <div class="cards" id="cards" role="group" aria-label="Room cards">
+        <button type="button" class="card" data-slot="0" disabled></button>
+        <button type="button" class="card" data-slot="1" disabled></button>
+        <button type="button" class="card" data-slot="2" disabled></button>
+        <button type="button" class="card" data-slot="3" disabled></button>
+      </div>
+      <div class="hand-foot"><span class="hint">Tap to play · Hold to inspect</span><button data-action="exit-practice" class="utility" type="button" hidden>Exit Practice</button><button class="utility" data-action="skip" type="button">Skip room</button></div>
+    </section>
+    <aside id="preview" hidden role="status" aria-label="Card preview">
+      <img id="preview-art" alt=""><div class="preview-copy"><span id="preview-rank"></span><h2 id="preview-name"></h2><p id="preview-rule"></p></div>
+    </aside>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <header class="panel-mast"><h2 id="panel-title">Menu</h2><button data-action="close-panel" type="button" aria-label="Close panel" autofocus>×</button></header>
+    <div id="panel-content"></div>
+  </dialog>
+  <noscript>The Last Brazier needs JavaScript to play.</noscript>
+</body>
+</html>
