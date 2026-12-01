@@ -1,0 +1,118 @@
+.sw-sea {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  pointer-events: none;
+  background: #384b40;
+}
+.sw-coast,
+.sw-tidewash,
+.sw-atmosphere,
+.sw-encounter,
+.sw-travel {
+  position: absolute;
+  inset: 0;
+}
+.sw-coast {
+  inset: -2% -1.4%;
+  background: #465748 url('./assets/coast.webp') 68% 30% / cover no-repeat;
+  transition: filter 900ms ease;
+  transform-origin: 81% 66%;
+}
+.sw-coast::before,
+.sw-coast::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-position: inherit;
+  background-size: inherit;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 700ms ease-in-out;
+}
+.sw-coast::before {
+  background-image: url('./assets/sound.webp');
+}
+.sw-coast::after {
+  background-image: url('./assets/harbour.webp');
+}
+.sw-sea[data-reach='sound'] .sw-coast::before,
+.sw-sea[data-reach='harbour'] .sw-coast::after {
+  opacity: 1;
+}
+.sw-sea[data-tide='flood'] .sw-coast {
+  filter: contrast(1.06) brightness(0.92) saturate(0.92);
+}
+.sw-sea[data-storm='true'] .sw-coast {
+  filter: contrast(1.14) brightness(0.83) saturate(0.82);
+}
+.sw-tidewash {
+  top: 58%;
+  background: linear-gradient(transparent, rgb(21 67 66 / 46%));
+  opacity: 0;
+  transition: opacity 850ms;
+}
+.sw-sea[data-tide='flood'] .sw-tidewash {
+  opacity: 1;
+}
+.sw-atmosphere {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sw-boat {
+  position: absolute;
+  left: 24%;
+  width: clamp(116px, 34%, 315px);
+  bottom: 4.5%;
+  overflow: visible;
+  transform-origin: 52% 77%;
+}
+.sw-enemy {
+  position: absolute;
+  left: 56%;
+  bottom: 9.2%;
+  width: clamp(76px, 19%, 182px);
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 50% 88%;
+}
+.sw-sea[data-ending='lost'] .sw-coast {
+  filter: grayscale(0.5) brightness(0.74);
+}
+.sw-sea[data-ending='won'] .sw-coast {
+  filter: sepia(0.16) saturate(1.15) brightness(1.1);
+}
+
+@container (min-aspect-ratio: 4 / 1) {
+  .sw-coast {
+    background-size: 100% 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .sw-boat {
+    left: 20%;
+    bottom: 4%;
+    width: 38%;
+  }
+  .sw-enemy {
+    left: 59%;
+    bottom: 9%;
+    width: 24%;
+  }
+  .sw-coast {
+    background-position-x: 68%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-coast,
+  .sw-coast::before,
+  .sw-coast::after,
+  .sw-tidewash {
+    transition: none;
+  }
+}
